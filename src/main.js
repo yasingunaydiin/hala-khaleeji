@@ -10,6 +10,7 @@ import './styles/profile.css';
 import './styles/home.css';
 import './styles/words.css';
 import './styles/cookies.css';
+import './styles/circle.css';
 
 import {KEY, blank, readLocal, setS} from './core/store.js';
 import {render} from './ui/router.js';

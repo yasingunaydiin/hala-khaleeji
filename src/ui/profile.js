@@ -1,7 +1,8 @@
 /* The profile page: header, stats, mini rug, landmarks and account settings. */
 import {errText,renderAcct} from '../account/authView.js';
 import {auth} from '../account/firebase.js';
-import {ME,myName,syncState} from '../account/session.js';
+import {ME,cloudSave,myName,syncState} from '../account/session.js';
+import {renderCircle} from './circle.js';
 import {cookieRow} from './cookies.js';
 import {track} from '../core/analytics.js';
 import {$} from '../core/dom.js';
@@ -68,6 +69,7 @@ function renderProfile(){
   <section class="psec"><h2>Landmarks</h2><p class="sub2">${lmDone} of ${unitsWithLm.length} coloured in. Finish a unit to bring its landmark to life.</p>
     <div class="lms">${unitsWithLm.map(({u,ui})=>{const d=u.st.every(isDone),c=u.sc;return `<div class="lmt${d?' dn':''}" style="--sc:${SCC[c]}"><div class="art">${lmArt(c)}</div><p><b>${LMS[c][1]}</b>${d?LMS[c][0]:`Finish unit ${ui+1}`}</p></div>`}).join('')}</div>
   </section>
+  <section class="psec" id="p-circle" aria-live="polite"></section>
   <section class="psec"><h2>Daily goal</h2><p class="sub2">How much XP you aim for each day. A new band gives about 25 XP, practice about 15.</p>
     <div class="goals" role="radiogroup" aria-label="Daily goal">${GOALS.map(([v,n])=>`<button type="button" role="radio" aria-checked="${goalOf()===v}" data-goal="${v}"><b>${n}</b><small>${v} XP a day</small></button>`).join('')}</div>
     <div class="savers">${IC.fire}<div><b>${S.sav??0} of ${SAVMAX} streak savers</b><small>A streak saver keeps your streak going if you miss a day. You earn one for every 7 days in a row.</small></div></div>
@@ -88,12 +90,13 @@ function renderProfile(){
   $('#p-sub').textContent=[ME.email,since&&'Weaving since '+since].filter(Boolean).join(' · ');
   $('#p-mail').textContent=ME.email||'';
   $('#p-nin').value=(ME.displayName||'');
+  renderCircle();
 }
 $('#v-profile').addEventListener('submit',async e=>{
   if(e.target.id!=='p-nform')return;e.preventDefault();
   const v=$('#p-nin').value.trim(),m=$('#p-msg');
   if(!v){m.className='pmsg err';m.textContent='Enter a name.';return}
-  try{await ME.updateProfile({displayName:v});renderAcct();$('#p-name').textContent=myName();m.className='pmsg';m.textContent='Name saved.'}
+  try{await ME.updateProfile({displayName:v});renderAcct();$('#p-name').textContent=myName();m.className='pmsg';m.textContent='Name saved.';cloudSave()}
   catch(err){m.className='pmsg err';m.textContent=errText(err)}
 });
 $('#v-profile').addEventListener('click',async e=>{

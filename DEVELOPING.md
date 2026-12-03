@@ -94,6 +94,16 @@ npm run deploy                        # builds, then uploads the site and the ru
 - **New accounts** can start straight away. Firebase also sends them an email to verify their address, but Hala doesn't require it.
 - **Forgot password** sends an email with a link to a Firebase page where learners choose a new password. They then sign in to Hala as normal. You can change the email's wording under **Authentication > Templates**.
 
+## Weaving circles (friends)
+
+Learners can add friends and see each other's streak, XP and rug, on the profile page under **Your weaving circle**.
+
+- **Invite codes:** everyone gets a private 8-character code like `VT5E-UCVV` (no 0/O or 1/I). "Invite a friend" shares a link, `/#join=CODE`, or copies it. Someone who opens the link and isn't signed in yet is added once they sign up or in.
+- **Both ways:** using a friend's code puts each of you in the other's circle. Either person can remove the other, which ends it for both.
+- **New code:** "Get a new code" stops the old code from working, for example after it was shared too widely. Friends already in the circle stay.
+- **What friends see:** a card in `profiles/{uid}` with the learner's name (never their email), streak, streak savers, XP, woven bands and header. It's updated after every lesson, together with the progress sync. A circle holds up to 50 friends.
+- **Rules:** `firestore.rules` lets someone read a card only if they're in that learner's circle, and lets someone join a circle only with that learner's current code. Publish the rules (`npx firebase deploy --only firestore:rules`) **before** this goes live, or circles won't load.
+
 ## Levels and tests
 
 The course is split into levels, A0 (Beginner), then A1 to C2, listed in `src/data/levels.js`. A0, A1 and A2 have units. Each level's units sit in their own file and are marked with `lv`; a level with no units shows as "Coming soon".
@@ -131,6 +141,7 @@ Hala sends Google Analytics events when `measurementId` is set in `src/config.js
 | `header_change` | Someone picks a profile header | which band, or `default` |
 | `review_start`, `review_end` | A loose-threads review starts or ends | number of words, how many were re-woven |
 | `goal_set` | Someone picks a daily goal | the goal in XP |
+| `circle_invite`, `circle_add`, `circle_remove` | Someone shares their invite, adds a friend, or removes one | circle size after adding |
 
 Comparing `level_start` with `level_end` per stage shows which stages people find too hard or give up on.
 

@@ -9,11 +9,14 @@ import {renderLetters} from './letters.js';
 import {renderAuthArt,renderHome} from './home.js';
 import {renderProfile} from './profile.js';
 import {renderWords} from './words.js';
+import {pending,takeJoin} from './circle.js';
 
 function route(){
+  /* an invite link: keep the code, sign up or in if needed, then add the friend on the profile */
+  if(location.hash.startsWith('#join=')){takeJoin(location.hash.slice(6));history.replaceState(null,'',auth&&!ME?'#signup':'#profile')}
   if(auth&&!authReady&&!ME&&wasIn()){$('#v-home').hidden=$('#v-auth').hidden=$('#v-learn').hidden=$('#v-letters').hidden=$('#v-words').hidden=$('#bd').hidden=$('#v-profile').hidden=true;return}
   const na=needAuth(),home=na&&location.hash!=='#signin'&&location.hash!=='#signup',a=na&&!home;
-  if(!na&&/^#sign(in|up)$/.test(location.hash))history.replaceState(null,'','#learn');
+  if(!na&&/^#sign(in|up)$/.test(location.hash))history.replaceState(null,'',pending()&&ME?'#profile':'#learn');
   document.body.classList.toggle('authv',a);
   document.body.classList.toggle('homev',home);
   $('#v-home').hidden=!home;

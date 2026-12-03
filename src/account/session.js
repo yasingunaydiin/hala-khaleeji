@@ -1,5 +1,6 @@
 /* Who is signed in, loading their progress and saving it to the cloud. */
 import {errText,msg,setMode} from './authView.js';
+import {publish} from './circle.js';
 import {auth,db,firebase} from './firebase.js';
 import {KEY,LKEY,S,blank,merge,readLocal,save,setLKey,setS} from '../core/store.js';
 import {render} from '../ui/router.js';
@@ -10,6 +11,8 @@ const HKEY='hala-was-in';
 const wasIn=()=>{try{return localStorage.getItem(HKEY)==='1'}catch(e){return false}};
 /* everyone signs in before learning; GKEY is only cleared, from the days when guests could skip it */
 const needAuth=()=>!!auth&&!ME;
+/* the name friends see: never part of the email */
+const friendName=()=>((ME&&ME.displayName)||'Weaver').trim();
 const myName=()=>((ME&&ME.displayName)||(ME&&ME.email||'').split('@')[0]||'Learner').trim();
 const progDoc=()=>db.collection('progress').doc(ME.uid);
 function cloudSave(){
@@ -18,6 +21,9 @@ function cloudSave(){
   cloudT=setTimeout(async()=>{
     try{await progDoc().set({state:JSON.parse(JSON.stringify(S)),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});syncState='saved'}
     catch(e){syncState='error'}
+    /* the card friends in your circle see */
+    try{if(ME)await publish(ME.uid,friendName(),S)}
+    catch(e){}
   },700);
 }
 async function onUser(u){
