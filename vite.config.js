@@ -13,7 +13,7 @@ function serviceWorker() {
       const dist = 'dist', files = [];
       const walk = d => { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : files.push(p); } };
       walk(dist);
-      const keep = files.filter(p => !/\/sw\.js$|\/\./.test(p)).sort();
+      const keep = files.filter(p => !/\/sw\.js$|\/\.|^dist\/(og\.jpg|robots\.txt|sitemap\.xml)$|^dist\/email\//.test(p)).sort();  /* not needed offline: link previews, crawler files, email images */
       const hash = createHash('sha1');
       for (const p of keep) hash.update(p).update(readFileSync(p));
       const list = keep.map(p => "/" + relative(dist, p).split("\\").join("/"));
