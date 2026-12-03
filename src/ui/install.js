@@ -1,4 +1,4 @@
-/* Installing Hala as an app. Android and desktop Chrome/Edge offer an install prompt we can
+/* Adding Hala to the home screen (a web app, not a store app). Android and desktop Chrome/Edge offer an install prompt we can
    open from a button; iPhone and iPad have none, so we show how: Share, then Add to Home Screen.
    The service worker (src/pwa/sw.js) is only registered in the built site. */
 import {track} from '../core/analytics.js';
@@ -20,15 +20,15 @@ const iosSteps=()=>`Tap ${SHARE} <b>Share</b> in Safari, then <b>Add to Home Scr
 /* the card on the Learn page, until the learner installs or says "Not now" */
 function installCard(){
   const h=how();if(!h||h==='app'||later())return'';
-  return`<div class="loose inst"><span class="lic">${PHONE}</span><span><b>Get the Hala app</b><small>${h==='ios'?iosSteps():'An icon on your home screen, and every lesson and recording works offline.'}</small></span>
-    <span class="ibtn">${h==='prompt'?'<button class="btn" type="button" data-install>Install</button>':''}<button class="btn ghost" type="button" data-later>Not now</button></span></div>`;
+  return`<div class="loose inst"><span class="lic">${PHONE}</span><span><b>Add Hala to your home screen</b><small>${h==='ios'?iosSteps():'Open Hala with one tap, and every lesson and recording works offline.'}</small></span>
+    <span class="ibtn">${h==='prompt'?'<button class="btn" type="button" data-install>Add</button>':''}<button class="btn ghost" type="button" data-later>Not now</button></span></div>`;
 }
 /* the row on the profile: install, or how much is saved for offline use */
 function installRow(){
   const h=how();
-  const act=h==='prompt'?'<button class="btn ghost" type="button" data-install>Install</button>':'';
-  const v=h==='app'?'Installed on this device':h==='ios'?iosSteps():h==='prompt'?'Add Hala to your home screen':'Open Hala in Chrome, Edge or Safari to install it';
-  return`<div class="prow"><span class="k">App</span><span class="v">${v}<small class="offl" id="p-offl"></small></span>${act}</div>`;
+  const act=h==='prompt'?'<button class="btn ghost" type="button" data-install>Add</button>':'';
+  const v=h==='app'?'On your home screen':h==='ios'?iosSteps():h==='prompt'?'Open Hala with one tap from your home screen':'Open Hala in Chrome, Edge or Safari to add it to your home screen';
+  return`<div class="prow"><span class="k">Home screen</span><span class="v">${v}<small class="offl" id="p-offl"></small></span>${act}</div>`;
 }
 /* fill in "Works offline" once the service worker answers */
 function offlineStatus(){

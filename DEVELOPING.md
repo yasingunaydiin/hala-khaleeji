@@ -94,13 +94,13 @@ npm run deploy                        # builds, then uploads the site and the ru
 - **New accounts** can start straight away. Firebase also sends them an email to verify their address, but Hala doesn't require it.
 - **Forgot password** sends an email with a link to a Firebase page where learners choose a new password. They then sign in to Hala as normal. You can change the email's wording under **Authentication > Templates**.
 
-## Installing as an app (offline)
+## Home screen and offline use
 
-Hala is a Progressive Web App: learners can put it on their home screen and use it offline, recordings included.
+Hala is a web app, not a store app: learners can add the site to their home screen, where it opens in its own window without the browser bar, and use it offline, recordings included.
 
-- **Android, and Chrome or Edge on a computer:** the browser offers to install. The Learn page shows a "Get the Hala app" card with an **Install** button, and the profile has the same under Account > App.
-- **iPhone and iPad:** Safari has no install button for websites, so the card explains it: tap Share, then **Add to Home Screen**.
-- "Not now" hides the card for 14 days. Once installed, the card goes away.
+- **Android, and Chrome or Edge on a computer:** the browser can add it directly. The Learn page shows an "Add Hala to your home screen" card with an **Add** button (the browser's own confirmation may still say "Install"), and the profile has the same under Account > Home screen.
+- **iPhone and iPad:** Safari has no button a website can use for this, so the card explains it: tap Share, then **Add to Home Screen**.
+- "Not now" hides the card for 14 days. Once Hala is on the home screen, the card goes away.
 - **Offline:** the service worker (`src/pwa/sw.js`) saves the whole app and all the recordings (about 7 MB) the first time someone opens the site. After that it opens without a connection. Progress made offline is kept on the device and syncs after the next lesson with a connection. The profile shows "Works offline" once everything is saved.
 - **Updates:** `npm run build` writes `dist/sw.js` with the list of built files and a version made from their contents. After a deploy, the next visit downloads the new version in the background and uses it from the visit after that.
 - The service worker only runs in the built site, not in `npm run dev`. Test it with `npm run build && npm run preview`.

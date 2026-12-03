@@ -1,5 +1,5 @@
 /* Hala's service worker: keeps the whole app and every recording on the device, so it
-   works offline once installed. The build (vite.config.js) fills in FILES and VERSION;
+   works offline. The build (vite.config.js) fills in FILES and VERSION;
    a new deploy changes VERSION, which downloads the new files and drops the old ones. */
 const VERSION='__VERSION__';
 const FILES=__FILES__;
