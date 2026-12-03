@@ -1,9 +1,10 @@
-/* Changing your password or email from the Account section. Only for email-and-password accounts:
-   a Google account's email and password belong to Google. Both ask for the current password first,
+/* Changing your password or email, and deleting your account, from the Account section.
+   Password and email changes are only for email-and-password accounts: a Google account's email and
+   password belong to Google. Each asks you to confirm who you are first (your password, or Google),
    because Firebase only allows these changes right after signing in. */
 import {errText} from '../account/authView.js';
 import {auth,firebase} from '../account/firebase.js';
-import {ME} from '../account/session.js';
+import {ME,deleteAccount} from '../account/session.js';
 import {track} from '../core/analytics.js';
 import {$} from '../core/dom.js';
 import {openSheet,sheet} from './sheet.js';
@@ -14,6 +15,7 @@ const ERR={
   'auth/wrong-password':'That isn’t your current password.',
   'auth/invalid-login-credentials':'That isn’t your current password.',
   'auth/email-already-in-use':'That email already has a Hala account.',
+  'auth/user-mismatch':'That’s a different Google account. Choose the one you use for Hala.',
   'auth/requires-recent-login':'For your safety, sign out and sign in again, then try once more.'};
 const why=e=>ERR[e&&e.code]||errText(e);
 const msg=(t,k)=>{const m=$('#ae-msg');if(m){m.textContent=t;m.className='amsg'+(k?' '+k:'')}};
@@ -37,6 +39,33 @@ function mailSheet(){
   $('#ae-to').focus();
 }
 const done=(title,text)=>openSheet(`<div class="aed"><h3>${title}</h3><p class="meta">${text}</p><div class="row"><button class="btn" type="button" data-close>Done</button></div></div>`);
+
+/* delete account: password accounts type their password, Google accounts confirm with Google */
+const hasPw=()=>(ME.providerData||[]).some(p=>p.providerId==='password');
+function deleteSheet(){
+  const pw=hasPw();
+  openSheet(`<form id="ae-del" class="aed"><h3>Delete your account?</h3>
+    <p class="meta">This deletes your account and everything in it: your progress and rug, XP, streak and weaving circle. Friends will no longer see you. <b>This can’t be undone.</b></p>
+    <p class="meta">Problem reports you sent from lessons are kept, so we can still fix the course.</p>
+    ${pw?user()+field('ae-cur','Type your password to confirm','password','current-password'):`<p class="meta">To confirm it’s you, sign in with Google once more.</p>`}
+    <p class="amsg" id="ae-msg" role="status"></p>
+    <div class="row"><button class="btn ghost" type="button" data-close>Keep my account</button><button class="btn" type="submit">${pw?'Delete my account':'Confirm with Google and delete'}</button></div></form>`);
+  const c=$('#ae-cur');if(c)c.focus();
+}
+sheet.addEventListener('submit',async e=>{
+  if(e.target.id!=='ae-del')return;e.preventDefault();
+  const btn=e.target.querySelector('[type=submit]'),pw=hasPw(),cur=pw?$('#ae-cur').value:'';
+  if(pw&&!cur){msg('Type your password to confirm.','err');$('#ae-cur').focus();return}
+  btn.disabled=true;msg('');
+  try{
+    if(pw)await reauth(cur);else await ME.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());
+    msg('Deleting your account…');
+    await deleteAccount();
+    track('account_deleted',{});
+    location.hash='#';
+    openSheet(`<div class="aed"><h3>Your account is deleted</h3><p class="meta">Everything is gone. Thanks for weaving with Hala. You’re always welcome back.</p><div class="row"><button class="btn" type="button" data-close>Close</button></div></div>`);
+  }catch(err){btn.disabled=false;msg(why(err),'err')}
+});
 
 sheet.addEventListener('submit',async e=>{
   const f=e.target;if(f.id!=='ae-pw'&&f.id!=='ae-mail')return;e.preventDefault();
@@ -64,4 +93,4 @@ sheet.addEventListener('click',async e=>{
   catch(err){msg(why(err),'err')}
 });
 
-export {mailSheet,pwSheet};
+export {deleteSheet,mailSheet,pwSheet};

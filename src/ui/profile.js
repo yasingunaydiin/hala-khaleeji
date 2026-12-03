@@ -2,7 +2,7 @@
 import {errText,renderAcct} from '../account/authView.js';
 import {auth} from '../account/firebase.js';
 import {ME,cloudSave,myName,syncState} from '../account/session.js';
-import {mailSheet,pwSheet} from './accountEdit.js';
+import {deleteSheet,mailSheet,pwSheet} from './accountEdit.js';
 import {renderCircle} from './circle.js';
 import {cookieRow} from './cookies.js';
 import {installRow,offlineStatus} from './install.js';
@@ -93,6 +93,7 @@ function renderProfile(){
     </div>
     <p class="pmsg" id="p-msg" role="status"></p>
     <div class="pout"><small>Signing out keeps your progress safe in your account.</small><button class="btn" id="p-out" type="button">Sign out</button></div>
+    <p class="pdel"><button type="button" class="lnk" id="p-del">Delete my account</button></p>
   </section>
   </div></div>`;
   avatarInto($('#p-av'));
@@ -115,6 +116,7 @@ $('#v-profile').addEventListener('click',async e=>{
   if(e.target.closest('#p-out')){try{await auth.signOut()}catch(err){}location.hash='#learn';return}
   if(e.target.closest('#p-chpw')){pwSheet();return}
   if(e.target.closest('#p-chmail')){mailSheet();return}
+  if(e.target.closest('#p-del')){deleteSheet();return}
 });
 /* re-draw when the cookie choice changes */
 document.addEventListener('hala:consent',()=>{if(!$('#v-profile').hidden)renderProfile()});
