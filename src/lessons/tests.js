@@ -3,11 +3,11 @@
 import {CANSAY} from '../core/audio.js';
 import {sh} from '../core/util.js';
 import {LBY,LET} from '../data/letters.js';
-import {qLisL,qName,qSound,qWord,vq} from './questions.js';
+import {bandQs as allQs,qLisL,qName,qSound,qWord} from './questions.js';
 
 const bandQs=st=>{
   if(st.k==='L'){const ls=st.rev?sh(LET).slice(0,8):[...st.L].map(c=>LBY[c]);return ls.flatMap(l=>[qName(l),qSound(l),qWord(l),...(CANSAY?[qLisL(l)]:[])])}
-  return st.items.flatMap(it=>vq(it,st));
+  return allQs(st);
 };
 /* n questions spread evenly over the bands, then one matching round */
 function buildTest(units,n){
@@ -15,7 +15,7 @@ function buildTest(units,n){
   const out=[];let k=0;
   while(out.length<n&&pools.some(p=>p.length)){const p=pools[k++%pools.length];if(p.length)out.push(p.pop())}
   const qs=sh(out).map(q=>q.y==='mcq'?{...q,s:''}:q);
-  const items=sh(bands.flatMap(b=>b.k==='L'?(b.rev?[]:[...b.L].map(c=>LBY[c])):b.items.map(it=>({it,m:b.m}))));
+  const items=sh(bands.flatMap(b=>b.k==='L'?(b.rev?[]:[...b.L].map(c=>LBY[c])):b.six?[]:b.items.map(it=>({it,m:b.m}))));
   const seenL=new Set(),seenR=new Set(),pairs=[];
   for(const x of items){
     const pr=x.ar?[x.ar,x.nm]:[x.it.ar,x.it[x.m]];

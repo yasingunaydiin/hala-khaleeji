@@ -67,3 +67,14 @@
 .pmsg{font-size:14px;color:var(--ok);flex-basis:100%;margin:0}
 .av{overflow:hidden}
 @media(max-width:600px){.ptiles{grid-template-columns:repeat(2,minmax(0,1fr))}.lms{grid-template-columns:repeat(2,minmax(0,1fr))}.phero .pin{flex-direction:column;align-items:flex-start;gap:10px;padding:0 18px 18px}.pav{width:88px;height:88px;font-size:38px;margin-top:-44px}.pid{padding-top:0}.mr{grid-template-columns:118px minmax(0,1fr)}.mr .un{display:none}.prow>label,.prow>.k{flex-basis:100%}}
+/* daily goal and streak savers */
+.goals{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.goals button{border:2px solid var(--line);border-radius:12px;background:var(--card);padding:12px 6px;display:grid;gap:2px}
+.goals button[aria-checked=true]{border-color:var(--acc);background:var(--wool);box-shadow:0 3px 0 var(--acc)}
+.goals b{font-size:15px}
+.goals small{color:var(--mut);font-size:13px}
+.savers{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px}
+.savers svg{width:28px;height:28px;flex:none}
+.savers b{display:block}
+.savers small{color:var(--mut);font-size:14px}
+@media(max-width:520px){.goals{grid-template-columns:1fr 1fr}}

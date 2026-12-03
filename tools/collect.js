@@ -8,6 +8,9 @@ const grab = q => {
   add(q.say); add(q.lis); add(q.sayL); q.it && add(q.it.ar);
   (q.opts || []).forEach(o => o.ar && add(o.a));
   (q.pairs || []).forEach(p => add(p[0]));
+  (q.ctx || []).forEach(b => add(b.ar));
+  (q.pass || []).forEach(l => add(l[0]));
+  if (q.six) Object.values(q.six.forms).forEach(f => add(f.ar));
 };
 T.LET.forEach(l => { add(l.ar); add(l.w); });
 T.FLAT.forEach(st => {

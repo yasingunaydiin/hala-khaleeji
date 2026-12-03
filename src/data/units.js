@@ -1,7 +1,9 @@
 /* The course: units, their stages (bands) and the words and phrases each one teaches. */
+import {V} from './fmt.js';
 import {LET} from './letters.js';
+import {A1} from './units-a1.js';
+import {A2} from './units-a2.js';
 
-const V=s=>s.trim().split('\n').map(r=>{const[ar,tr,en,note]=r.split(';');return{ar,tr,en,note:note||''}});
 const UNITS=[
 {t:'The alphabet',ar:'الحروف',c:'#b3261e',sc:'kw',tip:'Arabic is written right to left. Most letters join the next letter and change shape to do it; the Letters tab shows all four shapes. Six letters (ا د ذ ر ز و) never join the letter after them.',st:[
  {n:'Alif to thaa',L:'ابتث'},{n:'Jeem to daal',L:'جحخد'},{n:'Dhaal to seen',L:'ذرزس'},{n:'Sheen to ṭaa',L:'شصضط'},{n:'Ẓaa to faa',L:'ظعغف'},{n:'Qaaf to meem',L:'قكلم'},{n:'Noon to yaa',L:'نهوي'},{n:'All 28 letters',L:LET.map(l=>l.ar).join(''),rev:1,g:'أ‌ي'}]},
@@ -131,38 +133,46 @@ const UNITS=[
 اكو;aku;there is;
 هالحزة;hal-ḥazza;right now;
 چذي;chidhi;like this;
-ريّال;rayyaal;man;ج said as “y”: rajjaal becomes rayyaal
-يمّه;yumma;mum;`)},
+ريّال;rayyaal;man;ج said as “y”: rajjaal becomes rayyaal;kw,bh,qa,ae
+يمّه;yumma;mum;;-`)},
  {n:'Bahrain',arn:'البحرين',mot:'bh',items:V(`شخبارك؟;shakhbaarak?;how are you? (what’s your news?);
-ويش؟;waish?;what?;heard across Bahrain and the eastern Gulf
+ويش؟;waish?;what?;heard across Bahrain and the eastern Gulf;bh,sa
 حيل;ḥail;very;ḥail zain means very good
 شفيك؟;shfeek?;what’s wrong?;
-هني;hni;here;
-بعد;baʿad;too / also;`)},
- {n:'Qatar',arn:'قطر',mot:'qa',items:V(`يا هلا وغلا;yaa hala wa ghala;a warm welcome;
-هيه;hee;yes;Qatari and Emirati
+هني;hni;here;;-
+بعد;baʿad;too / also;;-`)},
+ {n:'Qatar',arn:'قطر',mot:'qa',items:V(`يا هلا وغلا;yaa hala wa ghala;a warm welcome;;-
+هيه;hee;yes;Qatari and Emirati;qa,ae
 واجد;waajid;a lot;Qatar keeps the “j” where Kuwait says waayid
 حقي;ḥaggi;mine;ḥagg means “belonging to”
 عيل;ʿayal;so / then;
-الله يعافيك;allah yiʿaafeek;thank you (God keep you well);`)},
+الله يعافيك;allah yiʿaafeek;thank you (God keep you well);;-`)},
  {n:'UAE',arn:'الإمارات',mot:'ae',items:V(`شحالك؟;shḥaalak?;how are you?;the Emirati greeting
-شو؟;shu?;what?;
-مب;mub;not;mub zain means not good
+شو؟;shu?;what?;;ae,om
+مب;mub;not;mub zain means not good;qa,ae
 سير;seer;go;
 هالحين;hal-ḥeen;now;
 مرحبا الساع;marḥaba s-saaʿ;a warm hello;`)},
- {n:'Oman',arn:'عُمان',mot:'om',items:V(`كيف حالك؟;kaif ḥaalak?;how are you?;
-بخير;bikhair;fine / well;
+ {n:'Oman',arn:'عُمان',mot:'om',items:V(`كيف حالك؟;kaif ḥaalak?;how are you?;;-
+بخير;bikhair;fine / well;;-
 شو تبا؟;shu tiba?;what do you want?;
 أبا;aba;I want;the Omani form of abi
-زين;zain;good;`)},
+زين;zain;good;;-`)},
  {n:'Saudi Arabia',arn:'السعودية',mot:'sa',items:V(`وش؟;wesh?;what? (Riyadh);Najdi, central Saudi
 إيش؟;eesh?;what? (Jeddah);Hejazi, west coast
 أبغى;abgha;I want;the Saudi form of abi
 مرة;marra;very;marra zain means very good
-طيب;ṭayyib;okay;
+طيب;ṭayyib;okay;;-
 كيفك؟;kaifak?;how are you?;`)}]}
 ];
+UNITS.push(...A1,...A2);
+/* six-country bands: each different form of a word becomes an item (for audio, matching and tests) */
+UNITS.forEach(u=>u.st.forEach(s=>{
+  if(s.six)s.items=s.six.flatMap(c=>{const seen=new Map();for(const[k,f]of Object.entries(c.forms)){if(!seen.has(f.ar))seen.set(f.ar,{ar:f.ar,tr:f.tr,en:c.en,cs:[]});seen.get(f.ar).cs.push(k)}return[...seen.values()]});
+  if(s.m==='az')s.items.forEach(it=>{it.az=it.tr});
+  /* where a word is typical: its own tag, or the country of its band; - means used everywhere */
+  if(s.items&&!s.six)s.items.forEach(it=>{it.c=it.c==='-'?'':(it.c||s.mot||'')});
+}));
 UNITS.forEach(u=>{u.pool=u.st.filter(s=>s.items&&!s.m).flatMap(s=>s.items)});
 /* each unit knows its level (lv), its number within that level (li) and a stable key for saved progress;
    A0 keys stay "0", "1"… so progress saved before levels existed still matches */

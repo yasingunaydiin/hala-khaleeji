@@ -22,6 +22,47 @@ service cloud.firestore {
         && request.resource.data.at == request.time
         && (request.auth == null ? request.resource.data.uid == '' : request.resource.data.uid == request.auth.uid);
     }
+    // Weaving circles. Each learner's private invite code points to them.
+    // Anyone signed in can look up one code they were given, but can't list codes.
+    match /codes/{code} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && code.matches('^[A-HJ-NP-Z2-9]{8}$')
+        && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+    // Your current code, and who is in your circle. Only you can read them.
+    match /circles/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['code']) && request.resource.data.code is string
+        && getAfter(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.uid == uid;
+      // Someone joins with a friend's code: both entries carry that code, and the
+      // code must belong to the friend, so nobody can add themselves without it.
+      match /members/{fid} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow create, update: if request.auth != null && fid != uid
+          && request.resource.data.keys().hasOnly(['code', 'at'])
+          && request.resource.data.code is string && request.resource.data.at == request.time
+          && ((request.auth.uid == uid && get(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.uid == fid)
+            || (request.auth.uid == fid && get(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.uid == uid));
+        // Either friend can end it.
+        allow delete: if request.auth != null && (request.auth.uid == uid || request.auth.uid == fid);
+      }
+    }
+    // The card friends see: name, streak, XP and rug. Readable by you and the people in your circle.
+    match /profiles/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid
+        || exists(/databases/$(database)/documents/circles/$(uid)/members/$(request.auth.uid)));
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'streak', 'last', 'sav', 'xp', 'done', 'hdr', 'updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.streak is int && request.resource.data.sav is int && request.resource.data.xp is int
+        && request.resource.data.last is string && request.resource.data.last.size() <= 12
+        && request.resource.data.hdr is string && request.resource.data.hdr.size() <= 40
+        && request.resource.data.done is map && request.resource.data.done.size() <= 1000
+        && request.resource.data.updatedAt == request.time;
+    }
     // Everything else is closed.
     match /{document=**} {
       allow read, write: if false;

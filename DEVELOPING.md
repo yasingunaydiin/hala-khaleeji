@@ -23,7 +23,20 @@ firestore.rules         database security rules
 firebase.json           Firebase Hosting and rules config
 ```
 
-Add new words and phrases in `src/data/units.js`.
+Course content lives in `src/data/`: A0 in `units.js`, A1 in `units-a1.js`, A2 in `units-a2.js`. Each band is a short list written with the helpers in `src/data/fmt.js`, which explains every format. A band can have:
+
+| Field | What it adds |
+|---|---|
+| `items` | Words or phrases (`V`): meaning, "how do you say", listening and matching questions |
+| countries on a word | The fifth field of a `V` line, like `kw` or `qa,ae`: the word's card shows those flags and "Typical in…". Words in a country band get that country unless marked `-` (used everywhere) |
+| `P: 1` | Treat the items as phrases: adds sentence-building questions |
+| `chat` | Choose-your-reply questions (`C`): someone speaks, you pick the answer |
+| `ask` | Situations (`S`): "Your friend shows you their new car. You say…" |
+| `read` + `qs` | A short reading passage (`P`) shown first, then questions about it (`Q`) |
+| `m: 'az'` | WhatsApp Arabic: the second field of each item is how it is typed in Latin letters |
+| `six` | One word in all six countries (`X`), shown side by side with flags |
+
+After changing content, run `npm run audio` and then `npm run check`. The check also reports two words with the same Arabic or English in one unit, since that would give a question two right answers.
 
 Accounts use [Firebase](https://firebase.google.com) on its free Spark plan, which needs no credit card and doesn't pause projects when nobody uses them. It provides email and password sign-up, Google sign-in, password reset emails and a database (Firestore). Until you fill in `src/config.js`, Hala runs without accounts and keeps progress in the browser.
 
@@ -81,13 +94,44 @@ npm run deploy                        # builds, then uploads the site and the ru
 - **New accounts** can start straight away. Firebase also sends them an email to verify their address, but Hala doesn't require it.
 - **Forgot password** sends an email with a link to a Firebase page where learners choose a new password. They then sign in to Hala as normal. You can change the email's wording under **Authentication > Templates**.
 
+## Home screen and offline use
+
+Hala is a web app, not a store app: learners can add the site to their home screen, where it opens in its own window without the browser bar, and use it offline, recordings included.
+
+- **Android, and Chrome or Edge on a computer:** the browser can add it directly. The Learn page shows an "Add Hala to your home screen" card with an **Add** button (the browser's own confirmation may still say "Install"), and the profile has the same under Account > Home screen.
+- **iPhone and iPad:** Safari has no button a website can use for this, so the card explains it: tap Share, then **Add to Home Screen**.
+- "Not now" hides the card for 14 days. Once Hala is on the home screen, the card goes away.
+- **Offline:** the service worker (`src/pwa/sw.js`) saves the whole app and all the recordings (about 7 MB) the first time someone opens the site. After that it opens without a connection. Progress made offline is kept on the device and syncs after the next lesson with a connection. The profile shows "Works offline" once everything is saved.
+- **Updates:** `npm run build` writes `dist/sw.js` with the list of built files and a version made from their contents. After a deploy, the next visit downloads the new version in the background and uses it from the visit after that.
+- The service worker only runs in the built site, not in `npm run dev`. Test it with `npm run build && npm run preview`.
+- The icons are `public/icons/icon-192.png` and `icon-512.png`; the 512 one is also the "maskable" icon Android crops to a circle or rounded square, so keep the logo inside its middle 80%. The name, colours and start page are in `public/manifest.webmanifest`.
+
+## Weaving circles (friends)
+
+Learners can add friends and see each other's streak, XP and rug, on the profile page under **Your weaving circle**.
+
+- **Invite codes:** everyone gets a private 8-character code like `VT5E-UCVV` (no 0/O or 1/I). "Invite a friend" shares a link, `/#join=CODE`, or copies it. Someone who opens the link and isn't signed in yet is added once they sign up or in.
+- **Both ways:** using a friend's code puts each of you in the other's circle. Either person can remove the other, which ends it for both.
+- **New code:** "Get a new code" stops the old code from working, for example after it was shared too widely. Friends already in the circle stay.
+- **What friends see:** a card in `profiles/{uid}` with the learner's name (never their email), streak, streak savers, XP, woven bands and header. It's updated after every lesson, together with the progress sync. A circle holds up to 50 friends.
+- **Rules:** `firestore.rules` lets someone read a card only if they're in that learner's circle, and lets someone join a circle only with that learner's current code. Publish the rules (`npx firebase deploy --only firestore:rules`) **before** this goes live, or circles won't load.
+
 ## Levels and tests
 
-The course is split into levels, A0 (Beginner), then A1 to C2, listed in `src/data/levels.js`. The current units are A0. A unit belongs to a level through `lv: 'A1'` (and so on) in `src/data/units.js`; a level with no units shows as "Coming soon".
+The course is split into levels, A0 (Beginner), then A1 to C2, listed in `src/data/levels.js`. A0, A1 and A2 have units. Each level's units sit in their own file and are marked with `lv`; a level with no units shows as "Coming soon".
+
+- **Side trips:** a unit with `free: 1` (like "Around the Gulf") opens at any time and never blocks the next unit or level.
 
 - **Unit tests:** after each unit's bands there is a test: 15 questions from every band in the unit plus a matching round, with no hints and no second tries. Scoring 80% opens the next unit; learners can retake it as often as they like. Passing the last unit test in a level opens the next level.
 - **Jump here?:** a locked unit offers a 20-question test on everything before it in its level (or the whole previous level, for a level's first unit). Passing it opens the unit and counts the skipped bands as woven.
 - Progress saved before tests existed keeps working: any unit a learner had already started stays open.
+
+## Review, daily goal and streaks
+
+- **Loose threads (review):** any word a learner gets wrong in a lesson or test is saved as a loose thread (`src/core/review.js`). It comes back 2 days later; when the learner gets it right it comes back after 5 days, then 12, and after that it counts as woven back in. A wrong answer sends it back to 2 days. When threads are due, the Learn page shows a "Re-weave" card that opens a short review lesson of up to 8 words.
+- **Daily goal:** learners pick 15, 30 (the default), 50 or 80 XP a day on their profile. The meter on the Learn page follows it.
+- **Streak savers:** everyone starts with one, earns another every 7 days of streak, and can hold 2. If a learner misses days, savers cover them automatically the next time they finish a lesson, and the Learn page says so that day.
+- **Words:** the Words tab lists every word and phrase from bands the learner has woven, grouped by unit, with its recording. Search works in English, Arabic (with or without vowel marks) and transliteration. Loose threads are marked.
 
 ## Free plan limits
 
@@ -107,10 +151,22 @@ Hala sends Google Analytics events when `measurementId` is set in `src/config.js
 | `test_start`, `test_end` | A unit test or jump test starts or ends | `kind` (`unit` or `jump`), unit, `score`, `pass` |
 | `letter_level` | A letter practice run raises a letter's level | letter, level |
 | `header_change` | Someone picks a profile header | which band, or `default` |
+| `review_start`, `review_end` | A loose-threads review starts or ends | number of words, how many were re-woven |
+| `goal_set` | Someone picks a daily goal | the goal in XP |
+| `install_prompt`, `app_installed`, `install_later` | The install prompt is answered, the app is installed, or "Not now" is tapped | `outcome` (`accepted` or `dismissed`), whether it's an iPhone |
+| `circle_invite`, `circle_add`, `circle_remove` | Someone shares their invite, adds a friend, or removes one | circle size after adding |
 
 Comparing `level_start` with `level_end` per stage shows which stages people find too hard or give up on.
 
-Analytics uses cookies. If you have learners in the EU or UK, add a cookie consent banner before launch; leave `measurementId` empty until then if you'd rather wait.
+### Cookie consent
+
+Analytics sets cookies, so it only starts once a visitor agrees. When `measurementId` is set, first-time visitors see a cookie banner with **Accept** and **Decline** (`src/ui/cookies.js`, `src/core/consent.js`).
+
+- Until they choose, and after Decline, Analytics doesn't load at all: no cookies and no events.
+- The choice is kept in the browser (`hala-consent` in local storage). Learners can change it later on their profile, under Account, and visitors can change it from **Cookie settings** in the homepage footer. Turning it off stops Analytics and deletes its cookies.
+- Sign-in and saved progress use storage the app needs to work, so they don't ask for consent.
+- Events only count people who accepted, so expect the numbers in Analytics to be lower than the real number of visitors.
+- With `measurementId` empty there are no analytics cookies, and the banner never shows.
 
 ## Audio
 

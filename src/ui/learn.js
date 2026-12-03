@@ -1,8 +1,10 @@
 /* The Learn tab: the rug of units and bands, and the landmark scenery behind it. */
 import {$} from '../core/dom.js';
-import {curIdx,curLevel,isDone,jumpUnits,lvDone,lvSteps,lvUnits,nextStep,testBest,testOk,testOpen,unitOpen,unlocked} from '../core/progress.js';
+import {goalOf,curIdx,curLevel,isDone,jumpUnits,lvDone,lvSteps,lvUnits,nextStep,testBest,testOk,testOpen,unitOpen,unlocked} from '../core/progress.js';
 import {LEVELS,LVBY,PASS} from '../data/levels.js';
-import {GOAL,S} from '../core/store.js';
+import {S} from '../core/store.js';
+import {installCard} from './install.js';
+import {dueKeys,looseKeys} from '../core/review.js';
 import {today} from '../core/util.js';
 import {CM,LM,LMN,SCC} from '../data/art.js';
 import {LBY} from '../data/letters.js';
@@ -29,6 +31,19 @@ let viewLv=null;   /* the level shown on the Learn tab; follows your progress un
 const ring=(d,t)=>{const f=t?d/t:0,c=2*Math.PI*15;return `<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle cx="18" cy="18" r="15" class="${f>=1?'full':''}" stroke-dasharray="${(f*c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 18 18)"/></svg>`};
 const TEST_IC='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l1 3H8z"/><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 12l2 2 4-4"/></svg>';
 const JUMP_IC='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/><path d="M5 20h14"/></svg>';
+/* loose threads waiting to be re-woven */
+const THREAD='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 18c3-6 5 4 8-2s5 4 8-2"/><path d="M4 10c3-6 5 4 8-2"/><circle cx="20" cy="8" r="1.5" fill="currentColor"/></svg>';
+function looseCard(){
+  const due=dueKeys().length,all=looseKeys().length;
+  if(due)return`<button class="loose" type="button" data-review><span class="lic">${THREAD}</span><span><b>${due} loose thread${due>1?'s':''} to re-weave</b><small>Words you missed earlier. Get them right to weave them back in.</small></span><em>Re-weave</em></button>`;
+  if(all)return`<p class="loose quiet">${THREAD}<span>${all} loose thread${all>1?'s':''} will come back for review in a few days.</span></p>`;
+  return'';
+}
+/* a short note on the day a streak saver kept the streak going */
+function savedNote(){
+  const[d,n]=String(S.svd||'').split(':');if(d!==today())return'';
+  return`<p class="loose quiet saved">${IC.fire}<span>${+n>1?`${n} streak savers`:'A streak saver'} kept your ${S.streak}-day streak going.</span></p>`;
+}
 function renderPath(){
   const nx=nextStep(),ci=curIdx(),dx=S.day===today()?S.dx:0;
   const doneN=FLAT.filter(isDone).length;
@@ -37,7 +52,7 @@ function renderPath(){
   const sub=nx?(nx.test?`Score ${PASS}% to open the next unit. You can retake it any time.`:`Next band: ${FLAT[ci].n}, ${nx.u.lv} unit ${nx.u.li+1}, ${nx.u.t.toLowerCase()}`):'Practise any band to keep it fresh. More levels are on the way.';
   const btn=nx?(nx.test?`<button class="btn" data-starttest="unit:${nx.u.key}">${testBest(nx.u)!=null?'Retake the test':'Take the test'}</button>`:`<button class="btn" data-start="${ci}">${doneN?'Continue weaving':'Start'}</button>`):'';
   let h=`<section class="next"><div><h1>${head}</h1><p>${sub}</p></div>${btn}
-  <div class="goal"><span>Today</span><div class="meter"><i style="width:${Math.min(100,dx/GOAL*100)}%"></i></div><span>${Math.min(dx,GOAL)} / ${GOAL} XP</span></div></section>
+  <div class="goal"><span>Today</span><div class="meter"><i style="width:${Math.min(100,dx/goalOf()*100)}%"></i></div><span>${dx>=goalOf()?'Goal met ✓':`${dx} / ${goalOf()} XP`}</span></div></section>${looseCard()}${savedNote()}${installCard()}
   <button class="lvbar" type="button" data-levels><span class="lvid">${lv}</span><span class="lvt"><b>${LV.nm}</b><small>${lvDone(lv)} of ${lvSteps(lv)} lessons completed</small></span>${ring(lvDone(lv),lvSteps(lv))}<span class="chev" aria-hidden="true">▾</span></button>`;
   if(!units.length)h+=`<div class="soon"><b>${lv} · ${LV.nm} is coming soon</b><p>${LV.d}</p><p>New levels are being written now. Finish the levels before it in the meantime.</p></div>`;
   units.forEach(u=>{
@@ -98,3 +113,6 @@ document.addEventListener('click',e=>{
 });
 
 export {renderPath};
+
+/* the install card comes and goes as the browser offers installing */
+document.addEventListener('hala:install',()=>{if(!$('#v-learn').hidden)renderPath()});

@@ -1,10 +1,13 @@
 /* The profile page: header, stats, mini rug, landmarks and account settings. */
 import {errText,renderAcct} from '../account/authView.js';
 import {auth} from '../account/firebase.js';
-import {ME,myName,syncState} from '../account/session.js';
+import {ME,cloudSave,myName,syncState} from '../account/session.js';
+import {renderCircle} from './circle.js';
+import {cookieRow} from './cookies.js';
+import {installRow,offlineStatus} from './install.js';
 import {track} from '../core/analytics.js';
 import {$} from '../core/dom.js';
-import {hdrStage,isDone,learned,streakNow,unitDone} from '../core/progress.js';
+import {SAVMAX,goalOf,hdrStage,isDone,learned,streakNow,unitDone} from '../core/progress.js';
 import {S,save} from '../core/store.js';
 import {LM,LMS,SCC} from '../data/art.js';
 import {FLAT,UNITS} from '../data/units.js';
@@ -42,13 +45,15 @@ sheet.addEventListener('click',e=>{
   if(b){S.hdr=b.dataset.hdr;save();if(location.hash==='#profile')renderProfile();sheet.querySelectorAll('[data-hdr]').forEach(x=>x.classList.toggle('on',x===b));track('header_change',{band:S.hdr||'default'});return}
   if(e.target.closest('[data-pickhdr]')){location.hash='#profile';setTimeout(hdrSheet,60)}
 });
+const GOALS=[[15,'Casual'],[30,'Regular'],[50,'Serious'],[80,'Intense']];
+document.addEventListener('click',e=>{const g=e.target.closest('#v-profile [data-goal]');if(!g)return;S.goal=+g.dataset.goal;save();track('goal_set',{xp:S.goal});renderProfile()});
 function renderProfile(){
   const doneN=FLAT.filter(isDone).length,dia=FLAT.reduce((a,s)=>a+(S.done[s.id]||0),0),ln=learned().size;
   const last=hdrStage();
   const prov=(ME.providerData||[]).map(p=>p.providerId);
   const google=prov.includes('google.com'),pw=prov.includes('password');
   let since='';try{if(ME.metadata&&ME.metadata.creationTime)since=new Date(ME.metadata.creationTime).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}catch(e){}
-  const unitsWithLm=UNITS.map((u,ui)=>({u,ui})).filter(x=>x.u.sc);
+  const unitsWithLm=UNITS.map((u,ui)=>({u,ui})).filter(x=>x.u.sc&&x.u.lv==='A0');   /* one landmark per country, earned in A0 */
   const lmDone=unitsWithLm.filter(x=>x.u.st.every(isDone)).length;
   $('#v-profile').innerHTML=`
   <section class="phero"><div class="pb${last?'':' bare'}" style="${last?`--pat:${pat(last)}`:''}"><button class="pedit" id="p-hdr" type="button">${PEN}Header</button></div><div class="sadu"></div>
@@ -65,12 +70,19 @@ function renderProfile(){
   <section class="psec"><h2>Landmarks</h2><p class="sub2">${lmDone} of ${unitsWithLm.length} coloured in. Finish a unit to bring its landmark to life.</p>
     <div class="lms">${unitsWithLm.map(({u,ui})=>{const d=u.st.every(isDone),c=u.sc;return `<div class="lmt${d?' dn':''}" style="--sc:${SCC[c]}"><div class="art">${lmArt(c)}</div><p><b>${LMS[c][1]}</b>${d?LMS[c][0]:`Finish unit ${ui+1}`}</p></div>`}).join('')}</div>
   </section>
+  <section class="psec" id="p-circle" aria-live="polite"></section>
+  <section class="psec"><h2>Daily goal</h2><p class="sub2">How much XP you aim for each day. A new band gives about 25 XP, practice about 15.</p>
+    <div class="goals" role="radiogroup" aria-label="Daily goal">${GOALS.map(([v,n])=>`<button type="button" role="radio" aria-checked="${goalOf()===v}" data-goal="${v}"><b>${n}</b><small>${v} XP a day</small></button>`).join('')}</div>
+    <div class="savers">${IC.fire}<div><b>${S.sav??0} of ${SAVMAX} streak savers</b><small>A streak saver keeps your streak going if you miss a day. You earn one for every 7 days in a row.</small></div></div>
+  </section>
   <section class="psec"><h2>Account</h2>
     <div class="pcard">
       <div class="prow"><label for="p-nin">Name</label><form id="p-nform"><input id="p-nin" maxlength="60" autocomplete="name"><button class="btn ghost" type="submit">Save</button></form></div>
       <div class="prow"><span class="k">Email</span><span class="v" id="p-mail"></span></div>
       <div class="prow"><span class="k">Sign-in</span><span class="v">${google&&pw?'Google and password':google?'Google account':'Email and password'}</span>${pw?'<button class="btn ghost" id="p-reset" type="button">Change password</button>':''}</div>
       <div class="prow"><span class="k">Progress</span><span class="v"><span class="sync${syncState==='error'?' err':''}"><i></i>${syncState==='error'?'Not synced yet. It is kept on this device and syncs after your next lesson.':'Saved to your account and synced across devices'}</span></span><button class="btn ghost" id="p-wipe" type="button">Reset progress</button></div>
+      ${installRow()}
+      ${cookieRow()}
     </div>
     <p class="pmsg" id="p-msg" role="status"></p>
     <div class="pout"><small>Signing out keeps your progress safe in your account.</small><button class="btn" id="p-out" type="button">Sign out</button></div>
@@ -80,12 +92,13 @@ function renderProfile(){
   $('#p-sub').textContent=[ME.email,since&&'Weaving since '+since].filter(Boolean).join(' · ');
   $('#p-mail').textContent=ME.email||'';
   $('#p-nin').value=(ME.displayName||'');
+  renderCircle();offlineStatus();
 }
 $('#v-profile').addEventListener('submit',async e=>{
   if(e.target.id!=='p-nform')return;e.preventDefault();
   const v=$('#p-nin').value.trim(),m=$('#p-msg');
   if(!v){m.className='pmsg err';m.textContent='Enter a name.';return}
-  try{await ME.updateProfile({displayName:v});renderAcct();$('#p-name').textContent=myName();m.className='pmsg';m.textContent='Name saved.'}
+  try{await ME.updateProfile({displayName:v});renderAcct();$('#p-name').textContent=myName();m.className='pmsg';m.textContent='Name saved.';cloudSave()}
   catch(err){m.className='pmsg err';m.textContent=errText(err)}
 });
 $('#v-profile').addEventListener('click',async e=>{
@@ -94,5 +107,8 @@ $('#v-profile').addEventListener('click',async e=>{
   if(e.target.closest('#p-out')){try{await auth.signOut()}catch(err){}location.hash='#learn';return}
   if(e.target.closest('#p-reset')){const m=$('#p-msg');try{await auth.sendPasswordResetEmail(ME.email);m.className='pmsg';m.textContent='We sent a link to '+ME.email+' to choose a new password.'}catch(err){m.className='pmsg err';m.textContent=errText(err)}}
 });
+/* re-draw when the cookie choice changes */
+document.addEventListener('hala:consent',()=>{if(!$('#v-profile').hidden)renderProfile()});
+document.addEventListener('hala:install',()=>{if(!$('#v-profile').hidden)renderProfile()});
 
 export {avatarInto,renderProfile,unitSheet};

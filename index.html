@@ -8,6 +8,11 @@
 <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="theme-color" content="#1d1512">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hala">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;700&family=Reem+Kufi:wght@600;700&display=swap">
 </head>
@@ -15,7 +20,7 @@
 <header class="top">
   <div class="bar">
     <a class="brand" href="#" aria-label="Hala, home"><img class="logo" src="/logo.png" alt="" width="42" height="42"><span>Hala<small>Khaleeji Arabic</small></span></a>
-    <nav class="tabs" aria-label="Sections"><a href="#learn" id="t-learn">Learn</a><a href="#letters" id="t-letters">Letters</a></nav>
+    <nav class="tabs" aria-label="Sections"><a href="#learn" id="t-learn">Learn</a><a href="#letters" id="t-letters">Letters</a><a href="#words" id="t-words">Words</a></nav>
     <div class="stats"><span id="st-streak" title="Day streak"></span><span id="st-xp" title="Total XP"></span></div>
     <div class="acct" id="acct"></div>
   </div>
@@ -48,6 +53,7 @@
 <div id="bd" aria-hidden="true"></div>
 <main id="v-learn"></main>
 <main id="v-profile" hidden></main>
+<main id="v-words" hidden></main>
 <main id="v-letters" hidden>
   <h1 class="lead">The 28 letters</h1>
   <p class="sub">Arabic reads right to left, so the chart does too. Tap a letter to see its four shapes, hear it, and practise it. Each practice run fills one step of its bar and makes the next run harder.</p>

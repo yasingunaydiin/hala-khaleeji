@@ -80,3 +80,23 @@
 .jump svg{flex:none;color:var(--gold)}
 .jump b{display:block;font-size:17px}
 .jump small{color:var(--mut);font-size:14px}
+/* loose threads to re-weave, and streak-saver notes */
+.loose{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 16px;padding:14px 16px;border:2px solid var(--acc);border-radius:12px;background:var(--wool);text-align:start;color:var(--ink)}
+.loose .lic{color:var(--acc);flex:none;display:flex}
+.loose span:not(.lic){flex:1}
+.loose b{display:block;font-size:16px}
+.loose small{display:block;color:var(--mut);font-size:14px}
+.loose em{font-style:normal;font-weight:700;color:#fff;background:var(--red);border-radius:8px;padding:8px 14px;flex:none}
+.loose.quiet{border:1.5px dashed var(--line);background:transparent;color:var(--mut);font-size:14px;padding:10px 14px}
+.loose.quiet svg{flex:none;width:22px;height:22px;color:var(--acc)}
+.loose.saved{border-style:solid;border-color:var(--gold)}
+/* the "Get the Hala app" card */
+.loose.inst{border-style:solid;border-color:var(--line);flex-wrap:wrap}
+.loose.inst .lic svg{width:30px;height:30px}
+.loose.inst .ibtn{display:flex;gap:8px;flex:none}
+.loose.inst .btn{min-height:40px;padding:8px 14px}
+.ishare{width:18px;height:18px;vertical-align:-3px;color:var(--acc)}
+.offl{display:block;color:var(--teal);font-size:13px;margin-top:2px}
+.offl:empty{display:none}
+@media(max-width:520px){.loose.inst .ibtn{width:100%}.loose.inst .ibtn .btn{flex:1}}
+.loose.inst small b{display:inline;font-size:inherit;color:var(--ink)}
