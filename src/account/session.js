@@ -8,8 +8,8 @@ const GKEY='hala-guest';
 let ME=null,syncState='',cloudT=0,authReady=false;
 const HKEY='hala-was-in';
 const wasIn=()=>{try{return localStorage.getItem(HKEY)==='1'}catch(e){return false}};
-const isGuest=()=>{try{return localStorage.getItem(GKEY)==='1'}catch(e){return false}};
-const needAuth=()=>!!auth&&!ME&&!isGuest();
+/* everyone signs in before learning; GKEY is only cleared, from the days when guests could skip it */
+const needAuth=()=>!!auth&&!ME;
 const myName=()=>((ME&&ME.displayName)||(ME&&ME.email||'').split('@')[0]||'Learner').trim();
 const progDoc=()=>db.collection('progress').doc(ME.uid);
 function cloudSave(){
@@ -53,4 +53,4 @@ function startAuth(){
     });
 }
 
-export {GKEY,ME,authReady,cloudSave,isGuest,myName,needAuth,startAuth,syncState,wasIn};
+export {ME,authReady,cloudSave,myName,needAuth,startAuth,syncState,wasIn};

@@ -1,6 +1,6 @@
 /* The sign-in / create account page and the account button. */
 import {auth,firebase} from './firebase.js';
-import {GKEY,ME,myName,syncState} from './session.js';
+import {ME,myName,syncState} from './session.js';
 import {track} from '../core/analytics.js';
 import {$} from '../core/dom.js';
 import {isDone} from '../core/progress.js';
@@ -22,13 +22,15 @@ function renderAcct(){
   const sn=$('#savenote');if(sn)sn.textContent=ME?'Progress is saved to your account and syncs across devices.':'Progress is saved in this browser only. Sign in to keep it everywhere.';
 }
 function acctSheet(){
-  if(!ME){try{localStorage.removeItem(GKEY)}catch(e){}setMode('in');render();return}
+  if(!ME){setMode('in');location.hash='#signin';render();return}
   openSheet(`<div class="who"><span class="av" id="sh-av"></span><div><b id="sh-name"></b><small id="sh-mail"></small></div></div><p class="meta" id="sh-sync"></p><div class="row"><button class="btn ghost" data-close>Close</button><button class="btn" id="signout" type="button">Sign out</button></div>`);
   $('#sh-av').textContent=myName().charAt(0).toUpperCase();$('#sh-name').textContent=myName();$('#sh-mail').textContent=ME.email||'';
   $('#sh-sync').textContent=syncState==='error'?'Could not reach the server. Your progress is kept on this device and will sync on your next lesson.':`${S.xp} XP and ${FLAT.filter(isDone).length} bands saved to your account.`;
 }
 function setMode(m){
   mode=m;
+  /* keep the address in step with the tab, so #signup and #signin can be linked to */
+  if((m==='up'||m==='in')&&/^#sign(in|up)$/.test(location.hash))history.replaceState(null,'',m==='up'?'#signup':'#signin');
   const up=m==='up',fg=m==='forgot';
   $('#a-title').textContent=up?'Create your account':fg?'Reset your password':'Welcome back';
   $('#a-sub').textContent=up?'Save your rug, XP and streak, and pick up on any device.':fg?'We will email you a link to set a new password.':'Sign in to keep your rug, XP and streak on every device.';
@@ -37,11 +39,10 @@ function setMode(m){
   $('#f-name').hidden=!up;$('#f-email').hidden=false;$('#f-pass').hidden=fg;
   $('#a-pass').required=!fg;
   $('#a-pass').autocomplete=up?'new-password':'current-password';
-  $('#a-goBtn').textContent=up?'Create account':fg?'Send reset link':'Sign in';
+  $('#a-go').textContent=up?'Create account':fg?'Send reset link':'Sign in';
   $('#a-forgot').hidden=m!=='in';
   $('#a-or').hidden=$('#a-google').hidden=fg;
-  $('#a-guest').hidden=false;
-  $('#a-guest').textContent=fg?'Back to sign in':'Continue without an account';
+  $('#a-guest').hidden=!fg;
   msg('');
 }
 function msg(t,k){const m=$('#amsg');m.textContent=t;m.className='amsg'+(k?' '+k:'')}
@@ -63,7 +64,7 @@ const ERR={
 const errText=e=>ERR[e&&e.code]||'Something went wrong. Try again.';
 $('#a-seg').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode)});
 $('#a-forgot').addEventListener('click',()=>setMode('forgot'));
-$('#a-guest').addEventListener('click',()=>{if(mode==='forgot'){setMode('in');return}track('continue_as_guest');try{localStorage.setItem(GKEY,'1')}catch(e){}render()});
+$('#a-guest').addEventListener('click',()=>setMode('in'));
 $('#a-google').addEventListener('click',async()=>{
   if(!auth)return;msg('Opening Google…');
   const gp=new firebase.auth.GoogleAuthProvider();
@@ -75,7 +76,7 @@ $('#a-google').addEventListener('click',async()=>{
 });
 $('#aform').addEventListener('submit',async e=>{
   e.preventDefault();if(!auth)return;
-  const email=$('#a-email').value.trim(),pw=$('#a-pass').value,name=$('#a-name').value.trim(),goBtn=$('#a-goBtn');
+  const email=$('#a-email').value.trim(),pw=$('#a-pass').value,name=$('#a-name').value.trim(),goBtn=$('#a-go');
   if(!/^\S+@\S+\.\S+$/.test(email)){msg('Enter a valid email address.','err');$('#a-email').focus();return}
   if(mode!=='forgot'&&pw.length<8){msg('Passwords need at least 8 characters.','err');$('#a-pass').focus();return}
   goBtn.disabled=true;msg(mode==='up'?'Creating your account…':mode==='forgot'?'Sending…':'Signing in…');
@@ -99,4 +100,6 @@ sheet.addEventListener('click',async e=>{
   closeSheet();try{await auth.signOut()}catch(err){}
 });
 
-export {errText,msg,renderAcct,setMode};
+const getMode=()=>mode;
+
+export {errText,getMode,msg,renderAcct,setMode};

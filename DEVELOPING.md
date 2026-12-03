@@ -75,8 +75,8 @@ npm run deploy                        # builds, then uploads the site and the ru
 
 ## How accounts behave
 
-- **Guests** can learn without an account. Their progress stays in that browser.
-- **Signing up or in** on a device that has guest progress moves that progress into the account. Bands keep the best diamonds from either copy.
+- **Everyone signs in first.** New visitors see the homepage; "Get started" opens Create account and "I already have an account" opens Sign in. Lessons open only once signed in.
+- **Old guest progress:** people who learned as guests before sign-in was required keep it. Signing up or in on that device moves it into the account, and bands keep the best diamonds from either copy.
 - **Progress syncs** after every lesson, so learners can switch between phone and laptop.
 - **New accounts** can start straight away. Firebase also sends them an email to verify their address, but Hala doesn't require it.
 - **Forgot password** sends an email with a link to a Firebase page where learners choose a new password. They then sign in to Hala as normal. You can change the email's wording under **Authentication > Templates**.
@@ -103,7 +103,7 @@ Hala sends Google Analytics events when `measurementId` is set in `src/config.js
 | `level_end` | A lesson ends | `success` true or false, diamonds, mistakes |
 | `lesson_quit` | Someone closes a lesson partway | which question they stopped at |
 | `sign_up`, `login` | Account created, or signed in | `email` or `google` |
-| `continue_as_guest` | Someone skips the account screen | |
+| `get_started` | Someone taps Get started on the homepage | `from` (`hero` or `end`) |
 | `test_start`, `test_end` | A unit test or jump test starts or ends | `kind` (`unit` or `jump`), unit, `score`, `pass` |
 | `letter_level` | A letter practice run raises a letter's level | letter, level |
 | `header_change` | Someone picks a profile header | which band, or `default` |

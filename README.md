@@ -17,7 +17,7 @@ Instead of a list of lessons, your course is a **sadu rug** being woven on a loo
 - **Unit tests.** Every unit ends with a test. Score 80% to move on, and retake it whenever you like.
 - **Jump ahead.** Already know some Arabic? Take a "Jump here?" test to skip what you know.
 - **Streaks, XP and diamonds** for each band, and a profile header you choose from the bands you've woven.
-- **Use it anywhere.** Learn as a guest, or create an account (email or Google) to keep your progress on your phone and laptop.
+- **Use it anywhere.** Sign up with email or Google and your progress follows you between phone and laptop.
 - **Report a problem** from any question if something looks wrong.
 
 ## Try it

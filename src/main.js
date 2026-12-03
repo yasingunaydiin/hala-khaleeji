@@ -7,6 +7,7 @@ import './styles/sheet.css';
 import './styles/lesson.css';
 import './styles/auth.css';
 import './styles/profile.css';
+import './styles/home.css';
 
 import {KEY, blank, readLocal, setS} from './core/store.js';
 import {render} from './ui/router.js';
