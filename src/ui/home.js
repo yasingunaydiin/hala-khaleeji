@@ -6,6 +6,7 @@ import {$} from '../core/dom.js';
 import {FLAG,LM,LMS,SCC} from '../data/art.js';
 import {LEVELS} from '../data/levels.js';
 import {FLAT} from '../data/units.js';
+import {cookieLink} from './cookies.js';
 import {pat} from './patterns.js';
 
 const GULF=['kw','bh','qa','ae','om','sa'];
@@ -54,7 +55,7 @@ ${feature(2,'From your very first letter','Start with the 28 letters and the sha
 ${feature(3,'Your level, your pace',`Climb from A0 to C2 at your own speed. Every unit ends with a short test, and if you already know some Arabic, jump ahead to where you belong.`,
   `<div class="hl-steps" aria-hidden="true">${LEVELS.map((l,i)=>`<div class="hl-st${i?'':' on'}" style="--h:${28+i*(72/(lv-1))}%"><b>${l.id}</b></div>`).join('')}<span class="hl-here">You start here</span></div>`)}
 <section class="hl-end"><div class="sadu"></div><div class="hl-endin"><p class="ar" lang="ar" dir="rtl">يلا!</p><h2>Your first lesson takes five minutes</h2>${cta('end')}</div></section>
-<footer class="hl-foot">© Hala · Khaleeji Arabic</footer>`;
+<footer class="hl-foot">© Hala · Khaleeji Arabic${cookieLink()}</footer>`;
 }
 
 /* Get started: everyone makes an account before the first lesson */

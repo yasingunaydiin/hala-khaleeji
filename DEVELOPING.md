@@ -134,7 +134,15 @@ Hala sends Google Analytics events when `measurementId` is set in `src/config.js
 
 Comparing `level_start` with `level_end` per stage shows which stages people find too hard or give up on.
 
-Analytics uses cookies. If you have learners in the EU or UK, add a cookie consent banner before launch; leave `measurementId` empty until then if you'd rather wait.
+### Cookie consent
+
+Analytics sets cookies, so it only starts once a visitor agrees. When `measurementId` is set, first-time visitors see a cookie banner with **Accept** and **Decline** (`src/ui/cookies.js`, `src/core/consent.js`).
+
+- Until they choose, and after Decline, Analytics doesn't load at all: no cookies and no events.
+- The choice is kept in the browser (`hala-consent` in local storage). Learners can change it later on their profile, under Account, and visitors can change it from **Cookie settings** in the homepage footer. Turning it off stops Analytics and deletes its cookies.
+- Sign-in and saved progress use storage the app needs to work, so they don't ask for consent.
+- Events only count people who accepted, so expect the numbers in Analytics to be lower than the real number of visitors.
+- With `measurementId` empty there are no analytics cookies, and the banner never shows.
 
 ## Audio
 

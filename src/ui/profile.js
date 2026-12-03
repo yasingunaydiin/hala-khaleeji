@@ -2,6 +2,7 @@
 import {errText,renderAcct} from '../account/authView.js';
 import {auth} from '../account/firebase.js';
 import {ME,myName,syncState} from '../account/session.js';
+import {cookieRow} from './cookies.js';
 import {track} from '../core/analytics.js';
 import {$} from '../core/dom.js';
 import {SAVMAX,goalOf,hdrStage,isDone,learned,streakNow,unitDone} from '../core/progress.js';
@@ -77,6 +78,7 @@ function renderProfile(){
       <div class="prow"><span class="k">Email</span><span class="v" id="p-mail"></span></div>
       <div class="prow"><span class="k">Sign-in</span><span class="v">${google&&pw?'Google and password':google?'Google account':'Email and password'}</span>${pw?'<button class="btn ghost" id="p-reset" type="button">Change password</button>':''}</div>
       <div class="prow"><span class="k">Progress</span><span class="v"><span class="sync${syncState==='error'?' err':''}"><i></i>${syncState==='error'?'Not synced yet. It is kept on this device and syncs after your next lesson.':'Saved to your account and synced across devices'}</span></span><button class="btn ghost" id="p-wipe" type="button">Reset progress</button></div>
+      ${cookieRow()}
     </div>
     <p class="pmsg" id="p-msg" role="status"></p>
     <div class="pout"><small>Signing out keeps your progress safe in your account.</small><button class="btn" id="p-out" type="button">Sign out</button></div>
@@ -100,5 +102,7 @@ $('#v-profile').addEventListener('click',async e=>{
   if(e.target.closest('#p-out')){try{await auth.signOut()}catch(err){}location.hash='#learn';return}
   if(e.target.closest('#p-reset')){const m=$('#p-msg');try{await auth.sendPasswordResetEmail(ME.email);m.className='pmsg';m.textContent='We sent a link to '+ME.email+' to choose a new password.'}catch(err){m.className='pmsg err';m.textContent=errText(err)}}
 });
+/* re-draw when the cookie choice changes */
+document.addEventListener('hala:consent',()=>{if(!$('#v-profile').hidden)renderProfile()});
 
 export {avatarInto,renderProfile,unitSheet};
