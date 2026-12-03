@@ -46,7 +46,7 @@ sheet.addEventListener('click',e=>{
   if(e.target.closest('[data-pickhdr]')){location.hash='#profile';setTimeout(hdrSheet,60)}
 });
 /* a stat tile: coloured icon, the number, and a progress bar when there is a total */
-const AIN='<svg viewBox="0 0 24 24"><text x="12" y="19" text-anchor="middle" font-size="19" font-family="Noto Naskh Arabic,serif" font-weight="700" fill="currentColor">ع</text></svg>';
+const AIN='<svg viewBox="0 0 24 24"><text x="11.2" y="13.75" text-anchor="middle" font-size="19" font-family="Noto Naskh Arabic,serif" font-weight="700" fill="currentColor">ع</text></svg>';
 const statTile=(k,ic,n,of,label)=>`<div class="stt st-${k}"><span class="sic">${ic}</span><span class="stx"><b>${n}${of?`<small> / ${of}</small>`:''}</b><small>${label}</small></span>${of?`<span class="sbar"><i style="width:${Math.min(100,n/of*100)}%"></i></span>`:''}</div>`;
 const GOALS=[[15,'Casual'],[30,'Regular'],[50,'Serious'],[80,'Intense']];
 document.addEventListener('click',e=>{const g=e.target.closest('#v-profile [data-goal]');if(!g)return;S.goal=+g.dataset.goal;save();track('goal_set',{xp:S.goal});renderProfile()});
