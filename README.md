@@ -1,6 +1,6 @@
 # Hala: learn Khaleeji Arabic
 
-**هلا** (*hala*) is how people say "hi" in the Gulf. Hala is a free web app for learning the Arabic spoken in Kuwait, Bahrain, Qatar, the UAE, Oman and Saudi Arabia, starting from your very first letter.
+Hala (**هلا**) means "hi" in the Gulf. It's a free web app for learning the Arabic spoken in Kuwait, Bahrain, Qatar, the UAE, Oman and Saudi Arabia, starting from your very first letter.
 
 Instead of a list of lessons, your course is a **sadu rug** being woven on a loom. Every lesson you finish adds a woven band to it, and every unit you complete brings a Gulf landmark into colour in the background.
 
