@@ -20,6 +20,10 @@ Instead of a list of lessons, your course is a **sadu rug** being woven on a loo
 - **Use it anywhere.** Learn as a guest, or create an account (email or Google) to keep your progress on your phone and laptop.
 - **Report a problem** from any question if something looks wrong.
 
-## For developers
+## Try it
 
-Hala is a static site built with Vite, with Firebase for accounts and progress. See [DEVELOPING.md](DEVELOPING.md) to run it locally, add lessons, record audio and deploy.
+Hala runs in your browser at **[hala-khaleeji.web.app](https://hala-khaleeji.web.app)**. There's nothing to install.
+
+---
+
+© Hala. All rights reserved.
