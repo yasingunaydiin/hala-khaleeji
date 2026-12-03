@@ -1,7 +1,8 @@
 /* The bottom sheet used for pop-ups. */
 .shbg{position:fixed;inset:0;z-index:70;background:rgb(20 12 8/.55);display:grid;align-items:end;justify-items:center}
 .shbg[hidden]{display:none}
-.sheet{background:var(--bg);width:min(560px,100%);border-radius:12px 12px 0 0;padding:20px 20px max(22px,env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+html.slock,html.slock body{overflow:hidden}
+.sheet{background:var(--bg);width:min(560px,100%);border-radius:12px 12px 0 0;padding:20px 20px max(22px,env(safe-area-inset-bottom));max-height:88vh;overflow:auto;overscroll-behavior:contain}
 .sheet .band{height:60px;margin:-20px -20px 18px;background:var(--pat) 0 0/34px 34px;border-radius:12px 12px 0 0}
 .sheet .band.bare{background:repeating-linear-gradient(90deg,var(--warp) 0 2px,transparent 2px 9px),var(--wool)}
 .sheet h3{margin:0;font-size:26px;line-height:1.15}
@@ -11,3 +12,7 @@
 .chip .ar{font-size:20px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row .btn{flex:1}
+/* change password / email forms */
+.aed .fld input{font-size:16px}
+.aed .row{justify-content:flex-end;margin-top:4px}
+.aeforgot{margin:14px 0 0;font-size:14px;text-align:right}

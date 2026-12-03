@@ -100,3 +100,16 @@
 .offl:empty{display:none}
 @media(max-width:520px){.loose.inst .ibtn{width:100%}.loose.inst .ibtn .btn{flex:1}}
 .loose.inst small b{display:inline;font-size:inherit;color:var(--ink)}
+
+/* wide screens: the rug on the left, next band, goal and notes beside it */
+@media(min-width:1000px){
+  .lwrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:40px;align-items:start}
+  .lside{grid-column:2;grid-row:1;position:sticky;top:96px;display:grid;gap:16px}
+  .lpath{grid-column:1;grid-row:1}
+  .lside .next{grid-template-columns:minmax(0,1fr);margin:0;padding:22px;border:2px solid var(--line);border-radius:14px;background:var(--card)}
+  .lside .next h1{font-size:30px}
+  .lside .next .btn{width:100%}
+  .lside .loose{margin:0;flex-wrap:wrap}
+  .lside .loose:not(.quiet) span:not(.lic){flex:1 1 200px}
+  .lside .loose em{flex:1 1 100%;text-align:center}
+}

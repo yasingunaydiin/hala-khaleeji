@@ -29,3 +29,8 @@ main{max-width:680px;margin:auto;padding:28px 16px 80px}
 .hk{position:relative;display:inline-block;-webkit-text-fill-color:var(--hkc)}
 .hk::after{content:attr(data-b);position:absolute;inset:0;-webkit-text-fill-color:currentColor;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* wide screens: use the room instead of a phone-width column */
+@media(min-width:1000px){
+  main#v-learn,main#v-profile,main#v-words,main#v-letters{max-width:1140px;padding-inline:28px}
+}
