@@ -73,6 +73,8 @@
 .sync{display:flex;align-items:flex-start;gap:8px}
 .sync i{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none;margin-top:7px}
 .sync.err i{background:var(--bad)}
+.pdel{margin:22px 0 0;font-size:14px;text-align:right}
+.pdel .lnk{color:var(--mut)}
 .pout{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
 .pout small{color:var(--mut);font-size:13px}
 .pmsg{font-size:14px;color:var(--ok);flex-basis:100%;margin:0}

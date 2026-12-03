@@ -54,4 +54,14 @@ const publish=(uid,name,S)=>db.collection('profiles').doc(uid).set({
   name:String(name||'Weaver').slice(0,60),streak:+S.streak||0,last:String(S.last||''),sav:+(S.sav??0)||0,
   xp:+S.xp||0,done:S.done||{},hdr:String(S.hdr||''),updatedAt:now()});
 
-export {MAXF,addFriend,clean,friends,myCode,pretty,publish,removeFriend};
+/* deleting your account: leave every friend's circle, and remove your code, circle and card */
+async function forgetMe(uid){
+  const [ms,snap]=await Promise.all([cdoc(uid).collection('members').get(),cdoc(uid).get()]);
+  const b=db.batch();
+  ms.docs.forEach(d=>{b.delete(mem(d.id,uid));b.delete(d.ref)});
+  if(snap.exists&&snap.data().code)b.delete(db.collection('codes').doc(snap.data().code));
+  b.delete(cdoc(uid));b.delete(db.collection('profiles').doc(uid));
+  await b.commit();
+}
+
+export {MAXF,addFriend,clean,forgetMe,friends,myCode,pretty,publish,removeFriend};
