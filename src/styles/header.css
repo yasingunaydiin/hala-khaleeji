@@ -1,7 +1,7 @@
 /* The top bar. */
 .top{position:sticky;top:0;z-index:20;background:var(--blk);color:#f3eae0}
 .bar{max-width:880px;margin:auto;display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:8px max(16px,4vw)}
-.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;margin-inline-end:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;margin-inline-end:auto;text-decoration:none;color:inherit;border-radius:8px}
 .brand .logo{width:42px;height:42px;flex:none;display:block;user-select:none;-webkit-user-drag:none}
 .brand small{display:block;font-weight:400;font-size:13px;opacity:.75}
 .tabs{display:flex;gap:2px}
