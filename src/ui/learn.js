@@ -3,6 +3,7 @@ import {$} from '../core/dom.js';
 import {goalOf,curIdx,curLevel,isDone,jumpUnits,lvDone,lvSteps,lvUnits,nextStep,testBest,testOk,testOpen,unitOpen,unlocked} from '../core/progress.js';
 import {LEVELS,LVBY,PASS} from '../data/levels.js';
 import {S} from '../core/store.js';
+import {installCard} from './install.js';
 import {dueKeys,looseKeys} from '../core/review.js';
 import {today} from '../core/util.js';
 import {CM,LM,LMN,SCC} from '../data/art.js';
@@ -51,7 +52,7 @@ function renderPath(){
   const sub=nx?(nx.test?`Score ${PASS}% to open the next unit. You can retake it any time.`:`Next band: ${FLAT[ci].n}, ${nx.u.lv} unit ${nx.u.li+1}, ${nx.u.t.toLowerCase()}`):'Practise any band to keep it fresh. More levels are on the way.';
   const btn=nx?(nx.test?`<button class="btn" data-starttest="unit:${nx.u.key}">${testBest(nx.u)!=null?'Retake the test':'Take the test'}</button>`:`<button class="btn" data-start="${ci}">${doneN?'Continue weaving':'Start'}</button>`):'';
   let h=`<section class="next"><div><h1>${head}</h1><p>${sub}</p></div>${btn}
-  <div class="goal"><span>Today</span><div class="meter"><i style="width:${Math.min(100,dx/goalOf()*100)}%"></i></div><span>${dx>=goalOf()?'Goal met ✓':`${dx} / ${goalOf()} XP`}</span></div></section>${looseCard()}${savedNote()}
+  <div class="goal"><span>Today</span><div class="meter"><i style="width:${Math.min(100,dx/goalOf()*100)}%"></i></div><span>${dx>=goalOf()?'Goal met ✓':`${dx} / ${goalOf()} XP`}</span></div></section>${looseCard()}${savedNote()}${installCard()}
   <button class="lvbar" type="button" data-levels><span class="lvid">${lv}</span><span class="lvt"><b>${LV.nm}</b><small>${lvDone(lv)} of ${lvSteps(lv)} lessons completed</small></span>${ring(lvDone(lv),lvSteps(lv))}<span class="chev" aria-hidden="true">▾</span></button>`;
   if(!units.length)h+=`<div class="soon"><b>${lv} · ${LV.nm} is coming soon</b><p>${LV.d}</p><p>New levels are being written now. Finish the levels before it in the meantime.</p></div>`;
   units.forEach(u=>{
@@ -112,3 +113,6 @@ document.addEventListener('click',e=>{
 });
 
 export {renderPath};
+
+/* the install card comes and goes as the browser offers installing */
+document.addEventListener('hala:install',()=>{if(!$('#v-learn').hidden)renderPath()});

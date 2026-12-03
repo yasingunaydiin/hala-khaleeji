@@ -94,6 +94,18 @@ npm run deploy                        # builds, then uploads the site and the ru
 - **New accounts** can start straight away. Firebase also sends them an email to verify their address, but Hala doesn't require it.
 - **Forgot password** sends an email with a link to a Firebase page where learners choose a new password. They then sign in to Hala as normal. You can change the email's wording under **Authentication > Templates**.
 
+## Installing as an app (offline)
+
+Hala is a Progressive Web App: learners can put it on their home screen and use it offline, recordings included.
+
+- **Android, and Chrome or Edge on a computer:** the browser offers to install. The Learn page shows a "Get the Hala app" card with an **Install** button, and the profile has the same under Account > App.
+- **iPhone and iPad:** Safari has no install button for websites, so the card explains it: tap Share, then **Add to Home Screen**.
+- "Not now" hides the card for 14 days. Once installed, the card goes away.
+- **Offline:** the service worker (`src/pwa/sw.js`) saves the whole app and all the recordings (about 7 MB) the first time someone opens the site. After that it opens without a connection. Progress made offline is kept on the device and syncs after the next lesson with a connection. The profile shows "Works offline" once everything is saved.
+- **Updates:** `npm run build` writes `dist/sw.js` with the list of built files and a version made from their contents. After a deploy, the next visit downloads the new version in the background and uses it from the visit after that.
+- The service worker only runs in the built site, not in `npm run dev`. Test it with `npm run build && npm run preview`.
+- The icons are `public/icons/icon-192.png` and `icon-512.png`; the 512 one is also the "maskable" icon Android crops to a circle or rounded square, so keep the logo inside its middle 80%. The name, colours and start page are in `public/manifest.webmanifest`.
+
 ## Weaving circles (friends)
 
 Learners can add friends and see each other's streak, XP and rug, on the profile page under **Your weaving circle**.
@@ -141,6 +153,7 @@ Hala sends Google Analytics events when `measurementId` is set in `src/config.js
 | `header_change` | Someone picks a profile header | which band, or `default` |
 | `review_start`, `review_end` | A loose-threads review starts or ends | number of words, how many were re-woven |
 | `goal_set` | Someone picks a daily goal | the goal in XP |
+| `install_prompt`, `app_installed`, `install_later` | The install prompt is answered, the app is installed, or "Not now" is tapped | `outcome` (`accepted` or `dismissed`), whether it's an iPhone |
 | `circle_invite`, `circle_add`, `circle_remove` | Someone shares their invite, adds a friend, or removes one | circle size after adding |
 
 Comparing `level_start` with `level_end` per stage shows which stages people find too hard or give up on.

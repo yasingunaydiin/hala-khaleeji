@@ -17,6 +17,7 @@ import {render} from './ui/router.js';
 import {startAuth} from './account/session.js';
 import {startMarks} from './ui/marks.js';
 import {showBanner} from './ui/cookies.js';
+import {startPWA} from './ui/install.js';
 // these register their own click and key handlers when loaded
 import './ui/sheet.js';
 import './ui/learn.js';
@@ -32,3 +33,4 @@ startMarks();
 render();
 startAuth();
 showBanner();
+startPWA();

@@ -4,6 +4,7 @@ import {auth} from '../account/firebase.js';
 import {ME,cloudSave,myName,syncState} from '../account/session.js';
 import {renderCircle} from './circle.js';
 import {cookieRow} from './cookies.js';
+import {installRow,offlineStatus} from './install.js';
 import {track} from '../core/analytics.js';
 import {$} from '../core/dom.js';
 import {SAVMAX,goalOf,hdrStage,isDone,learned,streakNow,unitDone} from '../core/progress.js';
@@ -80,6 +81,7 @@ function renderProfile(){
       <div class="prow"><span class="k">Email</span><span class="v" id="p-mail"></span></div>
       <div class="prow"><span class="k">Sign-in</span><span class="v">${google&&pw?'Google and password':google?'Google account':'Email and password'}</span>${pw?'<button class="btn ghost" id="p-reset" type="button">Change password</button>':''}</div>
       <div class="prow"><span class="k">Progress</span><span class="v"><span class="sync${syncState==='error'?' err':''}"><i></i>${syncState==='error'?'Not synced yet. It is kept on this device and syncs after your next lesson.':'Saved to your account and synced across devices'}</span></span><button class="btn ghost" id="p-wipe" type="button">Reset progress</button></div>
+      ${installRow()}
       ${cookieRow()}
     </div>
     <p class="pmsg" id="p-msg" role="status"></p>
@@ -90,7 +92,7 @@ function renderProfile(){
   $('#p-sub').textContent=[ME.email,since&&'Weaving since '+since].filter(Boolean).join(' · ');
   $('#p-mail').textContent=ME.email||'';
   $('#p-nin').value=(ME.displayName||'');
-  renderCircle();
+  renderCircle();offlineStatus();
 }
 $('#v-profile').addEventListener('submit',async e=>{
   if(e.target.id!=='p-nform')return;e.preventDefault();
@@ -107,5 +109,6 @@ $('#v-profile').addEventListener('click',async e=>{
 });
 /* re-draw when the cookie choice changes */
 document.addEventListener('hala:consent',()=>{if(!$('#v-profile').hidden)renderProfile()});
+document.addEventListener('hala:install',()=>{if(!$('#v-profile').hidden)renderProfile()});
 
 export {avatarInto,renderProfile,unitSheet};
