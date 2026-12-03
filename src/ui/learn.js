@@ -51,8 +51,8 @@ function renderPath(){
   const head=nx?(nx.test?`Unit test: ${nx.u.t}`:doneN?`Your rug has ${doneN} of ${FLAT.length} bands`:'Weave your first band'):'Every test passed. Mabrook!';
   const sub=nx?(nx.test?`Score ${PASS}% to open the next unit. You can retake it any time.`:`Next band: ${FLAT[ci].n}, ${nx.u.lv} unit ${nx.u.li+1}, ${nx.u.t.toLowerCase()}`):'Practise any band to keep it fresh. More levels are on the way.';
   const btn=nx?(nx.test?`<button class="btn" data-starttest="unit:${nx.u.key}">${testBest(nx.u)!=null?'Retake the test':'Take the test'}</button>`:`<button class="btn" data-start="${ci}">${doneN?'Continue weaving':'Start'}</button>`):'';
-  let h=`<section class="next"><div><h1>${head}</h1><p>${sub}</p></div>${btn}
-  <div class="goal"><span>Today</span><div class="meter"><i style="width:${Math.min(100,dx/goalOf()*100)}%"></i></div><span>${dx>=goalOf()?'Goal met ✓':`${dx} / ${goalOf()} XP`}</span></div></section>${looseCard()}${savedNote()}${installCard()}
+  let h=`<div class="lwrap"><aside class="lside"><section class="next"><div><h1>${head}</h1><p>${sub}</p></div>${btn}
+  <div class="goal"><span>Today</span><div class="meter"><i style="width:${Math.min(100,dx/goalOf()*100)}%"></i></div><span>${dx>=goalOf()?'Goal met ✓':`${dx} / ${goalOf()} XP`}</span></div></section>${looseCard()}${savedNote()}${installCard()}</aside><div class="lpath">
   <button class="lvbar" type="button" data-levels><span class="lvid">${lv}</span><span class="lvt"><b>${LV.nm}</b><small>${lvDone(lv)} of ${lvSteps(lv)} lessons completed</small></span>${ring(lvDone(lv),lvSteps(lv))}<span class="chev" aria-hidden="true">▾</span></button>`;
   if(!units.length)h+=`<div class="soon"><b>${lv} · ${LV.nm} is coming soon</b><p>${LV.d}</p><p>New levels are being written now. Finish the levels before it in the meantime.</p></div>`;
   units.forEach(u=>{
@@ -70,7 +70,7 @@ function renderPath(){
     h+=`<button class="rw tst${ok?' dn':to?'':' lk'}${tcur?' cur':''}" data-test="${u.key}" aria-label="Unit test${ok?', passed':to?'':', locked'}"><span class="sw">${to||ok?TEST_IC:IC.lock}</span><span class="rt"><b>Unit test</b><small>${ok?`Passed · best ${tb}%`:tb!=null?`Best ${tb}% · ${PASS}% to pass`:to?`Score ${PASS}% to open the next unit`:'Weave every band above first'}</small></span><span class="re">${ok?'<span class="pass">Passed</span>':tcur?'<em>Take test</em>':''}</span></button>`;
     h+=`<div class="sadu"></div></div><div class="fringe"></div>${u.sc?`<div class="gap" data-sc="${u.sc}"><p>${all?`<b>Unit ${ui+1} complete.</b> ${LMN[u.sc][0].toUpperCase()+LMN[u.sc].slice(1)}, now in full colour.`:`Finish unit ${ui+1} to colour in ${LMN[u.sc]}.`}</p></div>`:''}</div>`;
   });
-  $('#v-learn').innerHTML=h;
+  $('#v-learn').innerHTML=h+'</div></div>';
   $('#bd').innerHTML=units.filter(u=>u.sc).map(u=>scene(u.sc,u.st.every(isDone))).join('');
   pickScene();
 }

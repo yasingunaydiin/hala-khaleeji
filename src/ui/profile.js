@@ -45,6 +45,9 @@ sheet.addEventListener('click',e=>{
   if(b){S.hdr=b.dataset.hdr;save();if(location.hash==='#profile')renderProfile();sheet.querySelectorAll('[data-hdr]').forEach(x=>x.classList.toggle('on',x===b));track('header_change',{band:S.hdr||'default'});return}
   if(e.target.closest('[data-pickhdr]')){location.hash='#profile';setTimeout(hdrSheet,60)}
 });
+/* a stat tile: coloured icon, the number, and a progress bar when there is a total */
+const AIN='<svg viewBox="0 0 24 24"><text x="12" y="19" text-anchor="middle" font-size="19" font-family="Noto Naskh Arabic,serif" font-weight="700" fill="currentColor">ع</text></svg>';
+const statTile=(k,ic,n,of,label)=>`<div class="stt st-${k}"><span class="sic">${ic}</span><span class="stx"><b>${n}${of?`<small> / ${of}</small>`:''}</b><small>${label}</small></span>${of?`<span class="sbar"><i style="width:${Math.min(100,n/of*100)}%"></i></span>`:''}</div>`;
 const GOALS=[[15,'Casual'],[30,'Regular'],[50,'Serious'],[80,'Intense']];
 document.addEventListener('click',e=>{const g=e.target.closest('#v-profile [data-goal]');if(!g)return;S.goal=+g.dataset.goal;save();track('goal_set',{xp:S.goal});renderProfile()});
 function renderProfile(){
@@ -58,18 +61,21 @@ function renderProfile(){
   $('#v-profile').innerHTML=`
   <section class="phero"><div class="pb${last?'':' bare'}" style="${last?`--pat:${pat(last)}`:''}"><button class="pedit" id="p-hdr" type="button">${PEN}Header</button></div><div class="sadu"></div>
     <div class="pin"><div class="pav" id="p-av"></div><div class="pid"><span class="hey" lang="ar">هلا والله</span><h1 id="p-name"></h1><p id="p-sub"></p></div></div></section>
+  <div class="pgrid"><div class="pside1">
   <div class="ptiles">
-    <div>${IC.star(1)}<b>${S.xp}</b><small>Total XP</small></div>
-    <div>${IC.fire}<b>${streakNow()}</b><small>Day streak</small></div>
-    <div>${IC.dia(1)}<b>${doneN}<small> / ${FLAT.length}</small></b><small>Bands woven</small></div>
-    <div><svg viewBox="0 0 24 24"><text x="12" y="19" text-anchor="middle" font-size="19" font-family="Noto Naskh Arabic,serif" font-weight="700" fill="var(--acc)">ع</text></svg><b>${ln}<small> / 28</small></b><small>Letters learned</small></div>
+    ${statTile('xp',IC.star(1),S.xp,0,'Total XP')}
+    ${statTile('fire',IC.fire,streakNow(),0,streakNow()===1?'Day streak':'Days in a row')}
+    ${statTile('band',IC.dia(1),doneN,FLAT.length,'Bands woven')}
+    ${statTile('let',AIN,ln,28,'Letters learned')}
   </div>
+  </div><div class="pmain">
   <section class="psec"><h2>Your rug</h2><p class="sub2">${dia} of ${FLAT.length*3} diamonds earned. Every band you finish is woven in here.</p>
     <div class="mrug"><div class="sadu"></div>${UNITS.map((u,ui)=>`<div class="mr" style="--c:${u.c}"><span><b>${u.t}</b><small><em class="un">Unit ${ui+1} · </em>${u.st.filter(isDone).length} of ${u.st.length}</small></span><div class="mcells">${u.st.map(s=>`<i class="${isDone(s)?'dn':''}" style="--pat:${pat(s)}" title="${s.n}${isDone(s)?', done':''}"></i>`).join('')}</div></div>`).join('')}<div class="sadu"></div></div><div class="fringe"></div>
   </section>
   <section class="psec"><h2>Landmarks</h2><p class="sub2">${lmDone} of ${unitsWithLm.length} coloured in. Finish a unit to bring its landmark to life.</p>
     <div class="lms">${unitsWithLm.map(({u,ui})=>{const d=u.st.every(isDone),c=u.sc;return `<div class="lmt${d?' dn':''}" style="--sc:${SCC[c]}"><div class="art">${lmArt(c)}</div><p><b>${LMS[c][1]}</b>${d?LMS[c][0]:`Finish unit ${ui+1}`}</p></div>`}).join('')}</div>
   </section>
+  </div><div class="pside">
   <section class="psec" id="p-circle" aria-live="polite"></section>
   <section class="psec"><h2>Daily goal</h2><p class="sub2">How much XP you aim for each day. A new band gives about 25 XP, practice about 15.</p>
     <div class="goals" role="radiogroup" aria-label="Daily goal">${GOALS.map(([v,n])=>`<button type="button" role="radio" aria-checked="${goalOf()===v}" data-goal="${v}"><b>${n}</b><small>${v} XP a day</small></button>`).join('')}</div>
@@ -86,7 +92,8 @@ function renderProfile(){
     </div>
     <p class="pmsg" id="p-msg" role="status"></p>
     <div class="pout"><small>Signing out keeps your progress safe in your account.</small><button class="btn" id="p-out" type="button">Sign out</button></div>
-  </section>`;
+  </section>
+  </div></div>`;
   avatarInto($('#p-av'));
   $('#p-name').textContent=myName();
   $('#p-sub').textContent=[ME.email,since&&'Weaving since '+since].filter(Boolean).join(' · ');
@@ -111,4 +118,4 @@ $('#v-profile').addEventListener('click',async e=>{
 document.addEventListener('hala:consent',()=>{if(!$('#v-profile').hidden)renderProfile()});
 document.addEventListener('hala:install',()=>{if(!$('#v-profile').hidden)renderProfile()});
 
-export {avatarInto,renderProfile,unitSheet};
+export {avatarInto,renderProfile,statTile,unitSheet};

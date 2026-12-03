@@ -10,6 +10,7 @@ import {FLAT,UNITS} from '../data/units.js';
 import {IC} from './icons.js';
 import {pat} from './patterns.js';
 import {openSheet,sheet} from './sheet.js';
+import {statTile} from './profile.js';
 
 const JKEY='hala-join';
 let LIST=[],CODE='';
@@ -70,7 +71,7 @@ function friendSheet(f){
   const sk=fStreak(f),b=FLAT.filter(s=>isDoneIn(f,s)).length,dia=FLAT.reduce((a,s)=>a+(+(f.done||{})[s.id]||0),0),l=latest(f);
   openSheet(`<div class="fsh"><div class="fhd" style="${l?`--pat:${pat(l)}`:''}"><span class="fav big"><i>${initial(f)}</i></span></div>
     <h3>${esc(nameOf(f))}</h3>
-    <div class="ptiles fti"><div>${IC.fire}<b>${sk}</b><small>Day streak</small></div><div>${IC.star(1)}<b>${+f.xp||0}</b><small>Total XP</small></div><div>${IC.dia(1)}<b>${b}</b><small>Bands woven</small></div></div>
+    <div class="ptiles fti">${statTile('fire',IC.fire,sk,0,'Day streak')}${statTile('xp',IC.star(1),+f.xp||0,0,'Total XP')}${statTile('band',IC.dia(1),b,FLAT.length,'Bands woven')}</div></div>
     <p class="meta">${dia} of ${FLAT.length*3} diamonds in their rug.</p>
     <div class="mrug"><div class="sadu"></div>${UNITS.filter(u=>u.st.some(s=>isDoneIn(f,s))).map(u=>`<div class="mr" style="--c:${u.c}"><span><b>${u.t}</b><small>${u.st.filter(s=>isDoneIn(f,s)).length} of ${u.st.length}</small></span><div class="mcells">${u.st.map(s=>`<i class="${isDoneIn(f,s)?'dn':''}" style="--pat:${pat(s)}"></i>`).join('')}</div></div>`).join('')||'<p class="fempty">No bands woven yet.</p>'}<div class="sadu"></div></div>
     <div class="row" style="margin-top:18px"><button class="btn ghost" type="button" data-close>Close</button><button class="btn ghost fdel" type="button" data-unfriend="${esc(f.uid)}">Remove from circle</button></div></div>`);
