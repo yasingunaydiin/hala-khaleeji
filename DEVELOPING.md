@@ -28,6 +28,7 @@ Course content lives in `src/data/`: A0 in `units.js`, A1 in `units-a1.js`, A2 i
 | Field | What it adds |
 |---|---|
 | `items` | Words or phrases (`V`): meaning, "how do you say", listening and matching questions |
+| countries on a word | The fifth field of a `V` line, like `kw` or `qa,ae`: the word's card shows those flags and "Typical in…". Words in a country band get that country unless marked `-` (used everywhere) |
 | `P: 1` | Treat the items as phrases: adds sentence-building questions |
 | `chat` | Choose-your-reply questions (`C`): someone speaks, you pick the answer |
 | `ask` | Situations (`S`): "Your friend shows you their new car. You say…" |

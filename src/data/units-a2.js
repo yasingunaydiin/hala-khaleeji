@@ -11,7 +11,7 @@ const A2=[
 فطور;fṭoor;iftar;the meal at sunset that breaks the fast
 سحور;suḥoor;suhoor;the meal before dawn
 غبقة;ghabga;ghabga;a late-night Ramadan gathering with food
-قرقيعان;gargeeʿaan;Gergean;mid-Ramadan night; Bahrain says gergaoon, Qatar garangao`)},
+قرقيعان;gargeeʿaan;Gergean;the mid-Ramadan night (Bahrain says gergaoon, Qatar garangao)`)},
  {n:'Eid',g:'عيد',items:V(`العيد;il-ʿeed;Eid;
 عيدية;ʿeediyya;Eid money;a gift of money for children
 صلاة العيد;ṣalaat il-ʿeed;the Eid prayer;early on Eid morning

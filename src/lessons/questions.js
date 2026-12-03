@@ -21,6 +21,7 @@ function vq(it,st){
     q.push({y:'build',p:'Translate this sentence',big:it.ar,ph:1,s:it.tr,say:it.ar,bank:sh([...t,...ex]),ans:t,show:it.en})}
   if(st.P&&toks(it.ar).length>1){const t=toks(it.ar),ex=sh([...new Set(pool.flatMap(x=>toks(x.ar)))].filter(w=>!t.includes(w))).slice(0,3);
     q.push({y:'build',ar:1,p:`Write “${it.en}” in Arabic`,s:'Hint: '+it.tr,say:it.ar,bank:sh([...t,...ex]),ans:t,show:it.ar})}
+  if(it.c)q[0].loc=it.c;   /* only where the word itself is shown, so the label never hints at an answer */
   return q;
 }
 /* "Choose your reply": someone says something, you pick the right answer */

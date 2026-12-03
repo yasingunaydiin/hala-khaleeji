@@ -8,7 +8,7 @@ const A1=[
  {n:'Inshallah and mashallah',g:'الله',items:V(`إن شاء الله;inshallah;God willing;for any plan, from tonight to next year
 ما شاء الله;mashallah;God has willed it;to admire something without envy
 الحمد لله;al-ḥamdu lillaah;praise God;after good news, or when asked how you are
-والله؟;wallah?;really?;wallah means “by God”; as a question it means “really?”
+والله؟;wallah?;really?;wallah means “by God”, but as a question it means “really?”
 والله العظيم;wallah il-ʿaḍheem;I swear;to insist you are telling the truth
 سبحان الله;subḥaan allah;glory be to God;for something amazing or strange`),
   ask:S(`Your friend says they will visit tomorrow. You add…;إن شاء الله
@@ -50,7 +50,7 @@ Your phone rings very late at night. You say…;إن شاء الله خير`)},
 تسلم;tislam;Thank you;الله يسلمك;allah ysallmak`)}]},
 
 {t:'The majlis and gahwa',ar:'المجلس والقهوة',c:'#8a5a12',sc:'bh',tip:'The majlis is the sitting room where guests are welcomed. Arabic coffee (gahwa) is poured a little at a time into a small cup, served and taken with the right hand. When you have had enough, gently shake the cup from side to side as you hand it back; otherwise it will be filled again.',st:[
- {n:'Welcome in',P:1,g:'حياك',items:V(`حياك الله;ḥayyaak allah;Welcome;to a man; ḥayyaach allah to a woman
+ {n:'Welcome in',P:1,g:'حياك',items:V(`حياك الله;ḥayyaak allah;Welcome;to a man (ḥayyaach allah to a woman)
 تفضل;tfaḍḍal;Please come in;also “please, go ahead”
 البيت بيتك;il-bait baitak;Make yourself at home;literally “the house is your house”
 الله يحييك;allah yḥayyeek;Thank you for having me;the reply to ḥayyaak allah
@@ -96,7 +96,7 @@ You are the host and your guest’s cup is empty. You tell your son…;صب ال
  {n:'At the table',g:'عيش',items:V(`عيش;ʿaish;rice;elsewhere ʿaish means bread
 خبز;khubz;bread;
 لحم;laḥam;meat;
-دياي;diyaay;chicken;from dijaaj: ج becomes “y”
+دياي;diyaay;chicken;from dijaaj: ج becomes “y”;kw,bh,qa,ae
 سمك;samach;fish;
 ماي;maay;water;`)},
  {n:'Ordering',P:1,g:'سفري',items:V(`أبي كرك واحد;abi karak waaḥid;I want one karak;
