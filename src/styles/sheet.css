@@ -12,3 +12,7 @@ html.slock,html.slock body{overflow:hidden}
 .chip .ar{font-size:20px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row .btn{flex:1}
+/* change password / email forms */
+.aed .fld input{font-size:16px}
+.aed .row{justify-content:flex-end;margin-top:4px}
+.aeforgot{margin:14px 0 0;font-size:14px;text-align:right}

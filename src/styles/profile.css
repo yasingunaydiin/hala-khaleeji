@@ -69,6 +69,7 @@
 .prow input:focus{border-color:var(--ink);outline:none}
 .prow .btn{min-height:40px;padding:6px 16px;font-size:14px}
 .prow>.btn{grid-column:2;grid-row:1/span 2;white-space:nowrap}
+.pnote{display:block;color:var(--mut);font-size:13px;margin-top:2px}
 .sync{display:flex;align-items:flex-start;gap:8px}
 .sync i{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none;margin-top:7px}
 .sync.err i{background:var(--bad)}

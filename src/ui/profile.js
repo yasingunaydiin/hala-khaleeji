@@ -2,6 +2,7 @@
 import {errText,renderAcct} from '../account/authView.js';
 import {auth} from '../account/firebase.js';
 import {ME,cloudSave,myName,syncState} from '../account/session.js';
+import {mailSheet,pwSheet} from './accountEdit.js';
 import {renderCircle} from './circle.js';
 import {cookieRow} from './cookies.js';
 import {installRow,offlineStatus} from './install.js';
@@ -84,8 +85,8 @@ function renderProfile(){
   <section class="psec"><h2>Account</h2>
     <div class="pcard">
       <div class="prow"><label for="p-nin">Name</label><form id="p-nform"><input id="p-nin" maxlength="60" autocomplete="name"><button class="btn ghost" type="submit">Save</button></form></div>
-      <div class="prow"><span class="k">Email</span><span class="v" id="p-mail"></span></div>
-      <div class="prow"><span class="k">Sign-in</span><span class="v">${google&&pw?'Google and password':google?'Google account':'Email and password'}</span>${pw?'<button class="btn ghost" id="p-reset" type="button">Change password</button>':''}</div>
+      <div class="prow"><span class="k">Email</span><span class="v"><span id="p-mail"></span>${pw?'':'<small class="pnote">From your Google account</small>'}</span>${pw?'<button class="btn ghost" id="p-chmail" type="button">Change</button>':''}</div>
+      <div class="prow"><span class="k">Sign-in</span><span class="v">${google&&pw?'Google and password':google?'Google account':'Email and password'}${pw?'':'<small class="pnote">Your email and password are managed by Google</small>'}</span>${pw?'<button class="btn ghost" id="p-chpw" type="button">Change password</button>':''}</div>
       <div class="prow"><span class="k">Progress</span><span class="v"><span class="sync${syncState==='error'?' err':''}"><i></i>${syncState==='error'?'Not synced yet. It is kept on this device and syncs after your next lesson.':'Saved to your account and synced across devices'}</span></span><button class="btn ghost" id="p-wipe" type="button">Reset progress</button></div>
       ${installRow()}
       ${cookieRow()}
@@ -112,7 +113,8 @@ $('#v-profile').addEventListener('click',async e=>{
   if(e.target.closest('#p-hdr')){hdrSheet();return}
   const w=e.target.closest('#p-wipe');if(w){wipe(w);return}
   if(e.target.closest('#p-out')){try{await auth.signOut()}catch(err){}location.hash='#learn';return}
-  if(e.target.closest('#p-reset')){const m=$('#p-msg');try{await auth.sendPasswordResetEmail(ME.email);m.className='pmsg';m.textContent='We sent a link to '+ME.email+' to choose a new password.'}catch(err){m.className='pmsg err';m.textContent=errText(err)}}
+  if(e.target.closest('#p-chpw')){pwSheet();return}
+  if(e.target.closest('#p-chmail')){mailSheet();return}
 });
 /* re-draw when the cookie choice changes */
 document.addEventListener('hala:consent',()=>{if(!$('#v-profile').hidden)renderProfile()});
