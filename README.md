@@ -27,7 +27,7 @@ Instead of a list of lessons, your course is a **sadu rug** being woven on a loo
 
 ## Try it
 
-Hala runs in your browser at **[hala-khaleeji.web.app](https://hala-khaleeji.web.app)**. There's nothing to install.
+Hala runs in your browser at **[learnkhaleeji.com](https://learnkhaleeji.com)**. There's nothing to install.
 
 ---
 
