@@ -1,5 +1,7 @@
 /* The course: units, their stages (bands) and the words and phrases each one teaches. */
 import {LET} from './letters.js';
+import {A1} from './units-a1.js';
+import {A2} from './units-a2.js';
 
 const V=s=>s.trim().split('\n').map(r=>{const[ar,tr,en,note]=r.split(';');return{ar,tr,en,note:note||''}});
 const UNITS=[
@@ -163,6 +165,12 @@ const UNITS=[
 طيب;ṭayyib;okay;
 كيفك؟;kaifak?;how are you?;`)}]}
 ];
+UNITS.push(...A1,...A2);
+/* six-country bands: each different form of a word becomes an item (for audio, matching and tests) */
+UNITS.forEach(u=>u.st.forEach(s=>{
+  if(s.six)s.items=s.six.flatMap(c=>{const seen=new Map();for(const[k,f]of Object.entries(c.forms)){if(!seen.has(f.ar))seen.set(f.ar,{ar:f.ar,tr:f.tr,en:c.en,cs:[]});seen.get(f.ar).cs.push(k)}return[...seen.values()]});
+  if(s.m==='az')s.items.forEach(it=>{it.az=it.tr});
+}));
 UNITS.forEach(u=>{u.pool=u.st.filter(s=>s.items&&!s.m).flatMap(s=>s.items)});
 /* each unit knows its level (lv), its number within that level (li) and a stable key for saved progress;
    A0 keys stay "0", "1"… so progress saved before levels existed still matches */

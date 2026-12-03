@@ -48,7 +48,7 @@ function renderProfile(){
   const prov=(ME.providerData||[]).map(p=>p.providerId);
   const google=prov.includes('google.com'),pw=prov.includes('password');
   let since='';try{if(ME.metadata&&ME.metadata.creationTime)since=new Date(ME.metadata.creationTime).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}catch(e){}
-  const unitsWithLm=UNITS.map((u,ui)=>({u,ui})).filter(x=>x.u.sc);
+  const unitsWithLm=UNITS.map((u,ui)=>({u,ui})).filter(x=>x.u.sc&&x.u.lv==='A0');   /* one landmark per country, earned in A0 */
   const lmDone=unitsWithLm.filter(x=>x.u.st.every(isDone)).length;
   $('#v-profile').innerHTML=`
   <section class="phero"><div class="pb${last?'':' bare'}" style="${last?`--pat:${pat(last)}`:''}"><button class="pedit" id="p-hdr" type="button">${PEN}Header</button></div><div class="sadu"></div>

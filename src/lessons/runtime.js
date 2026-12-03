@@ -6,11 +6,12 @@ import {LMAX,isDone,jumpUnits,lmOf,testOk} from '../core/progress.js';
 import {LVBY,PASS} from '../data/levels.js';
 import {S,save} from '../core/store.js';
 import {sh,today,yday} from '../core/util.js';
+import {FLAG} from '../data/art.js';
 import {LBY} from '../data/letters.js';
 import {FLAT,UNITS} from '../data/units.js';
 import {buildTest} from './tests.js';
 import {LVL,drillQs} from './letterDrill.js';
-import {buildLesson} from './questions.js';
+import {CN,GULF,buildLesson} from './questions.js';
 import {vowelQs} from './vowelDrill.js';
 import {harCard,letterCard,lmBar} from '../ui/cards.js';
 import {confetti} from '../ui/confetti.js';
@@ -46,6 +47,8 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-starttest]');if(t){const[k,key]=t.dataset.starttest.split(':');startTest(k,key)}
 });
 let L=null;
+/* local dev server only: lets test pages read the current question */
+if(import.meta.env&&import.meta.env.DEV)window.__hala={get L(){return L}};
 const lb=$('#lb'),foot=$('#foot'),go=$('#go'),fb=$('#fb');
 $('#quit').innerHTML=IC.x;
 function startLesson(i,pr){
@@ -66,7 +69,7 @@ function top(){
 function show(){
   const q=L.qs[L.n];L.sel=null;L.built=[];L.state='q';L.mt={l:null,r:null,done:0};
   top();draw();lb.scrollTop=0;
-  if(q.y==='intro'){L.state='next';setFoot('','',"Continue");say(q.isL?q.it.ar:q.it.ar)}
+  if(q.y==='intro'){L.state='next';setFoot('','',"Continue");if(q.it)say(q.it.ar)}
   else if(q.y==='match'){setFoot('','Tap a pair that belongs together.','Check',1)}
   else{setFoot('','','Check',1);if(q.lis)setTimeout(()=>say(q.lis),250)}
 }
@@ -75,11 +78,17 @@ function draw(){
   if(q.y==='intro'){
     if(q.har)h+=`<p class="qp">Short vowel</p>`+harCard(q.it);
     else if(q.isL)h+=`<p class="qp">New letter</p>`+letterCard(q.it);
+    else if(q.pass)h+=passCard(q);
+    else if(q.six)h+=sixCard(q.six);
+    else if(L.st.m==='az'){const it=q.it;h+=`<p class="qp">New message word</p><div class="card">${spk(it.ar)}<div class="big lat">${it.az}</div><div class="big ar ${it.ar.length>6?'ph':'w'} sm2" lang="ar">${it.ar}</div><h2>${it.en}</h2>${it.note?`<p class="note">${it.note}</p>`:''}</div>`}
     else{const it=q.it,m=L.st.m;h+=`<p class="qp">${L.st.P?'New phrase':m==='tr'?'New sound':'New word'}</p><div class="card">${spk(it.ar)}<div class="big ar ${it.ar.length>6?'ph':'w'}" lang="ar">${it.ar}</div><div class="tr">${it.tr}</div><h2>${m==='tr'?it.en:it.en}</h2>${it.note?`<p class="note">${it.note}</p>`:''}</div>`}
   }else if(q.y==='mcq'){
+    if(q.pass)h+=`<details class="again"><summary>Read the text again</summary>${q.pass.map(l=>`<p><span class="ar" lang="ar" dir="rtl">${l[0]}</span><small>${l[1]}</small></p>`).join('')}</details>`;
+    if(q.ctx)h+=`<div class="chat">${q.ctx.map(b=>`<div class="bub">${spk(b.ar)}<div><span class="ar" lang="ar" dir="rtl">${b.ar}</span><small>${b.tr} · ${b.en}</small></div></div>`).join('')}</div>`;
     h+=`<p class="qp">${q.p}</p>${q.s?`<p class="qs">${q.s}</p>`:''}`;
     if(q.lis)h+=spk(q.lis,'huge');
-    if(q.big)h+=`<div class="big ar${q.bw?(q.ph?' ph':' w'):''}" lang="ar">${q.big}</div>`;
+    if(q.big&&q.lat)h+=`<div class="big lat msg">${q.big}</div>`;
+    else if(q.big)h+=`<div class="big ar${q.bw?(q.ph?' ph':' w'):''}" lang="ar">${q.big}</div>`;
     h+=`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="k">${i+1}</span><span class="${o.ar?'ar'+(o.sm?' sm':'')+(o.xl?' xl':''):''}" ${o.ar?'lang="ar"':''}>${o.a}</span>${o.b?`<small>${o.b}</small>`:''}</button>`).join('')}</div>`;
   }else if(q.y==='match'){
     if(!L.mt.L){L.mt.L=sh(q.pairs.map((p,i)=>i));L.mt.R=sh(q.pairs.map((p,i)=>i));L.mt.dn=new Set()}
@@ -91,6 +100,10 @@ function draw(){
   }
   lb.innerHTML=h+'</div>';
 }
+/* a reading passage: tap a line to hear it; English shows on request */
+const passCard=q=>`<p class="qp">Read</p><div class="card pass"><h2>${q.title}</h2>${q.pass.map(l=>`<button type="button" class="pl" data-say="${l[0]}"><span class="ar" lang="ar" dir="rtl">${l[0]}</span><small>${l[1]}</small><em>${l[2]}</em></button>`).join('')}<button type="button" class="linkb entog" data-entog>Show English</button></div>`;
+/* one word in all six countries */
+const sixCard=c=>`<p class="qp">One word, six countries</p><div class="card six"><h2>“${c.en}”</h2>${GULF.map(k=>`<button type="button" class="sx" data-say="${c.forms[k].ar}"><svg class="fl" viewBox="0 0 30 20" aria-hidden="true">${FLAG[k]}</svg><span class="cn">${CN[k]}</span><span class="ar" lang="ar" dir="rtl">${c.forms[k].ar}</span><small>${c.forms[k].tr}</small></button>`).join('')}</div>`;
 const PRAISE=['Zain!','Mumtaaz!','Waayid zain!','Tamaam!','Shaatir!'];
 function check(){
   const q=L.qs[L.n];let right=false;
@@ -176,6 +189,7 @@ $('#quit').addEventListener('click',()=>{
 });
 lb.addEventListener('click',e=>{
   if(!L)return;
+  const et=e.target.closest('[data-entog]');if(et){const c=et.closest('.pass');c.classList.toggle('en');et.textContent=c.classList.contains('en')?'Hide English':'Show English';return}
   const sp=e.target.closest('[data-say]');if(sp){say(sp.dataset.say);return}
   const q=L.qs[L.n];
   const o=e.target.closest('.opt');

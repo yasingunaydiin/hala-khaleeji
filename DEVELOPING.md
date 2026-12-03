@@ -23,7 +23,19 @@ firestore.rules         database security rules
 firebase.json           Firebase Hosting and rules config
 ```
 
-Add new words and phrases in `src/data/units.js`.
+Course content lives in `src/data/`: A0 in `units.js`, A1 in `units-a1.js`, A2 in `units-a2.js`. Each band is a short list written with the helpers in `src/data/fmt.js`, which explains every format. A band can have:
+
+| Field | What it adds |
+|---|---|
+| `items` | Words or phrases (`V`): meaning, "how do you say", listening and matching questions |
+| `P: 1` | Treat the items as phrases: adds sentence-building questions |
+| `chat` | Choose-your-reply questions (`C`): someone speaks, you pick the answer |
+| `ask` | Situations (`S`): "Your friend shows you their new car. You say…" |
+| `read` + `qs` | A short reading passage (`P`) shown first, then questions about it (`Q`) |
+| `m: 'az'` | WhatsApp Arabic: the second field of each item is how it is typed in Latin letters |
+| `six` | One word in all six countries (`X`), shown side by side with flags |
+
+After changing content, run `npm run audio` and then `npm run check`. The check also reports two words with the same Arabic or English in one unit, since that would give a question two right answers.
 
 Accounts use [Firebase](https://firebase.google.com) on its free Spark plan, which needs no credit card and doesn't pause projects when nobody uses them. It provides email and password sign-up, Google sign-in, password reset emails and a database (Firestore). Until you fill in `src/config.js`, Hala runs without accounts and keeps progress in the browser.
 
@@ -83,7 +95,9 @@ npm run deploy                        # builds, then uploads the site and the ru
 
 ## Levels and tests
 
-The course is split into levels, A0 (Beginner), then A1 to C2, listed in `src/data/levels.js`. The current units are A0. A unit belongs to a level through `lv: 'A1'` (and so on) in `src/data/units.js`; a level with no units shows as "Coming soon".
+The course is split into levels, A0 (Beginner), then A1 to C2, listed in `src/data/levels.js`. A0, A1 and A2 have units. Each level's units sit in their own file and are marked with `lv`; a level with no units shows as "Coming soon".
+
+- **Side trips:** a unit with `free: 1` (like "Around the Gulf") opens at any time and never blocks the next unit or level.
 
 - **Unit tests:** after each unit's bands there is a test: 15 questions from every band in the unit plus a matching round, with no hints and no second tries. Scoring 80% opens the next unit; learners can retake it as often as they like. Passing the last unit test in a level opens the next level.
 - **Jump here?:** a locked unit offers a 20-question test on everything before it in its level (or the whole previous level, for a level's first unit). Passing it opens the unit and counts the skipped bands as woven.
