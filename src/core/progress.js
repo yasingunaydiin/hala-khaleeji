@@ -1,6 +1,6 @@
 /* Questions about progress: what is done, unlocked, learned and mastered. */
-import {S} from './store.js';
-import {today,yday} from './util.js';
+import {GOAL,S} from './store.js';
+import {daysBetween,today} from './util.js';
 import {FLAT,UNITS} from '../data/units.js';
 import {LEVELS,PASS} from '../data/levels.js';
 
@@ -33,9 +33,24 @@ const jumpUnits=u=>{const same=lvUnits(u.lv).filter(x=>!x.free),i=same.indexOf(u
   const li=LEVELS.findIndex(l=>l.id===u.lv);for(let k=li-1;k>=0;k--){const p=lvUnits(LEVELS[k].id).filter(x=>!x.free);if(p.length)return p}return[]};
 const glyph=s=>s.g||s.L[0];
 const learned=()=>new Set(FLAT.filter(s=>s.k==='L'&&!s.rev&&isDone(s)).flatMap(s=>[...s.L]));
-const streakNow=()=>(S.last===today()||S.last===yday())?S.streak:0;
+/* streaks: a missed day is covered by a streak saver if you have one left */
+const SAVMAX=2;
+const gapNow=()=>S.last?daysBetween(S.last,today()):Infinity;
+const streakNow=()=>{const g=gapNow();return g<=1||g-1<=(S.sav??0)?S.streak:0};
+/* call when a lesson, test or review is finished; returns what happened, for the end screen */
+function bumpStreak(){
+  const t=today(),g=gapNow(),out={saved:0,earned:false};
+  if(S.last===t)return out;
+  if(g===1)S.streak++;
+  else if(g!==Infinity&&g-1<=(S.sav??0)){S.sav-=g-1;S.streak++;out.saved=g-1;S.svd=t+':'+(g-1)}
+  else S.streak=1;
+  S.last=t;
+  if(S.streak%7===0&&(S.sav??0)<SAVMAX){S.sav=(S.sav??0)+1;out.earned=true}
+  return out;
+}
+const goalOf=()=>+S.goal||GOAL;
 const LMAX=5,lmOf=c=>Math.min(LMAX,+((S.lm||{})[c])||0);
 const unitDone=u=>u.st.every(isDone);
 const hdrStage=()=>{const h=FLAT.find(s=>s.id===S.hdr);return h&&unitDone(h.u)?h:[...FLAT].reverse().find(isDone)};
 
-export {LMAX,curIdx,curLevel,hdrStage,isDone,jumpUnits,learned,lmOf,lvDone,lvSteps,lvUnits,nextStep,streakNow,testBest,testOk,testOpen,unitDone,unitOpen,unlocked};
+export {LMAX,SAVMAX,bumpStreak,goalOf,curIdx,curLevel,hdrStage,isDone,jumpUnits,learned,lmOf,lvDone,lvSteps,lvUnits,nextStep,streakNow,testBest,testOk,testOpen,unitDone,unitOpen,unlocked};

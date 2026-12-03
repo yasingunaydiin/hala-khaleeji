@@ -8,6 +8,7 @@ import './styles/lesson.css';
 import './styles/auth.css';
 import './styles/profile.css';
 import './styles/home.css';
+import './styles/words.css';
 
 import {KEY, blank, readLocal, setS} from './core/store.js';
 import {render} from './ui/router.js';

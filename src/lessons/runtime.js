@@ -2,7 +2,8 @@
 import {lvl,track} from '../core/analytics.js';
 import {say,spk} from '../core/audio.js';
 import {$} from '../core/dom.js';
-import {LMAX,isDone,jumpUnits,lmOf,testOk} from '../core/progress.js';
+import {LMAX,bumpStreak,isDone,jumpUnits,lmOf,testOk} from '../core/progress.js';
+import {dueKeys,findRv,miss,rewoven} from '../core/review.js';
 import {LVBY,PASS} from '../data/levels.js';
 import {S,save} from '../core/store.js';
 import {sh,today,yday} from '../core/util.js';
@@ -11,7 +12,7 @@ import {LBY} from '../data/letters.js';
 import {FLAT,UNITS} from '../data/units.js';
 import {buildTest} from './tests.js';
 import {LVL,drillQs} from './letterDrill.js';
-import {CN,GULF,buildLesson} from './questions.js';
+import {CN,GULF,azQs,buildLesson,vq} from './questions.js';
 import {vowelQs} from './vowelDrill.js';
 import {harCard,letterCard,lmBar} from '../ui/cards.js';
 import {confetti} from '../ui/confetti.js';
@@ -45,6 +46,7 @@ function startTest(kind,key){
 }
 document.addEventListener('click',e=>{
   const d=e.target.closest('[data-drill]');if(d){startDrill(d.dataset.drill);return}
+  if(e.target.closest('[data-review]')){startReview();return}
   const t=e.target.closest('[data-starttest]');if(t){const[k,key]=t.dataset.starttest.split(':');startTest(k,key)}
 });
 let L=null;
@@ -60,6 +62,32 @@ function startLesson(i,pr){
   const le=$('#lesson'),cc=st.mot;le.hidden=false;le.classList.toggle('country',!!cc);le.style.setProperty('--pat',cc?cpat(cc):pat(st));$('#ltag').innerHTML=cc?`<i></i><span>${st.n}</span>`:'';document.body.classList.add('lock');
   show();
 }
+/* re-weave loose threads: up to 8 words that are due, two questions each, no new-word cards */
+function startReview(){
+  closeSheet();
+  const keys=dueKeys().slice(0,8);if(!keys.length)return;
+  const qs=keys.flatMap(k=>{const{st,it}=findRv(k);return sh((st.m==='az'?azQs(it,st):vq(it,st)).filter(q=>q.y==='mcq')).slice(0,2)});
+  const first=findRv(keys[0]).st;
+  track('review_start',{words:keys.length});
+  L={i:FLAT.indexOf(first),st:first,pr:true,review:keys,rbad:new Set(),qs:sh(qs),n:0,h:5,mist:0,ok:0,sel:null,state:'q'};
+  const le=$('#lesson');le.hidden=false;le.classList.remove('country');le.style.setProperty('--pat',pat(first));
+  $('#ltag').innerHTML='<i></i><span>Loose threads</span>';document.body.classList.add('lock');
+  show();
+}
+function finishReview(){
+  const fixed=L.review.filter(k=>!L.rbad.has(k));
+  L.review.forEach(k=>L.rbad.has(k)?miss(k):rewoven(k));
+  const t=today(),gain=5+L.ok;
+  S.xp+=gain;const sk=bumpStreak();
+  if(S.day!==t){S.day=t;S.dx=0}S.dx+=gain;
+  save();track('review_end',{words:L.review.length,rewoven:fixed.length});
+  $('#pbar').style.width='100%';
+  lb.innerHTML=`<div class="qw end"><p class="qp">Threads re-woven</p><p class="qs">${fixed.length} of ${L.review.length} word${L.review.length>1?'s':''} woven back in.${L.rbad.size?` The ${L.rbad.size} you missed will come back in a couple of days.`:''}</p>
+  <div class="tiles"><div><b>+${gain}</b><small>XP earned</small></div><div><b>${fixed.length}/${L.review.length}</b><small>Re-woven</small></div><div><b>${S.streak}</b><small>Day streak</small></div></div>${skNote(sk)}</div>`;
+  L.state='end';setFoot('ok','<b>Zain!</b>','Continue');
+}
+/* what the streak savers did, for end screens */
+const skNote=sk=>sk.saved?`<p class="qs skn">${IC.fire} ${sk.saved>1?`${sk.saved} streak savers`:'A streak saver'} kept your streak going.</p>`:sk.earned?`<p class="qs skn">${IC.fire} Seven days in a row! You earned a streak saver.</p>`:'';
 function closeLesson(){const un=L&&L.state==='end'&&L.unitNew;$('#lesson').hidden=true;document.body.classList.remove('lock');L=null;try{speechSynthesis.cancel()}catch(e){}render();if(un)unitSheet(un)}
 const setFoot=(cls,note,btn,dis)=>{foot.className='foot'+(cls?' '+cls:'');fb.innerHTML=note;go.textContent=btn;go.disabled=!!dis};
 function top(){
@@ -113,7 +141,7 @@ function check(){
   else if(q.y==='build'){const a=L.built.map(b=>q.bank[b]).join(' ').toLowerCase(),c=q.ans.join(' ').toLowerCase();right=a===c;lb.querySelectorAll('.tile').forEach(b=>b.disabled=true)}
   L.state='next';
   if(right){L.ok++;say(q.say||q.lis);setFoot('ok',`<b>${PRAISE[Math.floor(Math.random()*PRAISE.length)]}</b>`,'Continue')}
-  else{L.mist++;if(!L.test){L.h--;top()}if(!L.test&&!q.again&&L.h>0)L.qs.push({...q,again:1,opts:q.opts&&sh(q.opts),bank:q.bank&&sh(q.bank)});
+  else{L.mist++;if(q.rk&&!L.drill){miss(q.rk);if(L.review)L.rbad.add(q.rk)}if(!L.test){L.h--;top()}if(!L.test&&!q.again&&L.h>0)L.qs.push({...q,again:1,opts:q.opts&&sh(q.opts),bank:q.bank&&sh(q.bank)});
     setFoot('bad',`<b>Not quite</b>Correct answer: <span class="${/[؀-ۿ]/.test(q.show)?'ar':''}" style="font-size:${/[؀-ۿ]/.test(q.show)?'22px':'inherit'}">${q.show}</span>`,'Continue')}
 }
 function next(){
@@ -124,6 +152,7 @@ function next(){
 }
 function finish(){
   if(L.test)return finishTest();
+  if(L.review)return finishReview();
   const st=L.st,t=today(),earned=L.mist<=1?3:L.mist<=3?2:1,gain=(L.pr?5:10)+L.ok;
   track('level_end',Object.assign(lvl(st),{success:true,stars:earned,mistakes:L.mist,practice:L.pr}));
   const was=!L.drill&&st.u.st.every(isDone);
@@ -131,7 +160,7 @@ function finish(){
   let lvUp=-1;if(L.drill){S.lm=S.lm||{};const b=lmOf(L.drill);if(b<LMAX){S.lm[L.drill]=b+1;lvUp=b}track('letter_level',{letter:L.drill,level:lmOf(L.drill)})}
   if(!L.drill&&!was&&st.u.st.every(isDone))L.unitNew=st.u;
   S.xp+=gain;
-  if(S.last!==t){S.streak=S.last===yday()?S.streak+1:1;S.last=t}
+  const sk=bumpStreak();
   if(S.day!==t){S.day=t;S.dx=0}S.dx+=gain;
   save();
   $('#pbar').style.width='100%';
@@ -139,6 +168,7 @@ function finish(){
   lb.innerHTML=`<div class="qw end"><p class="qp">${L.pr?'Practice done':'Stage complete'}</p><p class="qs">${L.pr?'You went over':'A new band for your rug'}: ${st.n}</p>${L.drill?'':`<div class="woven" style="--pat:${pat(st)}"></div>`}<div class="bigstars">${[1,2,3].map(i=>IC.dia(i<=earned,'#e9a21b')).join('')}</div>
   ${L.drill?`<div class="lvb"><p><b>${dNm(L.drill)}${lmOf(L.drill)>=LMAX?' mastered':''}</b><span>Level ${lmOf(L.drill)} of ${LMAX}</span></p>${lmBar(lmOf(L.drill),'lg',lvUp)}</div>`:''}<div class="tiles"><div><b>+${gain}</b><small>XP earned</small></div><div><b>${tot?Math.round(L.ok/tot*100):100}%</b><small>Accuracy</small></div><div><b>${S.streak}</b><small>Day streak</small></div></div>
   <p class="qs">${L.drill?(lvUp===LMAX-1?'You have mastered this letter. Mabrook!':lvUp<0?'Already mastered. Practise any time to keep it sharp.':`Next time is level ${lmOf(L.drill)+1}: ${LVL[lmOf(L.drill)].nm.toLowerCase()}. It will be a little harder.`):earned<3?'Practise this band again any time to earn all three diamonds.':'Perfect run. Yalla, on to the next stage.'}</p></div>`;
+  lb.querySelector('.qw').insertAdjacentHTML('beforeend',skNote(sk));
   L.state='end';setFoot('ok','<b>Mabrook!</b>','Continue');
   if(L.drill)setTimeout(()=>confetti(lvUp===LMAX-1),250);
 }
@@ -152,7 +182,7 @@ function finishTest(){
   if(kind==='jump'&&pass)units.forEach(x=>{S.tests[x.key]=Math.max(S.tests[x.key]||0,pct);x.st.forEach(s=>{if(!S.done[s.id])S.done[s.id]=1})});
   const gain=pass?(kind==='jump'?30:20):5;
   S.xp+=gain;
-  if(S.last!==t){S.streak=S.last===yday()?S.streak+1:1;S.last=t}
+  const sk=bumpStreak();
   if(S.day!==t){S.day=t;S.dx=0}S.dx+=gain;
   save();
   track('test_end',{kind,unit:u.key,score:pct,pass});
@@ -167,6 +197,7 @@ function finishTest(){
   <div class="score${pass?' ok':''}"><b>${pct}%</b><small>${L.ok} of ${L.qs.length} right · ${PASS}% to pass</small></div>
   <div class="tiles"><div><b>+${gain}</b><small>XP earned</small></div><div><b>${L.ok}/${L.qs.length}</b><small>Correct</small></div><div><b>${S.streak}</b><small>Day streak</small></div></div>
   <p class="qs">${msg}</p></div>`;
+  lb.querySelector('.qw').insertAdjacentHTML('beforeend',skNote(sk));
   L.state='end';setFoot(pass?'ok':'bad',pass?'<b>Mabrook!</b>':'<b>Mafi mushkila</b>Retake it any time.','Continue');
   if(pass)setTimeout(()=>confetti(newLv||kind==='jump'),250);
 }
@@ -180,7 +211,7 @@ go.addEventListener('click',()=>{
   if(L.state==='q')check();
   else if(L.state==='next')next();
   else if(L.state==='end')closeLesson();
-  else if(L.state==='fail'){if(L.drill)startDrill(L.drill);else startLesson(L.i,L.pr)}
+  else if(L.state==='fail'){if(L.drill)startDrill(L.drill);else if(L.review)startReview();else startLesson(L.i,L.pr)}
 });
 const quitNow=()=>{if(L&&L.state!=='end'&&L.state!=='fail')track('lesson_quit',Object.assign(lvl(L.st),{question:L.n+1,of:L.qs.length}));closeSheet();closeLesson()};
 $('#quit').addEventListener('click',()=>{

@@ -8,25 +8,26 @@ import {renderPath} from './learn.js';
 import {renderLetters} from './letters.js';
 import {renderAuthArt,renderHome} from './home.js';
 import {renderProfile} from './profile.js';
+import {renderWords} from './words.js';
 
 function route(){
-  if(auth&&!authReady&&!ME&&wasIn()){$('#v-home').hidden=$('#v-auth').hidden=$('#v-learn').hidden=$('#v-letters').hidden=$('#bd').hidden=$('#v-profile').hidden=true;return}
+  if(auth&&!authReady&&!ME&&wasIn()){$('#v-home').hidden=$('#v-auth').hidden=$('#v-learn').hidden=$('#v-letters').hidden=$('#v-words').hidden=$('#bd').hidden=$('#v-profile').hidden=true;return}
   const na=needAuth(),home=na&&location.hash!=='#signin'&&location.hash!=='#signup',a=na&&!home;
   if(!na&&/^#sign(in|up)$/.test(location.hash))history.replaceState(null,'','#learn');
   document.body.classList.toggle('authv',a);
   document.body.classList.toggle('homev',home);
   $('#v-home').hidden=!home;
-  if(home){$('#v-auth').hidden=$('#v-learn').hidden=$('#v-letters').hidden=$('#bd').hidden=$('#v-profile').hidden=true;renderHome();return}
+  if(home){$('#v-auth').hidden=$('#v-learn').hidden=$('#v-letters').hidden=$('#v-words').hidden=$('#bd').hidden=$('#v-profile').hidden=true;renderHome();return}
   $('#v-auth').hidden=!a;
   const pv=!a&&!!ME&&location.hash==='#profile';
   $('#v-profile').hidden=!pv;
   const ab=$('#acct-btn');if(ab)ab.toggleAttribute('aria-current',pv);
-  if(a){renderAuthArt();{const w=location.hash==='#signup'?'up':'in';if(getMode()!==w&&getMode()!=='forgot')setMode(w)}$('#v-learn').hidden=$('#v-letters').hidden=$('#bd').hidden=$('#v-profile').hidden=true;return}
-  if(pv){$('#v-learn').hidden=$('#v-letters').hidden=$('#bd').hidden=true;$('#t-learn').removeAttribute('aria-current');$('#t-letters').removeAttribute('aria-current');renderProfile();scrollTo(0,0);return}
-  const lt=location.hash==='#letters';
-  $('#v-learn').hidden=lt;$('#v-letters').hidden=!lt;$('#bd').hidden=lt;
-  $('#t-learn').toggleAttribute('aria-current',!lt);$('#t-letters').toggleAttribute('aria-current',lt);
-  if(lt)renderLetters();else renderPath();
+  if(a){renderAuthArt();{const w=location.hash==='#signup'?'up':'in';if(getMode()!==w&&getMode()!=='forgot')setMode(w)}$('#v-learn').hidden=$('#v-letters').hidden=$('#v-words').hidden=$('#bd').hidden=$('#v-profile').hidden=true;return}
+  if(pv){$('#v-learn').hidden=$('#v-letters').hidden=$('#v-words').hidden=$('#bd').hidden=true;for(const t of ['learn','letters','words'])$('#t-'+t).removeAttribute('aria-current');renderProfile();scrollTo(0,0);return}
+  const pg=location.hash==='#letters'?'letters':location.hash==='#words'?'words':'learn';
+  $('#v-learn').hidden=pg!=='learn';$('#v-letters').hidden=pg!=='letters';$('#v-words').hidden=pg!=='words';$('#bd').hidden=pg!=='learn';
+  for(const t of ['learn','letters','words'])$('#t-'+t).toggleAttribute('aria-current',pg===t);
+  if(pg==='letters')renderLetters();else if(pg==='words')renderWords();else renderPath();
 }
 function render(){renderAcct();renderStats();route()}
 window.addEventListener('hashchange',()=>route());

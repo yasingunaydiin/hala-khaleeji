@@ -4,7 +4,7 @@ import {auth} from '../account/firebase.js';
 import {ME,myName,syncState} from '../account/session.js';
 import {track} from '../core/analytics.js';
 import {$} from '../core/dom.js';
-import {hdrStage,isDone,learned,streakNow,unitDone} from '../core/progress.js';
+import {SAVMAX,goalOf,hdrStage,isDone,learned,streakNow,unitDone} from '../core/progress.js';
 import {S,save} from '../core/store.js';
 import {LM,LMS,SCC} from '../data/art.js';
 import {FLAT,UNITS} from '../data/units.js';
@@ -42,6 +42,8 @@ sheet.addEventListener('click',e=>{
   if(b){S.hdr=b.dataset.hdr;save();if(location.hash==='#profile')renderProfile();sheet.querySelectorAll('[data-hdr]').forEach(x=>x.classList.toggle('on',x===b));track('header_change',{band:S.hdr||'default'});return}
   if(e.target.closest('[data-pickhdr]')){location.hash='#profile';setTimeout(hdrSheet,60)}
 });
+const GOALS=[[15,'Casual'],[30,'Regular'],[50,'Serious'],[80,'Intense']];
+document.addEventListener('click',e=>{const g=e.target.closest('#v-profile [data-goal]');if(!g)return;S.goal=+g.dataset.goal;save();track('goal_set',{xp:S.goal});renderProfile()});
 function renderProfile(){
   const doneN=FLAT.filter(isDone).length,dia=FLAT.reduce((a,s)=>a+(S.done[s.id]||0),0),ln=learned().size;
   const last=hdrStage();
@@ -64,6 +66,10 @@ function renderProfile(){
   </section>
   <section class="psec"><h2>Landmarks</h2><p class="sub2">${lmDone} of ${unitsWithLm.length} coloured in. Finish a unit to bring its landmark to life.</p>
     <div class="lms">${unitsWithLm.map(({u,ui})=>{const d=u.st.every(isDone),c=u.sc;return `<div class="lmt${d?' dn':''}" style="--sc:${SCC[c]}"><div class="art">${lmArt(c)}</div><p><b>${LMS[c][1]}</b>${d?LMS[c][0]:`Finish unit ${ui+1}`}</p></div>`}).join('')}</div>
+  </section>
+  <section class="psec"><h2>Daily goal</h2><p class="sub2">How much XP you aim for each day. A new band gives about 25 XP, practice about 15.</p>
+    <div class="goals" role="radiogroup" aria-label="Daily goal">${GOALS.map(([v,n])=>`<button type="button" role="radio" aria-checked="${goalOf()===v}" data-goal="${v}"><b>${n}</b><small>${v} XP a day</small></button>`).join('')}</div>
+    <div class="savers">${IC.fire}<div><b>${S.sav??0} of ${SAVMAX} streak savers</b><small>A streak saver keeps your streak going if you miss a day. You earn one for every 7 days in a row.</small></div></div>
   </section>
   <section class="psec"><h2>Account</h2>
     <div class="pcard">

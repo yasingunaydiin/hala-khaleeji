@@ -4,6 +4,9 @@ const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.rand
 const dv=x=>{if(!x)return 0;const[y,m,d]=String(x).split('-').map(Number);return new Date(y,m-1,d).getTime()||0};
 const ds=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const today=()=>ds(new Date());
-const yday=()=>{const d=new Date();return ds(new Date(d.getFullYear(),d.getMonth(),d.getDate()-1))};
+const dayPlus=n=>{const d=new Date();return ds(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n))};
+const yday=()=>dayPlus(-1);
+/* whole days from day a to day b (both "y-m-d") */
+const daysBetween=(a,b)=>Math.round((dv(b)-dv(a))/864e5);
 
-export {dv,sh,today,yday};
+export {dayPlus,daysBetween,dv,sh,today,yday};

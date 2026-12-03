@@ -21,6 +21,7 @@ function vq(it,st){
     q.push({y:'build',p:'Translate this sentence',big:it.ar,ph:1,s:it.tr,say:it.ar,bank:sh([...t,...ex]),ans:t,show:it.en})}
   if(st.P&&toks(it.ar).length>1){const t=toks(it.ar),ex=sh([...new Set(pool.flatMap(x=>toks(x.ar)))].filter(w=>!t.includes(w))).slice(0,3);
     q.push({y:'build',ar:1,p:`Write “${it.en}” in Arabic`,s:'Hint: '+it.tr,say:it.ar,bank:sh([...t,...ex]),ans:t,show:it.ar})}
+  q.forEach(x=>{x.rk=st.id+'~'+it.ar});
   if(it.c)q[0].loc=it.c;   /* only where the word itself is shown, so the label never hints at an answer */
   return q;
 }
@@ -29,7 +30,7 @@ const chatQs=st=>(st.chat||[]).map(c=>({y:'mcq',p:'Choose your reply',ctx:[c.the
   opts:uniqOpts(c,st.chat,x=>({k:x.you.ar,a:x.you.ar,ar:1,sm:x.you.ar.length>6,b:x.you.tr})),ans:c.you.ar,show:c.you.ar}));
 /* "What would you say?": a situation, answered with one of the band's words */
 const askQs=st=>(st.ask||[]).map(a=>{const it=st.items.find(x=>x.ar===a.ans);if(!it)throw new Error(`${st.n}: "${a.ans}" is not one of the band's items`);
-  return{y:'mcq',p:a.p,say:a.ans,opts:uniqOpts(it,st.items,x=>({k:x.ar,a:x.ar,ar:1,sm:x.ar.length>6,b:x.tr})),ans:a.ans,show:a.ans}});
+  return{y:'mcq',rk:st.id+'~'+a.ans,p:a.p,say:a.ans,opts:uniqOpts(it,st.items,x=>({k:x.ar,a:x.ar,ar:1,sm:x.ar.length>6,b:x.tr})),ans:a.ans,show:a.ans}});
 /* questions about a reading passage or a typed message, with English answers */
 const readQs=st=>(st.qs||[]).map(x=>({y:'mcq',p:x.p,big:x.msg||'',lat:!!x.msg,pass:st.read,opts:sh([x.ans,...x.wrong].map(t=>({k:t,a:t}))),ans:x.ans,show:x.ans}));
 /* WhatsApp Arabic: the same word in Arabic script and typed in Latin letters (it.az) */
@@ -40,6 +41,7 @@ function azQs(it,st){
     {y:'mcq',p:'Which Arabic matches this message?',big:it.az,lat:1,say:it.ar,opts:uniqOpts(it,pool,x=>({k:x.ar,a:x.ar,ar:1,sm:x.ar.length>6})),ans:it.ar,show:it.ar},
     {y:'mcq',p:'How would you type this in a message?',big:it.ar,bw:1,ph:it.ar.length>6,say:it.ar,opts:uniqOpts(it,pool,oZ),ans:it.az,show:it.az}];
   if(CANSAY)q.push({y:'mcq',p:'Which message says what you hear?',lis:it.ar,opts:uniqOpts(it,pool,oZ),ans:it.az,show:it.az});
+  q.forEach(x=>{x.rk=st.id+'~'+it.ar});
   return q;
 }
 /* one word, six countries */
@@ -87,4 +89,4 @@ function buildLesson(st,pr){
   return out;
 }
 
-export {CN,GULF,bandQs,buildLesson,oName,qLisL,qName,qSound,qWord,toks,vq};
+export {CN,GULF,azQs,bandQs,buildLesson,oName,qLisL,qName,qSound,qWord,toks,vq};

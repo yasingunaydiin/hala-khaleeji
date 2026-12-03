@@ -139,3 +139,5 @@
 .qw>.loc{justify-content:flex-start;margin:-4px 0 10px}
 .locf{display:inline-flex;gap:3px}
 .locf svg{width:21px;height:14px;border-radius:2px;box-shadow:0 0 0 1px var(--line)}
+.skn{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;color:var(--ink)}
+.skn svg{width:20px;height:20px}

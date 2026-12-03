@@ -104,6 +104,13 @@ The course is split into levels, A0 (Beginner), then A1 to C2, listed in `src/da
 - **Jump here?:** a locked unit offers a 20-question test on everything before it in its level (or the whole previous level, for a level's first unit). Passing it opens the unit and counts the skipped bands as woven.
 - Progress saved before tests existed keeps working: any unit a learner had already started stays open.
 
+## Review, daily goal and streaks
+
+- **Loose threads (review):** any word a learner gets wrong in a lesson or test is saved as a loose thread (`src/core/review.js`). It comes back 2 days later; when the learner gets it right it comes back after 5 days, then 12, and after that it counts as woven back in. A wrong answer sends it back to 2 days. When threads are due, the Learn page shows a "Re-weave" card that opens a short review lesson of up to 8 words.
+- **Daily goal:** learners pick 15, 30 (the default), 50 or 80 XP a day on their profile. The meter on the Learn page follows it.
+- **Streak savers:** everyone starts with one, earns another every 7 days of streak, and can hold 2. If a learner misses days, savers cover them automatically the next time they finish a lesson, and the Learn page says so that day.
+- **Words:** the Words tab lists every word and phrase from bands the learner has woven, grouped by unit, with its recording. Search works in English, Arabic (with or without vowel marks) and transliteration. Loose threads are marked.
+
 ## Free plan limits
 
 The Spark plan allows 50,000 database reads and 20,000 writes a day. Hala writes once per finished lesson and reads once per sign-in, which is enough for hundreds of daily learners. Past that, the Blaze plan charges per use, and you can set a budget alert on it.
@@ -122,6 +129,8 @@ Hala sends Google Analytics events when `measurementId` is set in `src/config.js
 | `test_start`, `test_end` | A unit test or jump test starts or ends | `kind` (`unit` or `jump`), unit, `score`, `pass` |
 | `letter_level` | A letter practice run raises a letter's level | letter, level |
 | `header_change` | Someone picks a profile header | which band, or `default` |
+| `review_start`, `review_end` | A loose-threads review starts or ends | number of words, how many were re-woven |
+| `goal_set` | Someone picks a daily goal | the goal in XP |
 
 Comparing `level_start` with `level_end` per stage shows which stages people find too hard or give up on.
 
