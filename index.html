@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hala Khaleeji Arabic</title>
+<link rel="icon" href="/icons/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1d1512">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;700&family=Reem+Kufi:wght@600;700&display=swap">
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="brand"><img class="logo" src="/logo.png" alt="" width="42" height="42"><span>Hala<small>Khaleeji Arabic</small></span></div>
+    <nav class="tabs" aria-label="Sections"><a href="#learn" id="t-learn">Learn</a><a href="#letters" id="t-letters">Letters</a></nav>
+    <div class="stats"><span id="st-streak" title="Day streak"></span><span id="st-xp" title="Total XP"></span></div>
+    <div class="acct" id="acct"></div>
+  </div>
+  <div class="sadu"></div>
+</header>
+<main id="v-auth" hidden>
+  <div class="auth">
+    <div class="sadu"></div>
+    <div class="ai">
+      <h1 class="lead" id="a-title">Welcome back</h1>
+      <p class="sub" id="a-sub">Sign in to keep your rug, XP and streak on every device.</p>
+      <div class="seg" id="a-seg" role="tablist" aria-label="Account"><button type="button" role="tab" data-mode="in" aria-selected="true">Sign in</button><button type="button" role="tab" data-mode="up" aria-selected="false">Create account</button></div>
+      <form id="aform" novalidate>
+        <label class="fld" id="f-name" hidden>Your name<input id="a-name" autocomplete="name" maxlength="60"></label>
+        <label class="fld" id="f-email">Email<input id="a-email" type="email" autocomplete="email" inputmode="email" required></label>
+        <label class="fld" id="f-pass">Password<input id="a-pass" type="password" autocomplete="current-password" minlength="8" required></label>
+        <p class="amsg" id="amsg" role="status" aria-live="polite"></p>
+        <button class="btn" id="a-go" type="submit">Sign in</button>
+      </form>
+      <button class="linkb" id="a-forgot" type="button">Forgot your password?</button>
+      <div class="or" id="a-or"><span>or</span></div>
+      <button class="btn ghost gbtn" id="a-google" type="button"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+      <button class="linkb" id="a-guest" type="button">Continue without an account</button>
+      <p class="fine">Without an account, progress stays in this browser only. Sign up later and it moves into your account.</p>
+    </div>
+  </div>
+</main>
+<div id="bd" aria-hidden="true"></div>
+<main id="v-learn"></main>
+<main id="v-profile" hidden></main>
+<main id="v-letters" hidden>
+  <h1 class="lead">The 28 letters</h1>
+  <p class="sub">Arabic reads right to left, so the chart does too. Tap a letter to see its four shapes, hear it, and practise it. Each practice run fills one step of its bar and makes the next run harder.</p>
+  <div class="legend"><span><i class="on"></i>Learned in a lesson</span><span><i></i>Still to come</span></div>
+  <div class="lgrid" id="lgrid"></div>
+  <h2 class="hh">Short vowels</h2>
+  <p class="sub">Arabic writes short vowels as small marks above or below a letter. Most everyday text leaves them out, but learner books, the Quran and children's books use them. Tap a mark to see and hear it.</p>
+  <div class="hgrid" id="hgrid"></div>
+  <button class="hpr" type="button" data-drill="harakat" id="hpr"></button>
+  <div class="reset"><span id="savenote">Progress is saved in this browser only.</span><button class="btn ghost" id="reset">Reset progress</button></div>
+</main>
+<div class="shbg" id="shbg" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<section class="lesson" id="lesson" hidden aria-label="Lesson">
+  <div class="lt"><button class="ib" id="quit" aria-label="Close lesson"></button><span class="ltag" id="ltag"></span><div class="prog"><i id="pbar"></i></div><span class="hearts" id="hearts"></span><button class="ib" id="rep" type="button" aria-label="Report a problem" title="Report a problem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></button></div>
+  <div class="lb" id="lb"></div>
+  <div class="foot" id="foot"><div class="fin"><div class="fb" id="fb"></div><button class="btn" id="go">Check</button></div></div>
+</section>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

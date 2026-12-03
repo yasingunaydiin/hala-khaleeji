@@ -1,0 +1,98 @@
+/* The profile page: header, stats, mini rug, landmarks and account settings. */
+import {errText,renderAcct} from '../account/authView.js';
+import {auth} from '../account/firebase.js';
+import {ME,myName,syncState} from '../account/session.js';
+import {track} from '../core/analytics.js';
+import {$} from '../core/dom.js';
+import {hdrStage,isDone,learned,streakNow,unitDone} from '../core/progress.js';
+import {S,save} from '../core/store.js';
+import {LM,LMS,SCC} from '../data/art.js';
+import {FLAT,UNITS} from '../data/units.js';
+import {IC,LOCK,PEN} from './icons.js';
+import {pat} from './patterns.js';
+import {wipe} from './reset.js';
+import {openSheet,sheet} from './sheet.js';
+
+const lmArt=c=>`<svg viewBox="0 -10 200 120" aria-hidden="true">${LM[c].replace(/fill="currentColor"/g,'style="fill:var(--lmb)"').replace(/"#fff"/g,'"currentColor"')}</svg>`;
+function avatarInto(el){
+  el.textContent='';
+  const ini=()=>{el.textContent=myName().charAt(0).toUpperCase()};
+  if(ME&&ME.photoURL){const im=document.createElement('img');im.alt='';im.referrerPolicy='no-referrer';im.src=ME.photoURL;im.onerror=ini;el.append(im)}else ini();
+}
+function hdrSheet(){
+  const ok=UNITS.filter(unitDone),cur=FLAT.find(s=>s.id===S.hdr&&unitDone(s.u));
+  let h=`<div class="hpk"><h3>Your header</h3><p class="meta">Finish a whole unit to unlock its bands for your header.</p>
+  <h4>Default</h4><div class="hsw"><button type="button" class="dflt${cur?'':' on'}" data-hdr="" aria-label="Latest band you wove">Latest band</button></div>`;
+  UNITS.forEach((u,ui)=>{
+    h+=`<h4>${u.t} <small>· Unit ${ui+1}</small></h4>`;
+    h+=unitDone(u)?`<div class="hsw">${u.st.map(s=>`<button type="button" class="${cur===s?'on':''}" data-hdr="${s.id}" style="--pat:${pat(s)}" aria-label="${s.n}" title="${s.n}"></button>`).join('')}</div>`
+      :`<div class="hlk">${LOCK}Finish all ${u.st.length} bands to unlock (${u.st.filter(isDone).length} of ${u.st.length} done)</div>`;
+  });
+  openSheet(h+`<div class="row" style="margin-top:18px"><button class="btn ghost" type="button" data-close>Done</button></div></div>`);
+  const f=sheet.querySelector('.hsw .on')||sheet.querySelector('[data-close]');f&&f.focus({preventScroll:true});sheet.scrollTop=0
+}
+function unitSheet(u){
+  if(!ME)return;
+  const s=u.st[u.st.length-1];
+  openSheet(`<div class="band" style="--pat:${pat(s)}"></div><h3>Unit complete: ${u.t}</h3><p class="meta">Mabrook! You wove every band in this unit. You can now use any of its bands as your profile header.</p>
+  <div class="row"><button class="btn" type="button" data-pickhdr>Customise my header</button><button class="btn ghost" type="button" data-close>Later</button></div>`);
+}
+sheet.addEventListener('click',e=>{
+  const b=e.target.closest('[data-hdr]');
+  if(b){S.hdr=b.dataset.hdr;save();if(location.hash==='#profile')renderProfile();sheet.querySelectorAll('[data-hdr]').forEach(x=>x.classList.toggle('on',x===b));track('header_change',{band:S.hdr||'default'});return}
+  if(e.target.closest('[data-pickhdr]')){location.hash='#profile';setTimeout(hdrSheet,60)}
+});
+function renderProfile(){
+  const doneN=FLAT.filter(isDone).length,dia=FLAT.reduce((a,s)=>a+(S.done[s.id]||0),0),ln=learned().size;
+  const last=hdrStage();
+  const prov=(ME.providerData||[]).map(p=>p.providerId);
+  const google=prov.includes('google.com'),pw=prov.includes('password');
+  let since='';try{if(ME.metadata&&ME.metadata.creationTime)since=new Date(ME.metadata.creationTime).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}catch(e){}
+  const unitsWithLm=UNITS.map((u,ui)=>({u,ui})).filter(x=>x.u.sc);
+  const lmDone=unitsWithLm.filter(x=>x.u.st.every(isDone)).length;
+  $('#v-profile').innerHTML=`
+  <section class="phero"><div class="pb${last?'':' bare'}" style="${last?`--pat:${pat(last)}`:''}"><button class="pedit" id="p-hdr" type="button">${PEN}Header</button></div><div class="sadu"></div>
+    <div class="pin"><div class="pav" id="p-av"></div><div class="pid"><span class="hey" lang="ar">هلا والله</span><h1 id="p-name"></h1><p id="p-sub"></p></div></div></section>
+  <div class="ptiles">
+    <div>${IC.star(1)}<b>${S.xp}</b><small>Total XP</small></div>
+    <div>${IC.fire}<b>${streakNow()}</b><small>Day streak</small></div>
+    <div>${IC.dia(1)}<b>${doneN}<small> / ${FLAT.length}</small></b><small>Bands woven</small></div>
+    <div><svg viewBox="0 0 24 24"><text x="12" y="19" text-anchor="middle" font-size="19" font-family="Noto Naskh Arabic,serif" font-weight="700" fill="var(--acc)">ع</text></svg><b>${ln}<small> / 28</small></b><small>Letters learned</small></div>
+  </div>
+  <section class="psec"><h2>Your rug</h2><p class="sub2">${dia} of ${FLAT.length*3} diamonds earned. Every band you finish is woven in here.</p>
+    <div class="mrug"><div class="sadu"></div>${UNITS.map((u,ui)=>`<div class="mr" style="--c:${u.c}"><span><b>${u.t}</b><small><em class="un">Unit ${ui+1} · </em>${u.st.filter(isDone).length} of ${u.st.length}</small></span><div class="mcells">${u.st.map(s=>`<i class="${isDone(s)?'dn':''}" style="--pat:${pat(s)}" title="${s.n}${isDone(s)?', done':''}"></i>`).join('')}</div></div>`).join('')}<div class="sadu"></div></div><div class="fringe"></div>
+  </section>
+  <section class="psec"><h2>Landmarks</h2><p class="sub2">${lmDone} of ${unitsWithLm.length} coloured in. Finish a unit to bring its landmark to life.</p>
+    <div class="lms">${unitsWithLm.map(({u,ui})=>{const d=u.st.every(isDone),c=u.sc;return `<div class="lmt${d?' dn':''}" style="--sc:${SCC[c]}"><div class="art">${lmArt(c)}</div><p><b>${LMS[c][1]}</b>${d?LMS[c][0]:`Finish unit ${ui+1}`}</p></div>`}).join('')}</div>
+  </section>
+  <section class="psec"><h2>Account</h2>
+    <div class="pcard">
+      <div class="prow"><label for="p-nin">Name</label><form id="p-nform"><input id="p-nin" maxlength="60" autocomplete="name"><button class="btn ghost" type="submit">Save</button></form></div>
+      <div class="prow"><span class="k">Email</span><span class="v" id="p-mail"></span></div>
+      <div class="prow"><span class="k">Sign-in</span><span class="v">${google&&pw?'Google and password':google?'Google account':'Email and password'}</span>${pw?'<button class="btn ghost" id="p-reset" type="button">Change password</button>':''}</div>
+      <div class="prow"><span class="k">Progress</span><span class="v"><span class="sync${syncState==='error'?' err':''}"><i></i>${syncState==='error'?'Not synced yet. It is kept on this device and syncs after your next lesson.':'Saved to your account and synced across devices'}</span></span><button class="btn ghost" id="p-wipe" type="button">Reset progress</button></div>
+    </div>
+    <p class="pmsg" id="p-msg" role="status"></p>
+    <div class="pout"><small>Signing out keeps your progress safe in your account.</small><button class="btn" id="p-out" type="button">Sign out</button></div>
+  </section>`;
+  avatarInto($('#p-av'));
+  $('#p-name').textContent=myName();
+  $('#p-sub').textContent=[ME.email,since&&'Weaving since '+since].filter(Boolean).join(' · ');
+  $('#p-mail').textContent=ME.email||'';
+  $('#p-nin').value=(ME.displayName||'');
+}
+$('#v-profile').addEventListener('submit',async e=>{
+  if(e.target.id!=='p-nform')return;e.preventDefault();
+  const v=$('#p-nin').value.trim(),m=$('#p-msg');
+  if(!v){m.className='pmsg err';m.textContent='Enter a name.';return}
+  try{await ME.updateProfile({displayName:v});renderAcct();$('#p-name').textContent=myName();m.className='pmsg';m.textContent='Name saved.'}
+  catch(err){m.className='pmsg err';m.textContent=errText(err)}
+});
+$('#v-profile').addEventListener('click',async e=>{
+  if(e.target.closest('#p-hdr')){hdrSheet();return}
+  const w=e.target.closest('#p-wipe');if(w){wipe(w);return}
+  if(e.target.closest('#p-out')){try{await auth.signOut()}catch(err){}location.hash='#learn';return}
+  if(e.target.closest('#p-reset')){const m=$('#p-msg');try{await auth.sendPasswordResetEmail(ME.email);m.className='pmsg';m.textContent='We sent a link to '+ME.email+' to choose a new password.'}catch(err){m.className='pmsg err';m.textContent=errText(err)}}
+});
+
+export {avatarInto,renderProfile,unitSheet};

@@ -1,0 +1,22 @@
+{
+  "name": "hala-khaleeji",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Hala: learn Khaleeji (Gulf) Arabic",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy": "vite build && firebase deploy",
+    "audio": ".tools/venv/bin/python tools/make_audio.py",
+    "check": "node tools/collect.js && node tools/check-questions.js"
+  },
+  "dependencies": {
+    "firebase": "^10.14.1"
+  },
+  "devDependencies": {
+    "firebase-tools": "^15.37.0",
+    "vite": "^8.4.1"
+  }
+}

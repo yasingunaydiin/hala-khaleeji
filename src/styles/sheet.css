@@ -1,0 +1,13 @@
+/* The bottom sheet used for pop-ups. */
+.shbg{position:fixed;inset:0;z-index:70;background:rgb(20 12 8/.55);display:grid;align-items:end;justify-items:center}
+.shbg[hidden]{display:none}
+.sheet{background:var(--bg);width:min(560px,100%);border-radius:12px 12px 0 0;padding:20px 20px max(22px,env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.sheet .band{height:60px;margin:-20px -20px 18px;background:var(--pat) 0 0/34px 34px;border-radius:12px 12px 0 0}
+.sheet .band.bare{background:repeating-linear-gradient(90deg,var(--warp) 0 2px,transparent 2px 9px),var(--wool)}
+.sheet h3{margin:0;font-size:26px;line-height:1.15}
+.sheet .meta{color:var(--mut);font-size:14px;margin:4px 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{border:1px solid var(--line);background:var(--wool);border-radius:6px;padding:6px 12px;font-size:14px;display:flex;gap:8px;align-items:baseline}
+.chip .ar{font-size:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row .btn{flex:1}

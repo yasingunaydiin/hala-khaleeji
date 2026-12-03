@@ -1,0 +1,38 @@
+/* Questions about progress: what is done, unlocked, learned and mastered. */
+import {S} from './store.js';
+import {today,yday} from './util.js';
+import {FLAT,UNITS} from '../data/units.js';
+import {LEVELS,PASS} from '../data/levels.js';
+
+const isDone=s=>!!S.done[s.id];
+const testBest=u=>(S.tests||{})[u.key];
+const testOk=u=>(testBest(u)||0)>=PASS;
+/* a unit opens when the unit before it has its test passed; units you had already started stay open */
+const unitOpen=u=>{const i=UNITS.indexOf(u);return i<=0||!!u.free||testOk(UNITS[i-1])||u.st.some(isDone)};
+const unlocked=i=>{const s=FLAT[i];return s.si===0?unitOpen(s.u):!!s.u.free||isDone(FLAT[i-1])};
+const testOpen=u=>u.st.every(isDone)||testBest(u)!=null;
+/* what to do next: the first band not yet woven, or a unit test still to pass */
+const nextStep=()=>{
+  for(const u of UNITS){
+    const b=u.st.find(s=>!isDone(s));
+    if(b){const i=FLAT.indexOf(b);return unlocked(i)?{band:i,u}:null}
+    if(!testOk(u))return{test:u,u};
+  }
+  return null;
+};
+const curIdx=()=>{const n=nextStep();return n&&n.band!=null?n.band:-1};
+const lvUnits=id=>UNITS.filter(u=>u.lv===id);
+const lvSteps=id=>lvUnits(id).reduce((a,u)=>a+u.st.length+1,0);           /* bands plus one test per unit */
+const lvDone=id=>lvUnits(id).reduce((a,u)=>a+u.st.filter(isDone).length+(testOk(u)?1:0),0);
+const curLevel=()=>{const n=nextStep();return n?n.u.lv:[...LEVELS].reverse().find(l=>lvUnits(l.id).length).id};
+/* a jump test covers everything before this unit in its level, or the whole previous level for a level's first unit */
+const jumpUnits=u=>{const same=lvUnits(u.lv),i=same.indexOf(u);if(i>0)return same.slice(0,i);
+  const li=LEVELS.findIndex(l=>l.id===u.lv);for(let k=li-1;k>=0;k--){const p=lvUnits(LEVELS[k].id);if(p.length)return p}return[]};
+const glyph=s=>s.g||s.L[0];
+const learned=()=>new Set(FLAT.filter(s=>s.k==='L'&&!s.rev&&isDone(s)).flatMap(s=>[...s.L]));
+const streakNow=()=>(S.last===today()||S.last===yday())?S.streak:0;
+const LMAX=5,lmOf=c=>Math.min(LMAX,+((S.lm||{})[c])||0);
+const unitDone=u=>u.st.every(isDone);
+const hdrStage=()=>{const h=FLAT.find(s=>s.id===S.hdr);return h&&unitDone(h.u)?h:[...FLAT].reverse().find(isDone)};
+
+export {LMAX,curIdx,curLevel,hdrStage,isDone,jumpUnits,learned,lmOf,lvDone,lvSteps,lvUnits,nextStep,streakNow,testBest,testOk,testOpen,unitDone,unitOpen,unlocked};

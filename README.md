@@ -1,0 +1,140 @@
+# Hala: learn Khaleeji Arabic
+
+A web app built with [Vite](https://vite.dev). It builds to a static site, so any static host works. Accounts and progress sync use Firebase.
+
+## Project structure
+
+```
+index.html              page markup; loads src/main.js
+src/
+  main.js               entry point: loads styles, wires up the app, starts it
+  config.js             Firebase settings (public values, see step 1 below)
+  data/                 course content: letters, units, short vowels, artwork
+  core/                 progress store, audio, analytics, helpers
+  lessons/              building questions, letter and vowel practice, the lesson runner, problem reports
+  ui/                   pages and parts: Learn, Letters, Profile, sheets, router, confetti
+  account/              Firebase connection, sign-in page, session and cloud sync
+  styles/               CSS, one file per area
+public/                 copied as-is: audio/ recordings, icons/, logo.png
+tools/                  audio recording and question checks (not shipped)
+firestore.rules         database security rules
+firebase.json           Firebase Hosting and rules config
+```
+
+Add new words and phrases in `src/data/units.js`.
+
+Accounts use [Firebase](https://firebase.google.com) on its free Spark plan, which needs no credit card and doesn't pause projects when nobody uses them. It provides email and password sign-up, Google sign-in, password reset emails and a database (Firestore). Until you fill in `src/config.js`, Hala runs without accounts and keeps progress in the browser.
+
+## 1. Create the Firebase project (about 10 minutes)
+
+1. Go to console.firebase.google.com, click **Create a project** and name it (for example `hala`). Google Analytics is optional; you can switch it off.
+2. **Turn on sign-in:** open **Build > Authentication > Get started**. Under **Sign-in method**, enable **Email/Password**, then enable **Google** and pick a support email.
+3. **Create the database:** open **Build > Firestore Database > Create database**, choose a location near your learners, and start in **production mode**.
+4. **Add the privacy rules:** in Firestore, open the **Rules** tab, replace everything with the contents of `firestore.rules`, and click **Publish**. These rules let each learner read and change only their own progress.
+5. **Get your config:** open **Project settings** (the gear icon), scroll to **Your apps**, click the **</>** (Web) icon, and register an app called `hala`. You don't need Firebase Hosting for this step. Firebase then shows a `firebaseConfig` block.
+6. Copy `apiKey`, `authDomain`, `projectId`, `appId` and `measurementId` from that block into `src/config.js`.
+
+These config values are designed to be public. The rules are what protect the data.
+
+## 2. Run it locally
+
+You need [Node.js](https://nodejs.org) 20 or newer.
+
+```sh
+cd ~/khaleeji-arabic
+npm install        # first time only
+npm run dev        # opens a local server that reloads as you edit
+```
+
+Open http://localhost:8080. `localhost` is already allowed for sign-in.
+
+Other commands:
+
+| Command | What it does |
+|---|---|
+| `npm run build` | Builds the site into `dist/` |
+| `npm run preview` | Serves the built `dist/` to check it before deploying |
+| `npm run check` | Generates thousands of lessons and checks every question and recording |
+| `npm run audio` | Records audio for new or changed Arabic text (see Audio below) |
+| `npm run deploy` | Builds and uploads to Firebase Hosting |
+
+## 3. Put it online
+
+**Option A: Firebase Hosting (simplest).** This uses the same project, gives you a free `https://<project>.web.app` address, and that address is allowed for sign-in automatically.
+
+```sh
+cd ~/khaleeji-arabic
+npx firebase login                    # first time only
+npx firebase use --add                # first time only: pick your project
+npm run deploy                        # builds, then uploads the site and the rules
+```
+
+**Option B: Vercel, Netlify or GitHub Pages.** Any static host works: use `npm run build` as the build command and `dist` as the output folder. After deploying, add your live domain in Firebase under **Authentication > Settings > Authorized domains**, or sign-in will refuse to run there.
+
+## How accounts behave
+
+- **Guests** can learn without an account. Their progress stays in that browser.
+- **Signing up or in** on a device that has guest progress moves that progress into the account. Bands keep the best diamonds from either copy.
+- **Progress syncs** after every lesson, so learners can switch between phone and laptop.
+- **New accounts** can start straight away. Firebase also sends them an email to verify their address, but Hala doesn't require it.
+- **Forgot password** sends an email with a link to a Firebase page where learners choose a new password. They then sign in to Hala as normal. You can change the email's wording under **Authentication > Templates**.
+
+## Levels and tests
+
+The course is split into levels, A0 (Beginner) up to C3 (Advanced high), listed in `src/data/levels.js`. The current units are A0. A unit belongs to a level through `lv: 'A1'` (and so on) in `src/data/units.js`; a level with no units shows as "Coming soon".
+
+- **Unit tests:** after each unit's bands there is a test: 15 questions from every band in the unit plus a matching round, with no hints and no second tries. Scoring 80% opens the next unit; learners can retake it as often as they like. Passing the last unit test in a level opens the next level.
+- **Jump here?:** a locked unit offers a 20-question test on everything before it in its level (or the whole previous level, for a level's first unit). Passing it opens the unit and counts the skipped bands as woven.
+- Progress saved before tests existed keeps working: any unit a learner had already started stays open.
+
+## Free plan limits
+
+The Spark plan allows 50,000 database reads and 20,000 writes a day. Hala writes once per finished lesson and reads once per sign-in, which is enough for hundreds of daily learners. Past that, the Blaze plan charges per use, and you can set a budget alert on it.
+
+## Analytics
+
+Hala sends Google Analytics events when `measurementId` is set in `src/config.js`. You can see them in the Firebase console under **Analytics**, or in more detail at analytics.google.com.
+
+| Event | When | Extra details |
+|---|---|---|
+| `level_start` | A lesson opens | stage name, unit, whether it's practice |
+| `level_end` | A lesson ends | `success` true or false, diamonds, mistakes |
+| `lesson_quit` | Someone closes a lesson partway | which question they stopped at |
+| `sign_up`, `login` | Account created, or signed in | `email` or `google` |
+| `continue_as_guest` | Someone skips the account screen | |
+| `test_start`, `test_end` | A unit test or jump test starts or ends | `kind` (`unit` or `jump`), unit, `score`, `pass` |
+| `letter_level` | A letter practice run raises a letter's level | letter, level |
+| `header_change` | Someone picks a profile header | which band, or `default` |
+
+Comparing `level_start` with `level_end` per stage shows which stages people find too hard or give up on.
+
+Analytics uses cookies. If you have learners in the EU or UK, add a cookie consent banner before launch; leave `measurementId` empty until then if you'd rather wait.
+
+## Audio
+
+Every Arabic letter, word and phrase has a recording in `public/audio/`, so audio works in every browser, even on devices without an Arabic voice. If a recording is missing, Hala falls back to the device's own Arabic voice.
+
+The recordings are made on your Mac with [Piper](https://github.com/OHF-Voice/piper1-gpl), a free open-source text-to-speech tool, using its `ar_JO-kareem-medium` voice. That voice speaks formal Arabic with a Levantine accent, not Khaleeji. Single letters are read out by name (ب is read as "baa").
+
+**After adding or changing words**, record the new ones (it skips text that already has a recording and deletes unused files), then check everything:
+
+```sh
+cd ~/khaleeji-arabic
+npm run audio
+npm run check
+```
+
+To set the tool up again on another Mac:
+
+```sh
+uv venv -p 3.12 .tools/venv && VIRTUAL_ENV=.tools/venv uv pip install piper-tts
+mkdir -p .tools/voices && cd .tools/voices
+curl -LO https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx
+curl -LO https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx.json
+```
+
+**License note:** the recordings this voice was trained on don't state a license. That's usually fine for a personal or free project, but before charging money for Hala, replace the audio with recordings from a native Gulf speaker or a licensed voice. `tools/make_audio.py` names each file after its text, so new recordings can replace these one for one.
+
+## Problem reports
+
+Every lesson has a flag button that lets learners report a problem with the current question. Reports are saved in Firestore under `reports`, with the lesson, the question, the right answer, what the learner picked and an optional note. Read them in the Firebase console under **Firestore Database > Data > reports**. Learners can send reports but can't read, change or delete them. After changing `firestore.rules`, publish them again (Firestore > Rules > Publish, or `npx firebase-tools deploy --only firestore:rules`).

@@ -1,0 +1,31 @@
+/* Colours, fonts and shared pieces (buttons, sadu stripe, red vowel marks). */
+/* VOICE everyday learning: warm, handmade, calm enough to study in
+   IDEA a Bedouin sadu loom: the course is a rug you weave, one band per stage
+   PICTURE the rug itself, bare warp threads turning into patterned bands as stages are finished
+   COLOUR white / night-tent brown ground, madder red dominant, tent black, saffron accent, Gulf teal and indigo for other units
+   TYPE Readex Pro for text, Reem Kufi for Arabic display, Noto Naskh Arabic for letters and words
+   LAYOUT one 680px column; the rug runs down the page and ends in fringe; lessons go full screen with a woven progress strip */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#130e0c);--ink:light-dark(#22150f,#f3eae0);--mut:light-dark(#6f5e54,#b3a297);--wool:light-dark(#f6efe3,#1d1512);--card:light-dark(#ffffff,#19120f);--line:light-dark(#e6d9c6,#3a2c25);--warp:light-dark(#d6c4aa,#4a3a30);--acc:light-dark(#b3261e,#ff9a8c);--red:#b3261e;--redD:#8a1a14;--blk:#1d1512;--edge:light-dark(#1d1512,#3a2c25);--gold:#e9a21b;--hkc:light-dark(#c0352b,#ff6b5e);--teal:#0f6f78;--tealD:#0a4f56;--ok:light-dark(#0b5f67,#62d0d8);--okbg:light-dark(#e3f2f0,#0f2729);--bad:light-dark(#a3231b,#ff8f83);--badbg:light-dark(#fbe5e0,#321511);
+--sadu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Crect width='28' height='14' fill='%231b1414'/%3E%3Cpath d='M7 1L13 7L7 13L1 7ZM21 1L27 7L21 13L15 7Z' fill='%23c0352b'/%3E%3Cpath d='M7 4L10 7L7 10L4 7ZM21 4L24 7L21 10L18 7Z' fill='%23f6efe3'/%3E%3Ccircle cx='14' cy='7' r='1.6' fill='%23f0a81c'/%3E%3Ccircle cx='0' cy='7' r='1.6' fill='%23f0a81c'/%3E%3Ccircle cx='28' cy='7' r='1.6' fill='%23f0a81c'/%3E%3C/svg%3E")}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'Readex Pro',system-ui,sans-serif;overflow-x:clip}
+body.lock{overflow:hidden}
+button,a{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ar{font-family:'Noto Naskh Arabic','Readex Pro',serif;font-weight:700}
+.sadu{height:14px;background:var(--sadu) repeat-x 0 0/28px 14px}
+main{max-width:680px;margin:auto;padding:28px 16px 80px}
+.btn{border:0;border-radius:8px;background:var(--red);color:#fff;font-weight:600;font-size:16px;padding:12px 24px;min-height:48px}
+.btn:hover{background:var(--redD)}
+.btn:disabled{background:var(--line);color:var(--mut);cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn.red{background:var(--red);color:#fff;border-color:var(--red)}
+.lead{font-size:clamp(28px,5vw,38px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
+.sub{color:var(--mut);margin:0 0 20px}
+.hk{position:relative;display:inline-block;-webkit-text-fill-color:var(--hkc)}
+.hk::after{content:attr(data-b);position:absolute;inset:0;-webkit-text-fill-color:currentColor;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

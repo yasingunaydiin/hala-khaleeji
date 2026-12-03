@@ -1,0 +1,100 @@
+/* The Learn tab: the rug of units and bands, and the landmark scenery behind it. */
+import {$} from '../core/dom.js';
+import {curIdx,curLevel,isDone,jumpUnits,lvDone,lvSteps,lvUnits,nextStep,testBest,testOk,testOpen,unitOpen,unlocked} from '../core/progress.js';
+import {LEVELS,LVBY,PASS} from '../data/levels.js';
+import {GOAL,S} from '../core/store.js';
+import {today} from '../core/util.js';
+import {CM,LM,LMN,SCC} from '../data/art.js';
+import {LBY} from '../data/letters.js';
+import {FLAT,UNITS} from '../data/units.js';
+import {startLesson} from '../lessons/runtime.js';
+import {meta} from './cards.js';
+import {IC} from './icons.js';
+import {pat,stars} from './patterns.js';
+import {closeSheet,openSheet,sheet} from './sheet.js';
+
+const inv=t=>t.replace(/fill="currentColor"/g,'fill="@B"').replace(/"#fff"/g,'"currentColor"').replace(/@B/g,'var(--bg)');
+const scene=(c,d)=>{const l=inv(LM[c]),inner=CM[c].replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
+  return `<svg class="${d?'dn':''}" data-sc="${c}" viewBox="0 0 1200 300" style="--sc:${SCC[c]}"><defs><pattern id="gp-${c}" width="16" height="16" patternUnits="userSpaceOnUse"><g transform="scale(${16/34})">${inner}</g></pattern></defs><g opacity="${d?1:.55}"><g transform="translate(-40 124) scale(1.6)" opacity=".75">${l}</g><g transform="translate(1240 124) scale(-1.6 1.6)" opacity=".75">${l}</g><g transform="translate(292 58) scale(2.2)">${l}</g></g><rect y="284" width="1200" height="16" fill="${d?`url(#gp-${c})`:'currentColor'}" opacity="${d?1:.35}"/></svg>`};
+function pickScene(){
+  const bd=$('#bd'),gs=[...document.querySelectorAll('.gap[data-sc]')];if(!gs.length||bd.hidden)return;
+  let a=gs[0].dataset.sc,best=1e9;
+  for(const g of gs){const r=g.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-innerHeight/2);if(d<best){best=d;a=g.dataset.sc}}
+  bd.querySelectorAll('svg').forEach(v=>{v.classList.toggle('on',v.dataset.sc===a);v.setAttribute('preserveAspectRatio',innerWidth<700?'xMidYMax slice':'xMidYMax meet')});
+}
+let tick=0;
+addEventListener('scroll',()=>{if(!tick){tick=1;requestAnimationFrame(()=>{tick=0;pickScene()})}},{passive:true});
+addEventListener('resize',pickScene);
+let viewLv=null;   /* the level shown on the Learn tab; follows your progress until you pick another */
+const ring=(d,t)=>{const f=t?d/t:0,c=2*Math.PI*15;return `<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle cx="18" cy="18" r="15" class="${f>=1?'full':''}" stroke-dasharray="${(f*c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 18 18)"/></svg>`};
+const TEST_IC='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l1 3H8z"/><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 12l2 2 4-4"/></svg>';
+const JUMP_IC='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/><path d="M5 20h14"/></svg>';
+function renderPath(){
+  const nx=nextStep(),ci=curIdx(),dx=S.day===today()?S.dx:0;
+  const doneN=FLAT.filter(isDone).length;
+  const lv=viewLv||curLevel(),LV=LVBY[lv],units=lvUnits(lv);
+  const head=nx?(nx.test?`Unit test: ${nx.u.t}`:doneN?`Your rug has ${doneN} of ${FLAT.length} bands`:'Weave your first band'):'Every test passed. Mabrook!';
+  const sub=nx?(nx.test?`Score ${PASS}% to open the next unit. You can retake it any time.`:`Next band: ${FLAT[ci].n}, ${nx.u.lv} unit ${nx.u.li+1}, ${nx.u.t.toLowerCase()}`):'Practise any band to keep it fresh. More levels are on the way.';
+  const btn=nx?(nx.test?`<button class="btn" data-starttest="unit:${nx.u.key}">${testBest(nx.u)!=null?'Retake the test':'Take the test'}</button>`:`<button class="btn" data-start="${ci}">${doneN?'Continue weaving':'Start'}</button>`):'';
+  let h=`<section class="next"><div><h1>${head}</h1><p>${sub}</p></div>${btn}
+  <div class="goal"><span>Today</span><div class="meter"><i style="width:${Math.min(100,dx/GOAL*100)}%"></i></div><span>${Math.min(dx,GOAL)} / ${GOAL} XP</span></div></section>
+  <button class="lvbar" type="button" data-levels><span class="lvid">${lv}</span><span class="lvt"><b>${LV.nm}</b><small>${lvDone(lv)} of ${lvSteps(lv)} lessons completed</small></span>${ring(lvDone(lv),lvSteps(lv))}<span class="chev" aria-hidden="true">▾</span></button>`;
+  if(!units.length)h+=`<div class="soon"><b>${lv} · ${LV.nm} is coming soon</b><p>${LV.d}</p><p>New levels are being written now. Finish the levels before it in the meantime.</p></div>`;
+  units.forEach(u=>{
+    const ui=u.li,dn=u.st.filter(isDone).length,all=dn===u.st.length,open=unitOpen(u),gi=UNITS.indexOf(u);
+    if(!open&&gi>0&&jumpUnits(u).length){
+      const ju=jumpUnits(u),span=ju[0].lv!==u.lv?`all of ${ju[0].lv}`:ju.length>1?`units ${ju[0].li+1} to ${ju[ju.length-1].li+1}`:`unit ${ju[0].li+1}`;
+      h+=`<button class="jump" type="button" data-jump="${u.key}">${JUMP_IC}<span><b>Jump here?</b><small>Already know ${span}? Pass a test to start at unit ${ui+1}.</small></span></button>`;
+    }
+    h+=`<div class="uw"><div class="rug"><div class="sadu"></div><div class="ub" style="--c:${u.c}"><h2>${u.t}</h2><span class="uar" lang="ar">${u.ar}</span><p>${lv} · Unit ${ui+1} · ${dn} of ${u.st.length} bands woven</p><details><summary>Tips for this unit</summary><p>${u.tip}</p></details></div><div class="sadu"></div>`;
+    u.st.forEach(s=>{
+      const i=FLAT.indexOf(s),lk=!unlocked(i),d=isDone(s),cur=i===ci;
+      h+=`<button class="rw${lk?' lk':d?' dn':''}${cur?' cur':''}" data-stage="${i}" style="--pat:${pat(s)}" aria-label="${s.n}${lk?', locked':d?', done':''}"><span class="sw">${lk?IC.lock:''}</span><span class="rt"><b>${s.n}</b><small>${meta(s)}</small></span><span class="re">${d?stars(S.done[s.id]):cur?'<em>Weave next</em>':''}</span></button>`;
+    });
+    const tb=testBest(u),ok=testOk(u),to=testOpen(u),tcur=nx&&nx.test===u;
+    h+=`<button class="rw tst${ok?' dn':to?'':' lk'}${tcur?' cur':''}" data-test="${u.key}" aria-label="Unit test${ok?', passed':to?'':', locked'}"><span class="sw">${to||ok?TEST_IC:IC.lock}</span><span class="rt"><b>Unit test</b><small>${ok?`Passed · best ${tb}%`:tb!=null?`Best ${tb}% · ${PASS}% to pass`:to?`Score ${PASS}% to open the next unit`:'Weave every band above first'}</small></span><span class="re">${ok?'<span class="pass">Passed</span>':tcur?'<em>Take test</em>':''}</span></button>`;
+    h+=`<div class="sadu"></div></div><div class="fringe"></div>${u.sc?`<div class="gap" data-sc="${u.sc}"><p>${all?`<b>Unit ${ui+1} complete.</b> ${LMN[u.sc][0].toUpperCase()+LMN[u.sc].slice(1)}, now in full colour.`:`Finish unit ${ui+1} to colour in ${LMN[u.sc]}.`}</p></div>`:''}</div>`;
+  });
+  $('#v-learn').innerHTML=h;
+  $('#bd').innerHTML=units.filter(u=>u.sc).map(u=>scene(u.sc,u.st.every(isDone))).join('');
+  pickScene();
+}
+function levelsSheet(){
+  const cur=curLevel(),shown=viewLv||cur;
+  openSheet(`<div class="lvs"><h3>Levels</h3><p class="meta">From your first letters to fluent Gulf Arabic. Pass every unit test in a level to open the next one.</p><ol>${LEVELS.map(l=>{
+    const n=lvUnits(l.id).length,t=lvSteps(l.id),d=lvDone(l.id);
+    return `<li><button type="button" class="${l.id===shown?'on':''}" ${n?`data-lv="${l.id}"`:'disabled'}><i class="dot${d&&d>=t?' full':l.id===cur?' cur':''}"></i><span><b>${l.id} · ${l.nm}</b><small>${n?`${t} lessons · ${d} completed`:'Coming soon'}</small></span>${n?ring(d,t):'<em>Soon</em>'}</button></li>`}).join('')}</ol>
+  <div class="row" style="margin-top:14px"><button class="btn ghost" type="button" data-close>Close</button></div></div>`);
+  const f=sheet.querySelector('.lvs button.on');f&&f.focus({preventScroll:true});
+}
+function testSheet(key){
+  const u=UNITS.find(x=>x.key===key),tb=testBest(u),ok=testOk(u),to=testOpen(u),nu=UNITS[UNITS.indexOf(u)+1];
+  openSheet(`<div class="band" style="--pat:${pat(u.st[u.st.length-1])}"></div><h3>Unit test: ${u.t}</h3><p class="meta">${u.lv} · Unit ${u.li+1}${tb!=null?` · best score ${tb}%`:''}</p>
+  <p>15 questions from every band in this unit, then a matching round. No hints and no second tries. Score ${PASS}% or more to pass${nu?`, which opens ${nu.lv!==u.lv?`level ${nu.lv}`:`unit ${nu.li+1}, ${nu.t}`}`:''}. You can retake it as often as you like.</p>
+  ${to?`<div class="row"><button class="btn ghost" data-close>Close</button><button class="btn" data-starttest="unit:${u.key}">${tb!=null?'Retake the test':'Start the test'}</button></div>`
+  :`<p class="meta">Weave every band in this unit first.</p><div class="row"><button class="btn ghost" data-close>Close</button></div>`}`);
+}
+function jumpSheet(key){
+  const u=UNITS.find(x=>x.key===key),ju=jumpUnits(u),bands=ju.reduce((a,x)=>a+x.st.length,0);
+  openSheet(`<div class="band" style="--pat:${pat(u.st[0])}"></div><h3>Jump to unit ${u.li+1}?</h3><p class="meta">${u.lv} · ${u.t}</p>
+  <p>Already know some Arabic? Take a 20-question test on ${ju[0].lv!==u.lv?`everything in level ${ju[0].lv}`:ju.length>1?`units ${ju[0].li+1} to ${ju[ju.length-1].li+1}`:`unit ${ju[0].li+1}`} (${bands} bands). Score ${PASS}% or more and you start at unit ${u.li+1}; the bands you skip count as woven. If it doesn't go well, nothing is lost and you can try again later.</p>
+  <div class="row"><button class="btn ghost" data-close>Not now</button><button class="btn" data-starttest="jump:${u.key}">Start the jump test</button></div>`);
+}
+function stageSheet(i){
+  const s=FLAT[i],lk=!unlocked(i),d=isDone(s);
+  const items=s.k==='L'?(s.rev?[]:[...s.L].map(c=>LBY[c]).map(l=>`<span class="chip"><span class="ar" lang="ar">${l.ar}</span>${l.nm}</span>`)):s.items.map(it=>`<span class="chip"><span class="ar" lang="ar">${it.ar}</span>${s.m==='tr'?it.tr:it.en}</span>`);
+  openSheet(`<div class="band${d?'':' bare'}" style="--pat:${pat(s)}"></div><h3>${s.n}</h3><p class="meta">Unit ${s.ui+1}: ${s.u.t}${d?' · best '+S.done[s.id]+' of 3 diamonds':''}</p>
+  ${s.rev?'<p>A mixed test of all 28 letters: names, sounds and first letters of words.</p>':''}<div class="chips">${items.join('')}</div>
+  ${lk?`<p class="meta">Locked. ${s.si===0?`Pass the unit test for “${UNITS[UNITS.indexOf(s.u)-1].t}” first, or use “Jump here?”.`:`Finish “${FLAT[i-1].n}” first.`}</p><div class="row"><button class="btn ghost" data-close>Close</button></div>`:
+  `<div class="row"><button class="btn ghost" data-close>Close</button><button class="btn" data-start="${i}" ${d?'data-pr="1"':''}>${d?'Practise again':'Start lesson'}</button></div>`}`);
+}
+document.addEventListener('click',e=>{
+  const s=e.target.closest('[data-start]');if(s){startLesson(+s.dataset.start,!!s.dataset.pr);return}
+  const n=e.target.closest('[data-stage]');if(n){stageSheet(+n.dataset.stage);return}
+  const t=e.target.closest('[data-test]');if(t){testSheet(t.dataset.test);return}
+  const j=e.target.closest('[data-jump]');if(j){jumpSheet(j.dataset.jump);return}
+  if(e.target.closest('[data-levels]')){levelsSheet();return}
+  const lv=e.target.closest('[data-lv]');if(lv){viewLv=lv.dataset.lv===curLevel()?null:lv.dataset.lv;closeSheet();renderPath();scrollTo(0,0)}
+});
+
+export {renderPath};

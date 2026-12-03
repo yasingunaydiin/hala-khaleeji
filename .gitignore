@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.tools/
+.firebase/
+.DS_Store
+tools/__pycache__/
+*.log
+tools/say.json
