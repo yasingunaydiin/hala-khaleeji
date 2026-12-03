@@ -23,3 +23,20 @@ body.authv .tabs,body.authv .stats,body.authv .acct{display:none}
 .pmsg.err{color:var(--bad)}
 .abtn[aria-current]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+
+/* section tabs: icons only on phones, where they sit in a bar at the bottom of the screen */
+.tabs .ti{display:none}
+.tabs .tprof{display:none}
+@media(max-width:600px){
+  .top .tabs{position:fixed;inset:auto 0 0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+    background:var(--blk);padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+    border-top:4px solid transparent;border-image:repeating-linear-gradient(90deg,var(--red) 0 8px,var(--gold) 8px 10px,var(--red) 10px 18px,#f6efe3 18px 20px) 4}
+  .top .tabs a{flex-direction:column;justify-content:center;gap:2px;min-height:56px;padding:4px 2px;border:2px solid transparent;border-radius:12px;opacity:.7;font-size:12px;font-weight:600}
+  .top .tabs a[aria-current]{opacity:1;border-color:var(--gold);background:rgb(255 255 255/.08)}
+  .tabs .ti{display:block;width:28px;height:28px}
+  .tabs .ti svg{width:100%;height:100%;display:block}
+  .tabs .tprof{display:flex}
+  body:not(.homev):not(.authv) .top .acct{display:none}
+  body:not(.homev):not(.authv){padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+  body:not(.homev):not(.authv) .cookies{bottom:calc(84px + env(safe-area-inset-bottom))}
+}

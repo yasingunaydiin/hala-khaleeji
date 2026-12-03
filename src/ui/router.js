@@ -24,7 +24,7 @@ function route(){
   $('#v-auth').hidden=!a;
   const pv=!a&&!!ME&&location.hash==='#profile';
   $('#v-profile').hidden=!pv;
-  const ab=$('#acct-btn');if(ab)ab.toggleAttribute('aria-current',pv);
+  const ab=$('#acct-btn');if(ab)ab.toggleAttribute('aria-current',pv);$('#t-profile').toggleAttribute('aria-current',pv);
   if(a){renderAuthArt();{const w=location.hash==='#signup'?'up':'in';if(getMode()!==w&&getMode()!=='forgot')setMode(w)}$('#v-learn').hidden=$('#v-letters').hidden=$('#v-words').hidden=$('#bd').hidden=$('#v-profile').hidden=true;return}
   if(pv){$('#v-learn').hidden=$('#v-letters').hidden=$('#v-words').hidden=$('#bd').hidden=true;for(const t of ['learn','letters','words'])$('#t-'+t).removeAttribute('aria-current');renderProfile();scrollTo(0,0);return}
   const pg=location.hash==='#letters'?'letters':location.hash==='#words'?'words':'learn';
