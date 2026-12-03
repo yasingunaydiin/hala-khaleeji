@@ -4,7 +4,7 @@ import {hasGA} from '../account/firebase.js';
 import {consent,setConsent} from '../core/consent.js';
 import {$} from '../core/dom.js';
 
-const TEXT='Hala uses Google Analytics cookies to count visits and see which lessons people find hard. They are only set if you accept. Signing in and saving your progress always work, whatever you choose.';
+const TEXT='We use cookies to see how people use Hala and make lessons better. They\'re only set if you accept.';
 
 function showBanner(){
   if(!hasGA||consent())return;
