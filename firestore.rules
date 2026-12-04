@@ -2,8 +2,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // Each learner can read and write only their own progress document.
+    // The admin (admin in src/config.js) can also read everyone's, for the totals on their profile.
     match /progress/{uid} {
-      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow read: if request.auth != null && (request.auth.uid == uid || request.auth.uid == 'IsOW7gxWOzbLwftw9asEIxqu5h22');
+      allow delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['state', 'updatedAt'])
         && request.resource.data.state is map;
@@ -62,6 +64,17 @@ service cloud.firestore {
         && request.resource.data.hdr is string && request.resource.data.hdr.size() <= 40
         && request.resource.data.done is map && request.resource.data.done.size() <= 1000
         && request.resource.data.updatedAt == request.time;
+    }
+    // "Soon" votes: a learner's list of levels they're waiting for. Each learner reads and
+    // changes only their own; only the admin (admin in src/config.js) can read them all.
+    match /wants/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || request.auth.uid == 'IsOW7gxWOzbLwftw9asEIxqu5h22');
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['lv', 'at'])
+        && request.resource.data.lv is list && request.resource.data.lv.size() <= 7
+        && request.resource.data.lv.hasOnly(['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'])
+        && request.resource.data.at == request.time;
     }
     // Everything else is closed.
     match /{document=**} {

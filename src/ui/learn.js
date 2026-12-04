@@ -1,4 +1,7 @@
 /* The Learn tab: the rug of units and bands, and the landmark scenery behind it. */
+import {ME} from '../account/session.js';
+import {myWants,setWant} from '../account/wants.js';
+import {track} from '../core/analytics.js';
 import {$} from '../core/dom.js';
 import {goalOf,curIdx,curLevel,isDone,jumpUnits,lvDone,lvSteps,lvUnits,nextStep,testBest,testOk,testOpen,unitOpen,unlocked} from '../core/progress.js';
 import {LEVELS,LVBY,PASS} from '../data/levels.js';
@@ -76,12 +79,30 @@ function renderPath(){
 }
 function levelsSheet(){
   const cur=curLevel(),shown=viewLv||cur;
-  openSheet(`<div class="lvs"><h3>Levels</h3><p class="meta">From your first letters to fluent Gulf Arabic. Pass every unit test in a level to open the next one.</p><ol>${LEVELS.map(l=>{
+  const soon=LEVELS.some(l=>!lvUnits(l.id).length);
+  openSheet(`<div class="lvs"><h3>Levels</h3><p class="meta">From your first letters to fluent Gulf Arabic. Pass every unit test in a level to open the next one.${soon&&ME?' Waiting for a level? Tap <b>Soon</b> to let us know.':''}</p><ol>${LEVELS.map(l=>{
     const n=lvUnits(l.id).length,t=lvSteps(l.id),d=lvDone(l.id);
-    return `<li><button type="button" class="${l.id===shown?'on':''}" ${n?`data-lv="${l.id}"`:'disabled'}><i class="dot${d&&d>=t?' full':l.id===cur?' cur':''}"></i><span><b>${l.id} · ${l.nm}</b><small>${n?`${t} lessons · ${d} completed`:'Coming soon'}</small></span>${n?ring(d,t):'<em>Soon</em>'}</button></li>`}).join('')}</ol>
+    return `<li><button type="button" class="lvr${l.id===shown?' on':''}${!n&&ME?' sn':''}" ${n?`data-lv="${l.id}"`:'disabled'}><i class="dot${d&&d>=t?' full':l.id===cur?' cur':''}"></i><span><b>${l.id} · ${l.nm}</b><small>${n?`${t} lessons · ${d} completed`:'Coming soon'}</small></span>${n?ring(d,t):ME?'':'<em>Soon</em>'}</button>${!n&&ME?wantBtn(l.id,false):''}</li>`}).join('')}</ol>
+  <p class="wmsg" id="lv-wmsg" role="status"></p>
   <div class="row" style="margin-top:14px"><button class="btn ghost" type="button" data-close>Close</button></div></div>`);
-  const f=sheet.querySelector('.lvs button.on');f&&f.focus({preventScroll:true});
+  const f=sheet.querySelector('.lvs .lvr.on');f&&f.focus({preventScroll:true});
+  if(ME)myWants(ME.uid).then(w=>w.forEach(id=>{const b=sheet.querySelector(`.lvs [data-want="${id}"]`);if(b&&!b.disabled)b.outerHTML=wantBtn(id,true)})).catch(()=>{});
 }
+/* "Soon" on a level that isn't written yet: tap it to say you're waiting (a thumbs up), tap again to take it back */
+const THUMB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3z"/><path d="M7 10l4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.1 21H7"/></svg>';
+/* pop: the thumbs up bounces in and a "+1" floats up, when the learner has just tapped it */
+const wantBtn=(id,on,pop)=>`<button type="button" class="want${on?' on':''}${pop?' pop':''}" data-want="${id}" aria-pressed="${on}" aria-label="${on?`You're waiting for ${id}. Tap to take it back`:`Let us know you're waiting for ${id}`}">${on?THUMB:'Soon'}${pop?'<span class="plus" aria-hidden="true">+1</span>':''}</button>`;
+sheet.addEventListener('click',async e=>{
+  const b=e.target.closest('.lvs [data-want]');if(!b||!ME||b.disabled)return;
+  const id=b.dataset.want,on=b.getAttribute('aria-pressed')!=='true',m=sheet.querySelector('#lv-wmsg');
+  const swap=(v,pop)=>{const x=sheet.querySelector(`.lvs [data-want="${id}"]`);if(x)x.outerHTML=wantBtn(id,v,pop);const y=sheet.querySelector(`.lvs [data-want="${id}"]`);y&&y.focus({preventScroll:true});return y};
+  if(m)m.textContent='';
+  const nb=swap(on,on);if(nb)nb.disabled=true;
+  try{await setWant(ME.uid,id,on);track('level_want',{level:id,on})}
+  catch(err){swap(!on);if(m)m.textContent='Couldn’t save that. Check your connection and try again.';return}
+  const x=sheet.querySelector(`.lvs [data-want="${id}"]`);if(x)x.disabled=false;
+  if(m)m.textContent=on?`Thanks! We know you’re waiting for ${id}.`:'';
+});
 function testSheet(key){
   const u=UNITS.find(x=>x.key===key),tb=testBest(u),ok=testOk(u),to=testOpen(u),nu=UNITS[UNITS.indexOf(u)+1];
   openSheet(`<div class="band" style="--pat:${pat(u.st[u.st.length-1])}"></div><h3>Unit test: ${u.t}</h3><p class="meta">${u.lv} · Unit ${u.li+1}${tb!=null?` · best score ${tb}%`:''}</p>
