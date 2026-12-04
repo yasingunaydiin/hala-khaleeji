@@ -41,6 +41,11 @@
 .stx>small{color:var(--mut);font-size:13px;line-height:1.25}
 .sbar{position:absolute;left:14px;right:14px;bottom:8px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--t) 15%,var(--line))}
 .sbar i{display:block;height:100%;border-radius:2px;background:var(--t)}
+.rlvs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.rlvs button{display:flex;align-items:baseline;gap:6px;min-height:36px;padding:6px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.rlvs button:hover{border-color:var(--ink)}
+.rlvs button[aria-checked=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.rlvs b{font-weight:700;font-size:14px}.rlvs small{font-size:12px;opacity:.75}
 .mrug{border-inline:10px solid var(--edge);background:var(--wool)}
 .mr{display:grid;grid-template-columns:minmax(110px,32%) minmax(0,1fr);align-items:stretch;border-bottom:1px solid var(--line)}
 .mr:last-of-type{border-bottom:0}
