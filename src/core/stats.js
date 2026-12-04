@@ -41,6 +41,16 @@ function learnerStats(L){
   };
 }
 /* votes: the lv lists from wants/{uid}, counted by level */
+/* home screen and phone app asks (asks/{uid}, see src/account/asks.js), counted */
+const askTally=docs=>({
+  tapped:docs.filter(d=>d.add).length,
+  accepted:docs.filter(d=>d.add==='accepted').length,
+  dismissed:docs.filter(d=>d.add==='dismissed').length,
+  home:docs.filter(d=>d.home).length,
+  ios:docs.filter(d=>(d.app||[]).includes('ios')).length,
+  android:docs.filter(d=>(d.app||[]).includes('android')).length,
+  either:docs.filter(d=>(d.app||[]).length).length,
+});
 const wantTally=lists=>{const c={};lists.forEach(lv=>(lv||[]).forEach(l=>{c[l]=(c[l]||0)+1}));return c};
 
-export {learnerStats,wantTally};
+export {askTally,learnerStats,wantTally};

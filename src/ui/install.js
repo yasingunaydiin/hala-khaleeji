@@ -1,6 +1,7 @@
 /* Adding Hala to the home screen (a web app, not a store app). Android and desktop Chrome/Edge offer an install prompt we can
    open from a button; iPhone and iPad have none, so we show how: Share, then Add to Home Screen.
    The service worker (src/pwa/sw.js) is only registered in the built site. */
+import {noteAsk} from '../account/asks.js';
 import {track} from '../core/analytics.js';
 
 const LATER='hala-install-later';
@@ -30,6 +31,12 @@ function installRow(){
   const v=h==='app'?'On your home screen':h==='ios'?iosSteps():h==='prompt'?'Open Hala with one tap from your home screen':'Open Hala in Chrome, Edge or Safari to add it to your home screen';
   return`<div class="prow"><span class="k">Home screen</span><span class="v">${v}<small class="offl" id="p-offl"></small></span>${act}</div>`;
 }
+/* the row under it on the profile: would they like a phone app from the App Store or Google Play?
+   The buttons wait until their earlier answer has loaded; once they have asked, the row is gone (appState in profile.js). */
+function appRow(){
+  return`<div class="prow papp" hidden><span class="k">Phone app</span><span class="v">Would you like Hala as an app from the App Store or Google Play?<small class="pnote" id="p-appmsg" role="status"></small></span>
+    <span class="appb">${[['ios','iPhone'],['android','Android']].map(([k,n])=>`<button class="btn ghost" type="button" data-app="${k}" disabled>${n}</button>`).join('')}</span></div>`;
+}
 /* fill in "Works offline" once the service worker answers */
 function offlineStatus(){
   const el=document.getElementById('p-offl');
@@ -41,11 +48,11 @@ function offlineStatus(){
 }
 
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();PROMPT=e;changed()});
-addEventListener('appinstalled',()=>{PROMPT=null;track('app_installed',{});changed()});
+addEventListener('appinstalled',()=>{PROMPT=null;track('app_installed',{});noteAsk({add:'accepted'});changed()});
 document.addEventListener('click',async e=>{
   if(e.target.closest('[data-install]')&&PROMPT){
-    const p=PROMPT;PROMPT=null;p.prompt();
-    try{const r=await p.userChoice;track('install_prompt',{outcome:r.outcome})}catch(x){}
+    const p=PROMPT;PROMPT=null;p.prompt();noteAsk({add:'clicked'});
+    try{const r=await p.userChoice;track('install_prompt',{outcome:r.outcome});if(r.outcome==='accepted'||r.outcome==='dismissed')noteAsk({add:r.outcome})}catch(x){}
     changed();return}
   if(e.target.closest('[data-later]')){try{localStorage.setItem(LATER,String(Date.now()))}catch(x){}track('install_later',{ios:iOS});changed()}
 });
@@ -55,4 +62,4 @@ function startPWA(){
   addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 }
 
-export {canPrompt,installCard,installRow,offlineStatus,startPWA};
+export {appRow,canPrompt,installCard,installRow,offlineStatus,startPWA};

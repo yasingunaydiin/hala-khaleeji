@@ -4,13 +4,14 @@
 import {db} from './firebase.js';
 import CFG from '../config.js';
 
-/* everyone's progress and votes, leaving out the admin's own (src/core/stats.js turns them into totals) */
+/* everyone's progress, votes and home screen asks, leaving out the admin's own (src/core/stats.js turns them into totals) */
 async function adminData(){
-  const[p,w]=await Promise.all([db.collection('progress').get(),db.collection('wants').get()]);
-  const states=[],votes=[];
+  const[p,w,a]=await Promise.all([db.collection('progress').get(),db.collection('wants').get(),db.collection('asks').get()]);
+  const states=[],votes=[],asks=[];
   p.forEach(d=>{const x=d.data();if(d.id!==CFG.admin&&x&&x.state)states.push(x.state)});
   w.forEach(d=>{if(d.id!==CFG.admin)votes.push(d.data().lv||[])});
-  return{states,votes};
+  a.forEach(d=>{if(d.id!==CFG.admin)asks.push(d.data())});
+  return{states,votes,asks};
 }
 /* the newest problem reports; done() deletes one once it has been dealt with */
 async function adminReports(n=50){
