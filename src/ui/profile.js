@@ -12,7 +12,7 @@ import {installRow,offlineStatus} from './install.js';
 import {track} from '../core/analytics.js';
 import {myVoice,say,setVoice} from '../core/audio.js';
 import {$} from '../core/dom.js';
-import {SAVMAX,goalOf,hdrStage,isDone,learned,streakNow,unitDone} from '../core/progress.js';
+import {SAVMAX,curLevel,goalOf,hdrStage,isDone,lvUnits,learned,streakNow,unitDone} from '../core/progress.js';
 import {S,save} from '../core/store.js';
 import {FLAG,LM,LMS,SCC} from '../data/art.js';
 import {LEVELS} from '../data/levels.js';
@@ -72,6 +72,18 @@ document.addEventListener('click',e=>{
   S.vc=v;S.vct=Date.now();setVoice(v);save();track('voice_set',{voice:v});renderProfile();say(PREVIEW,'',v);
   const f=document.querySelector(`#v-profile [data-${b.dataset.vc?'vc':'vs'}][aria-checked=true]`);f&&f.focus({preventScroll:true});
 });
+/* the rug, one level at a time (all of it at once got too long): the learner's current level first */
+let rugLv=null;
+const rugLevel=()=>rugLv||curLevel();
+const rugTabs=()=>LEVELS.filter(l=>lvUnits(l.id).length).map(l=>{const st=lvUnits(l.id).flatMap(u=>u.st);
+  return`<button type="button" role="radio" aria-checked="${l.id===rugLevel()}" data-rlv="${l.id}"><b>${l.id}</b><small>${st.filter(isDone).length}/${st.length}</small></button>`}).join('');
+const rugHtml=()=>`<div class="mrug"><div class="sadu"></div>${lvUnits(rugLevel()).map(u=>`<div class="mr" style="--c:${u.c}"><span><b>${u.t}</b><small><em class="un">Unit ${u.li+1} · </em>${u.st.filter(isDone).length} of ${u.st.length}</small></span><div class="mcells">${u.st.map(s=>`<i class="${isDone(s)?'dn':''}" style="--pat:${pat(s)}" title="${s.n}${isDone(s)?', done':''}"></i>`).join('')}</div></div>`).join('')}<div class="sadu"></div></div><div class="fringe"></div>`;
+document.addEventListener('click',e=>{
+  const b=e.target.closest('#v-profile [data-rlv]');if(!b)return;
+  rugLv=b.dataset.rlv;
+  b.parentNode.querySelectorAll('[data-rlv]').forEach(x=>x.setAttribute('aria-checked',x===b));
+  $('#p-rug').innerHTML=rugHtml();
+});
 function renderProfile(){
   const doneN=FLAT.filter(isDone).length,dia=FLAT.reduce((a,s)=>a+(S.done[s.id]||0),0),ln=learned().size;
   const last=hdrStage();
@@ -92,7 +104,7 @@ function renderProfile(){
   </div>
   </div><div class="pmain">
   <section class="psec"><h2>Your rug</h2><p class="sub2">${dia} of ${FLAT.length*3} diamonds earned. Every band you finish is woven in here.</p>
-    <div class="mrug"><div class="sadu"></div>${UNITS.map((u,ui)=>`<div class="mr" style="--c:${u.c}"><span><b>${u.t}</b><small><em class="un">Unit ${ui+1} · </em>${u.st.filter(isDone).length} of ${u.st.length}</small></span><div class="mcells">${u.st.map(s=>`<i class="${isDone(s)?'dn':''}" style="--pat:${pat(s)}" title="${s.n}${isDone(s)?', done':''}"></i>`).join('')}</div></div>`).join('')}<div class="sadu"></div></div><div class="fringe"></div>
+    <div class="rlvs" role="radiogroup" aria-label="Level">${rugTabs()}</div><div id="p-rug">${rugHtml()}</div>
   </section>
   <section class="psec"><h2>Landmarks</h2><p class="sub2">${lmDone} of ${unitsWithLm.length} coloured in. Finish a unit to bring its landmark to life.</p>
     <div class="lms">${unitsWithLm.map(({u,ui})=>{const d=u.st.every(isDone),c=u.sc;return `<div class="lmt${d?' dn':''}" style="--sc:${SCC[c]}"><div class="art">${lmArt(c)}</div><p><b>${LMS[c][1]}</b>${d?LMS[c][0]:`Finish unit ${ui+1}`}</p></div>`}).join('')}</div>
