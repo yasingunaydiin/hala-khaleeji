@@ -29,7 +29,11 @@ const LET=`ا;alif;aa;a long “a”, as in father;أسد;asad;lion
 و;waaw;w / oo;“w”, or a long “oo”;ورد;ward;roses
 ي;yaa;y / ee;“y”, or a long “ee”;يد;yad;hand`.split('\n').map(r=>{const[ar,nm,tr,hint,w,wt,we]=r.split(';');return{ar,nm,tr,hint,w,wt,we}});
 const LBY=Object.fromEntries(LET.map(l=>[l.ar,l]));
+/* how to show a letter's sound: “b” in quotes. ʿ (ain) alone has no Latin letter and is too small to see
+   inside quotes, so it is shown by the letter's own name: “ʿain” */
+const hasLatin=l=>/[a-z]/i.test(l.tr);
+const sndLabel=l=>`“${hasLatin(l)?l.tr:l.nm}”`;
 const NJ='اأدذرزو';
 const forms=c=>{const nj=NJ.includes(c);return[['Alone',c],['Start',nj?c:c+'ـ'],['Middle','ـ'+c+(nj?'':'ـ')],['End','ـ'+c]]};
 
-export {LBY,LET,NJ,forms};
+export {LBY,LET,NJ,forms,hasLatin,sndLabel};
