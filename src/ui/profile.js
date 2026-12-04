@@ -3,7 +3,8 @@ import {errText,renderAcct} from '../account/authView.js';
 import {auth} from '../account/firebase.js';
 import {ME,cloudSave,myName,syncState} from '../account/session.js';
 import {deleteSheet,mailSheet,pwSheet} from './accountEdit.js';
-import {adminData,isAdmin} from '../account/wants.js';
+import {adminData,adminReports,reportDone} from '../account/admin.js';
+import {isAdmin} from '../account/wants.js';
 import {learnerStats,wantTally} from '../core/stats.js';
 import {renderCircle} from './circle.js';
 import {cookieRow} from './cookies.js';
@@ -15,6 +16,7 @@ import {SAVMAX,goalOf,hdrStage,isDone,learned,streakNow,unitDone} from '../core/
 import {S,save} from '../core/store.js';
 import {FLAG,LM,LMS,SCC} from '../data/art.js';
 import {LEVELS} from '../data/levels.js';
+import {RK} from '../data/reports.js';
 import {FLAT,UNITS} from '../data/units.js';
 import {VOICES} from '../data/voices.js';
 import {IC,LOCK,PEN} from './icons.js';
@@ -95,7 +97,7 @@ function renderProfile(){
   <section class="psec"><h2>Landmarks</h2><p class="sub2">${lmDone} of ${unitsWithLm.length} coloured in. Finish a unit to bring its landmark to life.</p>
     <div class="lms">${unitsWithLm.map(({u,ui})=>{const d=u.st.every(isDone),c=u.sc;return `<div class="lmt${d?' dn':''}" style="--sc:${SCC[c]}"><div class="art">${lmArt(c)}</div><p><b>${LMS[c][1]}</b>${d?LMS[c][0]:`Finish unit ${ui+1}`}</p></div>`}).join('')}</div>
   </section>
-  ${isAdmin(ME.uid)?`<section class="psec adm" id="p-admin"><h2>Admin <button class="btn ghost" type="button" id="p-adre">Refresh</button></h2><p class="sub2">How far learners get, live from everyone’s saved progress. Only you see this.</p><div id="p-adm"><p class="meta">Loading…</p></div></section>`:''}
+  ${isAdmin(ME.uid)?`<section class="psec adm" id="p-admin"><h2>Admin <button class="btn ghost" type="button" id="p-adre">Refresh</button></h2><p class="sub2">How far learners get, live from everyone’s saved progress, and the problems they report. Only you see this.</p><div id="p-adm"><p class="meta">Loading…</p></div><div id="p-rep"></div></section>`:''}
   </div><div class="pside">
   <section class="psec" id="p-circle" aria-live="polite"></section>
   <section class="psec"><h2>Daily goal</h2><p class="sub2">How much XP you aim for each day. A new band gives about 25 XP, practice about 15.</p>
@@ -123,7 +125,23 @@ function renderProfile(){
   $('#p-mail').textContent=ME.email||'';
   $('#p-nin').value=(ME.displayName||'');
   renderCircle();offlineStatus();
-  if(isAdmin(ME.uid))adminBox();
+  if(isAdmin(ME.uid)){adminBox();reportsBox()}
+}
+/* admin: problem reports from lessons, newest first. Learners type the notes, so everything is shown as text, never as HTML. */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RKN=Object.fromEntries(RK);
+let REP=null;
+async function reportsBox(fresh){
+  const el=()=>document.getElementById('p-rep');
+  if(fresh||!REP){try{REP=await adminReports()}catch(e){const x=el();if(x)x.innerHTML='<h3>Problem reports</h3><p class="meta">Couldn’t load the reports. Check that the latest firestore.rules are published.</p>';return}}
+  const x=el();if(!x)return;
+  const when=d=>d?d.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+  x.innerHTML=`<h3>Problem reports <small>(${REP.length}${REP.length>=50?'+':''})</small></h3><p class="meta">Newest first. Tap Done once you have dealt with one; it is deleted.</p>
+    ${REP.length?`<div class="areps">${REP.map(r=>`<div class="arep" data-rid="${esc(r.id)}">
+      <p class="rh"><b>${esc(RKN[r.kind]||r.kind)}</b><small>${esc(when(r.at))}${r.signedIn?'':' · not signed in'}</small></p>
+      ${r.note?`<p class="rn">“${esc(r.note)}”</p>`:''}
+      <dl><dt>Lesson</dt><dd>${esc(r.lesson)}</dd><dt>Question</dt><dd>${esc(r.question)}</dd><dt>Right answer</dt><dd>${esc(r.answer)}</dd>${r.picked?`<dt>They picked</dt><dd>${esc(r.picked)}</dd>`:''}</dl>
+      <button class="btn ghost" type="button" data-repdone>Done</button></div>`).join('')}</div>`:'<p class="meta">No reports. All clear.</p>'}`;
 }
 /* admin: totals from everyone's progress and "Soon" votes (src/core/stats.js), never names or emails.
    Loaded once, then again only with Refresh: each load reads one document per learner. */
@@ -166,7 +184,9 @@ $('#v-profile').addEventListener('submit',async e=>{
 });
 $('#v-profile').addEventListener('click',async e=>{
   if(e.target.closest('#p-hdr')){hdrSheet();return}
-  if(e.target.closest('#p-adre')){const x=document.getElementById('p-adm');if(x)x.innerHTML='<p class="meta">Loading…</p>';adminBox(true);return}
+  if(e.target.closest('#p-adre')){const x=document.getElementById('p-adm');if(x)x.innerHTML='<p class="meta">Loading…</p>';adminBox(true);reportsBox(true);return}
+  const rd=e.target.closest('[data-repdone]');if(rd){const c=rd.closest('[data-rid]'),id=c.dataset.rid;rd.disabled=true;
+    try{await reportDone(id);REP=REP.filter(r=>r.id!==id);reportsBox()}catch(err){rd.disabled=false;rd.textContent='Couldn’t delete, try again'}return}
   const w=e.target.closest('#p-wipe');if(w){wipe(w);return}
   if(e.target.closest('#p-out')){try{await auth.signOut()}catch(err){}location.hash='#learn';return}
   if(e.target.closest('#p-chpw')){pwSheet();return}

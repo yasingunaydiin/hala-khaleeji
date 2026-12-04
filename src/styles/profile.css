@@ -134,3 +134,15 @@
 .aunits details[open] summary{background:var(--wool)}
 .aunits .arows{padding:4px 12px 12px}
 @media(max-width:520px){.atiles{grid-template-columns:1fr 1fr}}
+
+/* admin: problem reports */
+.adm h3 small{color:var(--mut);font-weight:400}
+.areps{display:grid;gap:10px;margin-top:8px}
+.arep{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+.arep .rh{display:flex;justify-content:space-between;gap:10px;margin:0 0 6px;flex-wrap:wrap}
+.arep .rh small{color:var(--mut)}
+.arep .rn{margin:0 0 8px;font-style:italic}
+.arep dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0 0 10px;font-size:14px}
+.arep dt{color:var(--mut)}
+.arep dd{margin:0;overflow-wrap:anywhere}
+.arep .btn{font-size:14px;padding:6px 14px}

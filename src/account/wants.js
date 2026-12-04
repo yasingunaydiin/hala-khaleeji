@@ -1,6 +1,6 @@
 /* "Soon" votes: on a level that isn't written yet, learners tap Soon to say they're waiting for it.
    One document per learner, wants/{uid} = {lv: ['B1', ...], at}. Each learner can only read and change
-   their own; only the admin (admin in src/config.js) can read them all, along with everyone's progress. See firestore.rules. */
+   their own; only the admin (admin in src/config.js) can read them all (see admin.js and firestore.rules). */
 import {db,firebase} from './firebase.js';
 import CFG from '../config.js';
 
@@ -22,14 +22,6 @@ async function setWant(uid,id,on){
   else await wdoc(uid).delete();
   MINE={uid,lv};return on;
 }
-/* admin only: everyone's saved progress and votes, for the totals on the profile (src/core/stats.js) */
-async function adminData(){
-  const[p,w]=await Promise.all([db.collection('progress').get(),db.collection('wants').get()]);
-  const states=[],votes=[];
-  p.forEach(d=>{const x=d.data();if(d.id!==CFG.admin&&x&&x.state)states.push(x.state)});   /* the admin's own progress isn't a learner's */
-  w.forEach(d=>{if(d.id!==CFG.admin)votes.push(d.data().lv||[])});
-  return{states,votes};
-}
 const forgetWants=uid=>{MINE={uid:'',lv:null};return wdoc(uid).delete()};
 
-export {adminData,forgetWants,isAdmin,myWants,setWant};
+export {forgetWants,isAdmin,myWants,setWant};

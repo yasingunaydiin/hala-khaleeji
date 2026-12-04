@@ -5,9 +5,9 @@ import {track} from '../core/analytics.js';
 import {$} from '../core/dom.js';
 import {L} from './runtime.js';
 import {closeSheet,openSheet,sheet} from '../ui/sheet.js';
+import {RK} from '../data/reports.js';
 
 /* report a problem with the current question */
-const RK=[['audio','The audio is wrong or missing'],['answer','My answer should have been accepted'],['content','The question or answer has a mistake'],['other','Something else']];
 $('#rep').addEventListener('click',()=>{
   if(!L)return;
   openSheet(`<form class="rep" id="rep-form"><h3>Report a problem</h3><p class="meta">Tell us what went wrong with this question. Your lesson stays where it is.</p>
@@ -31,3 +31,4 @@ sheet.addEventListener('submit',async e=>{
     m.textContent='Thanks, your report was sent.';setTimeout(closeSheet,1200)}
   catch(err){b.disabled=false;m.className='pmsg err';m.textContent='Could not send the report. Check your connection and try again.'}
 });
+
