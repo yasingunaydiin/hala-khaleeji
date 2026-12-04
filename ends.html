@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hala · end screens</title>
+<!-- A dev-only preview of the lesson end screens and their animation and loom sound. Open /ends.html on the dev server.
+     The build only includes index.html, so this page never reaches the live site. -->
+<style>
+  .bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:12px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .bar button{font:inherit;font-size:14px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+  .bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .bar select{font:inherit;font-size:14px;padding:7px 10px;border-radius:8px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);max-width:260px}
+  #stage{max-width:640px;margin:0 auto;padding:30px 20px 60px}
+</style>
+</head>
+<body>
+<div class="bar" id="bar">
+  <button type="button" data-k="3" aria-pressed="true">Stage complete · 3 diamonds</button>
+  <button type="button" data-k="2">2 diamonds</button>
+  <button type="button" data-k="1">1 diamond</button>
+  <button type="button" data-k="out">Out of lives</button>
+  <select id="band" aria-label="Band"></select>
+  <button type="button" id="again">Play again</button>
+</div>
+<main id="stage"></main>
+<script type="module" src="/src/dev/ends.js"></script>
+</body>
+</html>
