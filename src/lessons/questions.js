@@ -1,12 +1,12 @@
 /* Builds the questions for a course lesson. */
 import {CANSAY} from '../core/audio.js';
 import {sh} from '../core/util.js';
-import {LBY,LET} from '../data/letters.js';
+import {LBY,LET,sndLabel} from '../data/letters.js';
 
 const uniqOpts=(ans,pool,f)=>{const seen=new Set([f(ans).k]),o=[f(ans)];for(const x of sh(pool)){const v=f(x);if(!seen.has(v.k)&&o.length<4){seen.add(v.k);o.push(v)}}return sh(o)};
-const oName=l=>({k:l.nm,a:l.nm,b:'“'+l.tr+'”'}),oLet=l=>({k:l.ar,a:l.ar,ar:1});
+const oName=l=>({k:l.nm,a:l.nm,b:sndLabel(l)}),oLet=l=>({k:l.ar,a:l.ar,ar:1});
 const qName=l=>({y:'mcq',p:'What is this letter called?',big:l.ar,say:l.ar,opts:uniqOpts(l,LET,oName),ans:l.nm,show:l.nm});
-const qSound=l=>({y:'mcq',p:`Which letter makes the sound “${l.tr}”?`,s:l.hint,say:l.ar,opts:uniqOpts(l,LET,oLet),ans:l.ar,show:l.ar});
+const qSound=l=>({y:'mcq',p:`Which letter makes the sound ${sndLabel(l)}?`,s:l.hint,say:l.ar,opts:uniqOpts(l,LET,oLet),ans:l.ar,show:l.ar});
 const qWord=l=>({y:'mcq',p:'Which letter does this word start with?',big:l.w,bw:1,s:`${l.wt}, ${l.we}`,say:l.w,opts:uniqOpts(l,LET,oLet),ans:l.ar,show:l.ar});
 const qLisL=l=>({y:'mcq',p:'Tap the letter you hear',lis:l.ar,opts:uniqOpts(l,LET,oLet),ans:l.ar,show:l.ar});
 const toks=s=>s.replace(/[?!.,؟،]/g,'').split(/\s+/).filter(Boolean);
