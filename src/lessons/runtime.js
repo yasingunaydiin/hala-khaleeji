@@ -1,6 +1,6 @@
 /* Runs a lesson: shows each question, checks answers, lives, the end screen. */
 import {lvl,track} from '../core/analytics.js';
-import {say,spk} from '../core/audio.js';
+import {say,sayList,spk,stopSay} from '../core/audio.js';
 import {$} from '../core/dom.js';
 import {LMAX,bumpStreak,isDone,jumpUnits,lmOf,testOk} from '../core/progress.js';
 import {dueKeys,findRv,miss,rewoven} from '../core/review.js';
@@ -10,6 +10,7 @@ import {sh,today,yday} from '../core/util.js';
 import {FLAG} from '../data/art.js';
 import {LBY} from '../data/letters.js';
 import {FLAT,UNITS} from '../data/units.js';
+import {VOICES} from '../data/voices.js';
 import {buildTest} from './tests.js';
 import {LVL,drillQs} from './letterDrill.js';
 import {CN,GULF,azQs,buildLesson,vq} from './questions.js';
@@ -108,10 +109,12 @@ function draw(){
     if(q.har)h+=`<p class="qp">Short vowel</p>`+harCard(q.it);
     else if(q.isL)h+=`<p class="qp">New letter</p>`+letterCard(q.it);
     else if(q.pass)h+=passCard(q);
+    else if(q.talk)h+=talkCard(q);
     else if(q.six)h+=sixCard(q.six);
     else if(L.st.m==='az'){const it=q.it;h+=`<p class="qp">New message word</p><div class="card">${spk(it.ar)}<div class="big lat">${it.az}</div><div class="big ar ${it.ar.length>6?'ph':'w'} sm2" lang="ar">${it.ar}</div><h2>${it.en}</h2>${it.note?`<p class="note">${it.note}</p>`:''}</div>`}
     else{const it=q.it,m=L.st.m;h+=`<p class="qp">${L.st.P?'New phrase':m==='tr'?'New sound':'New word'}</p><div class="card">${spk(it.ar)}<div class="big ar ${it.ar.length>6?'ph':'w'}" lang="ar">${it.ar}</div><div class="tr">${it.tr}</div><h2>${m==='tr'?it.en:it.en}</h2>${locTag(it.c)}${it.note?`<p class="note">${it.note}</p>`:''}</div>`}
   }else if(q.y==='mcq'){
+    if(q.talk)h+=`<div class="again talkq"><button type="button" class="btn ghost tplay" data-talkplay>${IC.spk}<span>Play the conversation again</span></button></div>`;
     if(q.pass)h+=`<details class="again"><summary>Read the text again</summary>${q.pass.map(l=>`<p><span class="ar" lang="ar" dir="rtl">${l[0]}</span><small>${l[1]}</small></p>`).join('')}</details>`;
     if(q.ctx)h+=`<div class="chat">${q.ctx.map(b=>`<div class="bub">${spk(b.ar)}<div><span class="ar" lang="ar" dir="rtl">${b.ar}</span><small>${b.tr} · ${b.en}</small></div></div>`).join('')}</div>`;
     h+=`<p class="qp">${q.p}</p>${q.s?`<p class="qs">${q.s}</p>`:''}${locTag(q.loc)}`;
@@ -131,8 +134,19 @@ function draw(){
 }
 /* a reading passage: tap a line to hear it; English shows on request */
 const passCard=q=>`<p class="qp">Read</p><div class="card pass"><h2>${q.title}</h2>${q.pass.map(l=>`<button type="button" class="pl" data-say="${l[0]}"><span class="ar" lang="ar" dir="rtl">${l[0]}</span><small>${l[1]}</small><em>${l[2]}</em></button>`).join('')}<button type="button" class="linkb entog" data-entog>Show English</button></div>`;
-/* one word in all six countries */
-const sixCard=c=>`<p class="qp">One word, six countries</p><div class="card six"><h2>“${c.en}”</h2>${GULF.map(k=>`<button type="button" class="sx" data-say="${c.forms[k].ar}" data-c="${k}"><svg class="fl" viewBox="0 0 30 20" aria-hidden="true">${FLAG[k]}</svg><span class="cn">${CN[k]}</span><span class="ar" lang="ar" dir="rtl">${c.forms[k].ar}</span><small>${c.forms[k].tr}</small></button>`).join('')}</div>`;
+/* a conversation to listen to: play it all, or open the words and tap a line; each speaker has their own voice */
+const talkWho=w=>{const[a,b]=(w||'kw-m,kw-f').split(',');return{A:a,B:b}};
+const vName=v=>{const[c,s]=v.split('-');return VOICES[c][s]};
+const talkCard=q=>{const w=talkWho(q.talk.who);
+  return`<p class="qp">Listen</p><div class="card pass talk"><h2>${q.title}</h2><p class="note">Listen to the whole conversation, then answer the questions. Open the words if you need them.</p>
+  <button type="button" class="btn tplay" data-talkplay>${IC.spk}<span>Play the conversation</span></button>
+  <details class="twords"><summary>Show the words</summary>${q.talk.lines.map((l,i)=>`<button type="button" class="pl tl tl-${l.sp}" data-say="${l.ar}" data-v="${w[l.sp]}" data-tl="${i}"><b>${vName(w[l.sp])}</b><span class="ar" lang="ar" dir="rtl">${l.ar}</span><small>${l.tr}</small><em>${l.en}</em></button>`).join('')}
+  <button type="button" class="linkb entog" data-entog>Show English</button></details></div>`};
+const playTalk=t=>{const w=talkWho(t.who);
+  sayList(t.lines.map(l=>({t:l.ar,v:w[l.sp]})),i=>{lb.querySelectorAll('[data-tl]').forEach(b=>b.classList.toggle('now',+b.dataset.tl===i));
+    lb.querySelectorAll('[data-talkplay]').forEach(b=>b.classList.toggle('on',i>=0))})};
+/* one word (or phrase) in all six countries */
+const sixCard=c=>`<p class="qp">One ${Object.values(c.forms).some(f=>/\s/.test(f.ar))?'phrase':'word'}, six countries</p><div class="card six"><h2>“${c.en}”</h2>${GULF.map(k=>`<button type="button" class="sx" data-say="${c.forms[k].ar}" data-c="${k}"><svg class="fl" viewBox="0 0 30 20" aria-hidden="true">${FLAG[k]}</svg><span class="cn">${CN[k]}</span><span class="ar" lang="ar" dir="rtl">${c.forms[k].ar}</span><small>${c.forms[k].tr}</small></button>`).join('')}</div>`;
 const PRAISE=['Zain!','Mumtaaz!','Waayid zain!','Tamaam!','Shaatir!'];
 function check(){
   const q=L.qs[L.n];let right=false;
@@ -222,7 +236,8 @@ $('#quit').addEventListener('click',()=>{
 lb.addEventListener('click',e=>{
   if(!L)return;
   const et=e.target.closest('[data-entog]');if(et){const c=et.closest('.pass');c.classList.toggle('en');et.textContent=c.classList.contains('en')?'Hide English':'Show English';return}
-  const sp=e.target.closest('[data-say]');if(sp){say(sp.dataset.say,sp.dataset.c);return}
+  const tp=e.target.closest('[data-talkplay]');if(tp){const t=L.qs[L.n].talk;if(t){if(tp.classList.contains('on')){stopSay();tp.classList.remove('on')}else playTalk(t)}return}
+  const sp=e.target.closest('[data-say]');if(sp){say(sp.dataset.say,sp.dataset.c,sp.dataset.v);return}
   const q=L.qs[L.n];
   const o=e.target.closest('.opt');
   if(o&&L.state==='q'){L.sel=+o.dataset.i;lb.querySelectorAll('.opt').forEach(b=>b.classList.toggle('sel',b===o));go.disabled=false;{const op=q.opts[L.sel];if(op.ar&&!op.mute)say(op.s||op.a)}return}

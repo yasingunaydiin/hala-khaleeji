@@ -7,12 +7,15 @@ import {LEVELS,PASS} from '../data/levels.js';
 const isDone=s=>!!S.done[s.id];
 const testBest=u=>(S.tests||{})[u.key];
 const testOk=u=>(testBest(u)||0)>=PASS;
+/* OPEN_ALL: every unit and band open, for trying new content on the dev server (VITE_OPEN_ALL=1 in .env.development.local).
+   Never in the built site: Vite only reads that file in dev. */
+const OPEN_ALL=(()=>{try{return import.meta.env.DEV&&import.meta.env.VITE_OPEN_ALL==='1'}catch(e){return false}})();
 /* a unit opens when the unit before it has its test passed; units you had already started stay open */
 /* free units are optional side trips, so the unit before a unit is the last one that isn't free */
 const prevUnit=u=>{for(let i=UNITS.indexOf(u)-1;i>=0;i--)if(!UNITS[i].free)return UNITS[i];return null};
-const unitOpen=u=>{const p=prevUnit(u);return !p||!!u.free||testOk(p)||u.st.some(isDone)};
-const unlocked=i=>{const s=FLAT[i];return s.si===0?unitOpen(s.u):!!s.u.free||isDone(FLAT[i-1])};
-const testOpen=u=>u.st.every(isDone)||testBest(u)!=null;
+const unitOpen=u=>{const p=prevUnit(u);return OPEN_ALL||!p||!!u.free||testOk(p)||u.st.some(isDone)};
+const unlocked=i=>{const s=FLAT[i];return OPEN_ALL||(s.si===0?unitOpen(s.u):!!s.u.free||isDone(FLAT[i-1]))};
+const testOpen=u=>OPEN_ALL||u.st.every(isDone)||testBest(u)!=null;
 /* what to do next: the first band not yet woven, or a unit test still to pass */
 const nextStep=()=>{
   for(const u of UNITS){

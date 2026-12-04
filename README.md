@@ -23,7 +23,7 @@ Instead of a list of lessons, your course is a **sadu rug** being woven on a loo
 
 ## How it works
 
-- **Levels** from A0 (Beginner) up to C2 (Proficient). A0, A1 and A2 are ready; the next levels are being written.
+- **Levels** from A0 (Beginner) up to C2 (Proficient). A0, A1, A2 and B1 are ready; the next levels are being written. B1 adds two-person conversations to listen to and fill-in-the-gap sentences.
 - **Unit tests.** Every unit ends with a test. Score 80% to move on, and retake it whenever you like.
 - **Jump ahead.** Already know some Arabic? Take a "Jump here?" test to skip what you know.
 - **Side trips.** "Around the Gulf" opens any time, in any order, without blocking the main course.

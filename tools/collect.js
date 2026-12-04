@@ -17,6 +17,8 @@ const grab = q => {
 T.LET.forEach(l => { add(l.ar); add(l.w); });
 T.FLAT.forEach(st => {
   (st.items || []).forEach(it => add(it.ar));
+  (st.talk || []).forEach(l => add(l.ar));
+  (st.fill || []).forEach(f => add(f.full));
   for (let r = 0; r < 40; r++) for (const pr of [false, true]) T.buildLesson(st, pr).forEach(grab);
 });
 for (let lv = 0; lv < 5; lv++) for (let r = 0; r < 30; r++) {

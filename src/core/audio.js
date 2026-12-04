@@ -32,29 +32,44 @@ const ttsSay=(t,my)=>{
     if(speechSynthesis.speaking||speechSynthesis.pending||UTT){speechSynthesis.cancel();UTT=null;setTimeout(play,80)}else play();
   }catch(e){}
 };
-/* say(text) plays a clip; c picks a country for text typical of several (the flags in "six countries").
-   v plays one voice exactly (the profile's voice preview). A missing clip tries the default voice, then the device voice. */
-const say=(t,c,v)=>{
-  if(!t)return;
-  const my=++SAYN;
-  try{if(TTS&&(UTT||speechSynthesis.speaking)){speechSynthesis.cancel();UTT=null}}catch(e){}
-  if(!AU){ttsSay(t,my);return}
+/* plays one clip, then calls done (also when it can't be played). A missing clip tries the default voice,
+   then the device voice. my is this playback's number: a newer say() stops it. */
+const play=(t,c,v,my,done=()=>{})=>{
+  if(!AU){ttsSay(t,my);done();return}
   const tries=[...new Set([v||voiceFor(t,c),DEFAULT_VOICE])];
   const next=()=>{
     if(my!==SAYN)return;
-    const vc=tries.shift();if(!vc){ttsSay(t,my);return}
+    const vc=tries.shift();if(!vc){ttsSay(t,my);done();return}
     let gone=false;const fail=()=>{if(!gone){gone=true;next()}};   /* an error event and a failed play() can both report one missing file */
     try{
       AU.pause();
       AU.onerror=fail;
+      AU.onended=()=>{if(my===SAYN)done()};
       AU.src='audio/'+vc+'/'+audioId(t)+'.m4a';
       const p=AU.play();
       if(p&&p.catch)p.catch(e=>{if(my===SAYN&&e&&e.name!=='AbortError'&&e.name!=='NotAllowedError')fail()});
-    }catch(e){ttsSay(t,my)}
+    }catch(e){ttsSay(t,my);done()}
   };
   next();
 };
+const stopTTS=()=>{try{if(TTS&&(UTT||speechSynthesis.speaking)){speechSynthesis.cancel();UTT=null}}catch(e){}};
+/* say(text) plays a clip; c picks a country for text typical of several (the flags in "six countries").
+   v plays one voice exactly (the profile's voice preview, the speakers in a conversation). */
+const say=(t,c,v)=>{if(!t)return;const my=++SAYN;stopTTS();play(t,c,v,my)};
+/* a conversation: each line in its own voice, one after the other, with a short pause between.
+   onLine(i) is called as line i starts, and with -1 at the end, so the page can show who is speaking. */
+const sayList=(lines,onLine=()=>{})=>{
+  const my=++SAYN;stopTTS();let i=0;
+  const one=()=>{
+    if(my!==SAYN)return;
+    if(i>=lines.length){onLine(-1);return}
+    const k=i++,l=lines[k];onLine(k);
+    play(l.t,'',l.v,my,()=>setTimeout(one,450));
+  };
+  one();
+};
+const stopSay=()=>{SAYN++;stopTTS();try{AU&&AU.pause()}catch(e){}};
 const CANSAY=!!AU||TTS;
 const spk=(t,c='')=>CANSAY?`<button class="spk ${c}" data-say="${t}" aria-label="Listen">${IC.spk}</button>`:'';
 
-export {CANSAY,myVoice,say,setVoice,spk};
+export {CANSAY,myVoice,say,sayList,setVoice,spk,stopSay};
