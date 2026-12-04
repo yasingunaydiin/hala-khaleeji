@@ -10,4 +10,7 @@ export default {
     appId: '1:667470494345:web:c8b67013d8f37bf108a458',
     measurementId: 'G-7WZEBRS8MK',
   },
+  /* the Firebase user id of the site's owner: only they see the Admin box on the profile
+     (totals from everyone's progress, and "Soon" votes). firestore.rules has the same id. */
+  admin: 'IsOW7gxWOzbLwftw9asEIxqu5h22',
 };

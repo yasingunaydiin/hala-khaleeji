@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "deploy": "vite build && firebase deploy",
     "audio": "python3 tools/make_audio.py",
-    "check": "node tools/collect.js && node tools/check-questions.js"
+    "check": "node tools/collect.js && node tools/check-questions.js",
+    "stats": "node tools/stats.js"
   },
   "dependencies": {
     "firebase": "^10.14.1"

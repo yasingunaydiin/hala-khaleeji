@@ -1,6 +1,7 @@
 /* Who is signed in, loading their progress and saving it to the cloud. */
 import {errText,msg,setMode} from './authView.js';
 import {forgetMe,publish} from './circle.js';
+import {forgetWants} from './wants.js';
 import {auth,db,firebase} from './firebase.js';
 import {KEY,LKEY,S,blank,merge,readLocal,save,setLKey,setS} from '../core/store.js';
 import {render} from '../ui/router.js';
@@ -55,6 +56,7 @@ async function deleteAccount(){
   deleting=true;clearTimeout(cloudT);
   try{
     await forgetMe(u.uid);
+    try{await forgetWants(u.uid)}catch(e){}   /* a missing vote, or rules not yet published, must not block deleting the account */
     await db.collection('progress').doc(u.uid).delete();
     await u.delete();
     try{localStorage.removeItem(KEY+':'+u.uid)}catch(e){}

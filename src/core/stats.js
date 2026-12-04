@@ -1,0 +1,46 @@
+/* How far learners get, from everyone's saved progress: used by the admin box on the profile
+   and by tools/stats.js. Takes the progress states, returns totals only (no names or ids). */
+import {PASS} from '../data/levels.js';
+import {FLAT,UNITS} from '../data/units.js';
+import {dv} from './util.js';
+
+const median=a=>{if(!a.length)return 0;a=[...a].sort((x,y)=>x-y);return a[Math.floor(a.length/2)]};
+const daysAgo=x=>x?Math.floor((Date.now()-dv(x))/864e5):Infinity;
+const tally=xs=>{const m={};xs.forEach(k=>{m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+
+function learnerStats(L){
+  const did=(s,b)=>!!(s.done&&s.done[b.id]>0);
+  const nDone=s=>FLAT.filter(b=>did(s,b)).length;
+  const started=L.filter(s=>nDone(s)>0);
+  const main=FLAT.filter(b=>!b.u.free),mainU=UNITS.filter(u=>!u.free);
+  /* each learner's furthest finished band in the main course, counted by unit */
+  const far=new Map();
+  started.forEach(s=>{let u=null;main.forEach(b=>{if(did(s,b))u=b.u});far.set(u,(far.get(u)||0)+1)});
+  return{
+    n:L.length,
+    started:started.length,
+    active1:L.filter(s=>daysAgo(s.last)<=1).length,
+    active7:L.filter(s=>daysAgo(s.last)<=7).length,
+    active30:L.filter(s=>daysAgo(s.last)<=30).length,
+    streak3:L.filter(s=>(+s.streak||0)>=3&&daysAgo(s.last)<=1).length,
+    medXP:median(started.map(s=>+s.xp||0)),
+    maxXP:Math.max(0,...L.map(s=>+s.xp||0)),
+    medBands:median(started.map(nDone)),
+    bandsTotal:FLAT.length,
+    furthest:[...mainU.filter(u=>far.has(u)).map(u=>({lv:u.lv,t:u.t,n:far.get(u)})),...(far.has(null)?[{lv:'',t:'Only side trips',n:far.get(null)}]:[])],
+    units:mainU.map(u=>({lv:u.lv,t:u.t,
+      started:L.filter(s=>u.st.some(b=>did(s,b))).length,
+      woven:L.filter(s=>u.st.every(b=>did(s,b))).length,
+      test:L.filter(s=>s.tests&&+s.tests[u.key]>=PASS).length,
+      bands:u.st.map(b=>({n:b.n,done:L.filter(s=>did(s,b)).length}))})),
+    side:FLAT.filter(b=>b.u.free).map(b=>({n:b.n,done:L.filter(s=>did(s,b)).length})),
+    sideStarted:L.filter(s=>FLAT.some(b=>b.u.free&&did(s,b))).length,
+    goals:tally(L.map(s=>(+s.goal||30)+' XP')),
+    voices:tally(L.map(s=>s.vc||'kw-m')),
+    looseMed:median(L.map(s=>Object.keys(s.rv||{}).length)),
+  };
+}
+/* votes: the lv lists from wants/{uid}, counted by level */
+const wantTally=lists=>{const c={};lists.forEach(lv=>(lv||[]).forEach(l=>{c[l]=(c[l]||0)+1}));return c};
+
+export {learnerStats,wantTally};

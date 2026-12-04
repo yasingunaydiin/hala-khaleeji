@@ -110,3 +110,27 @@
   .goals{grid-template-columns:1fr 1fr}
   .phero{margin-inline:0;border-radius:0 0 14px 14px;overflow:hidden}
 }
+
+/* admin: totals from everyone's progress (only the admin sees this) */
+.adm h2{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.adm h2 .btn{font-size:14px;padding:6px 12px}
+.adm h3{margin:22px 0 2px;font-size:16px}
+.atiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.atiles div{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.atiles b{display:block;font-size:22px}
+.atiles small{color:var(--mut);font-size:13px}
+.arows{display:grid;gap:6px;margin-top:8px}
+.arows div{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 34px;align-items:center;gap:10px;font-size:14px}
+.arows span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arows b{text-align:end}
+.abar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.abar i{display:block;height:100%;background:var(--gold);border-radius:4px}
+.aunits{margin-top:8px;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.aunits details+details{border-top:1px solid var(--line)}
+.aunits summary{display:grid;grid-template-columns:minmax(0,1fr) 40px 40px 40px;gap:6px;padding:9px 12px;cursor:pointer;font-size:14px;list-style:none}
+.aunits summary::-webkit-details-marker{display:none}
+.aunits summary span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aunits .an{text-align:end;font-variant-numeric:tabular-nums}
+.aunits details[open] summary{background:var(--wool)}
+.aunits .arows{padding:4px 12px 12px}
+@media(max-width:520px){.atiles{grid-template-columns:1fr 1fr}}

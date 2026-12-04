@@ -133,6 +133,18 @@ The course is split into levels, A0 (Beginner), then A1 to C2, listed in `src/da
 - **Streak savers:** everyone starts with one, earns another every 7 days of streak, and can hold 2. If a learner misses days, savers cover them automatically the next time they finish a lesson, and the Learn page says so that day.
 - **Words:** the Words tab lists every word and phrase from bands the learner has woven, grouped by unit, with its recording. Search works in English, Arabic (with or without vowel marks) and transliteration. Loose threads are marked.
 
+## Waiting for a level ("Soon" votes)
+
+Levels that aren't written yet show **Soon** in the Levels list. A learner can tap it to say they're waiting for that level: it turns into a thumbs up, and tapping again takes it back. Each learner's votes are one document, `wants/{uid}` with the list of levels.
+
+- **Who sees the totals:** only the admin, the account whose Firebase user id is `admin` in `src/config.js` (the same id is in `firestore.rules`). Their profile shows an **Admin** box with how many learners are waiting for each level. `npm run stats` shows the totals too.
+
+## Admin stats
+
+The admin's profile has an **Admin** box with live totals from everyone's saved progress: how many learners there are and how many are active, where each learner has got to, and for every unit how many started it, wove every band and passed the test (open a unit for each band). It also shows the "Soon" votes and the voices and goals learners picked. It never shows names or emails. `firestore.rules` lets only the admin's user id read other learners' progress; the numbers come from `src/core/stats.js`, which `npm run stats` uses too. Each time the box loads it reads one document per learner, which is well within the free plan.
+- **Rules:** learners can read and change only their own votes. Publish the rules (`npx firebase-tools deploy --only firestore:rules`) before this goes live, or votes can't be saved.
+- **Deleting an account** deletes its votes.
+
 ## Free plan limits
 
 The Spark plan allows 50,000 database reads and 20,000 writes a day. Hala writes once per finished lesson and reads once per sign-in, which is enough for hundreds of daily learners. Past that, the Blaze plan charges per use, and you can set a budget alert on it.
@@ -155,6 +167,7 @@ Hala sends Google Analytics events when `measurementId` is set in `src/config.js
 | `goal_set` | Someone picks a daily goal | the goal in XP |
 | `install_prompt`, `app_installed`, `install_later` | The install prompt is answered, the app is installed, or "Not now" is tapped | `outcome` (`accepted` or `dismissed`), whether it's an iPhone |
 | `circle_invite`, `circle_add`, `circle_remove` | Someone shares their invite, adds a friend, or removes one | circle size after adding |
+| `level_want` | Someone taps Soon on a level, or takes it back | level, `on` true or false |
 
 Comparing `level_start` with `level_end` per stage shows which stages people find too hard or give up on.
 

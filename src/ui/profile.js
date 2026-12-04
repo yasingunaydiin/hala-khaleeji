@@ -3,6 +3,8 @@ import {errText,renderAcct} from '../account/authView.js';
 import {auth} from '../account/firebase.js';
 import {ME,cloudSave,myName,syncState} from '../account/session.js';
 import {deleteSheet,mailSheet,pwSheet} from './accountEdit.js';
+import {adminData,isAdmin} from '../account/wants.js';
+import {learnerStats,wantTally} from '../core/stats.js';
 import {renderCircle} from './circle.js';
 import {cookieRow} from './cookies.js';
 import {installRow,offlineStatus} from './install.js';
@@ -12,6 +14,7 @@ import {$} from '../core/dom.js';
 import {SAVMAX,goalOf,hdrStage,isDone,learned,streakNow,unitDone} from '../core/progress.js';
 import {S,save} from '../core/store.js';
 import {FLAG,LM,LMS,SCC} from '../data/art.js';
+import {LEVELS} from '../data/levels.js';
 import {FLAT,UNITS} from '../data/units.js';
 import {VOICES} from '../data/voices.js';
 import {IC,LOCK,PEN} from './icons.js';
@@ -92,6 +95,7 @@ function renderProfile(){
   <section class="psec"><h2>Landmarks</h2><p class="sub2">${lmDone} of ${unitsWithLm.length} coloured in. Finish a unit to bring its landmark to life.</p>
     <div class="lms">${unitsWithLm.map(({u,ui})=>{const d=u.st.every(isDone),c=u.sc;return `<div class="lmt${d?' dn':''}" style="--sc:${SCC[c]}"><div class="art">${lmArt(c)}</div><p><b>${LMS[c][1]}</b>${d?LMS[c][0]:`Finish unit ${ui+1}`}</p></div>`}).join('')}</div>
   </section>
+  ${isAdmin(ME.uid)?`<section class="psec adm" id="p-admin"><h2>Admin <button class="btn ghost" type="button" id="p-adre">Refresh</button></h2><p class="sub2">How far learners get, live from everyone’s saved progress. Only you see this.</p><div id="p-adm"><p class="meta">Loading…</p></div></section>`:''}
   </div><div class="pside">
   <section class="psec" id="p-circle" aria-live="polite"></section>
   <section class="psec"><h2>Daily goal</h2><p class="sub2">How much XP you aim for each day. A new band gives about 25 XP, practice about 15.</p>
@@ -119,6 +123,39 @@ function renderProfile(){
   $('#p-mail').textContent=ME.email||'';
   $('#p-nin').value=(ME.displayName||'');
   renderCircle();offlineStatus();
+  if(isAdmin(ME.uid))adminBox();
+}
+/* admin: totals from everyone's progress and "Soon" votes (src/core/stats.js), never names or emails.
+   Loaded once, then again only with Refresh: each load reads one document per learner. */
+let ADM=null;
+async function adminBox(fresh){
+  const el=()=>document.getElementById('p-adm');
+  if(fresh||!ADM){
+    try{const d=await adminData();ADM={T:learnerStats(d.states),W:wantTally(d.votes)}}
+    catch(e){const x=el();if(x)x.innerHTML='<p class="meta">Couldn’t load the totals. Check that the latest firestore.rules are published.</p>';return}
+  }
+  const x=el();if(!x)return;
+  const{T,W}=ADM,pc=n=>T.n?Math.round(n/T.n*100):0;
+  const tile=(n,l,sub='')=>`<div><b>${n}</b><small>${l}${sub?`<br>${sub}`:''}</small></div>`;
+  const bar=(n,of)=>`<span class="abar"><i style="width:${of?Math.max(2,n/of*100):0}%"></i></span>`;
+  const top=Math.max(1,...T.furthest.map(f=>f.n));
+  const soon=LEVELS.filter(l=>!UNITS.some(u=>u.lv===l.id));
+  x.innerHTML=`<div class="atiles">
+      ${tile(T.n,'Learners')}${tile(T.started,'Started',`${pc(T.started)}% finished a band`)}
+      ${tile(T.active1,'Active today','or yesterday')}${tile(T.active7,'Active this week')}
+      ${tile(T.medXP,'Median XP',`highest ${T.maxXP}`)}${tile(T.medBands,'Median bands',`of ${T.bandsTotal}`)}
+    </div>
+    <h3>Where learners are</h3><p class="meta">Each learner’s furthest finished band, by unit.</p>
+    <div class="arows">${T.furthest.map(f=>`<div><span>${f.lv?f.lv+' · ':''}${f.t}</span>${bar(f.n,top)}<b>${f.n}</b></div>`).join('')||'<p class="meta">Nobody has finished a band yet.</p>'}</div>
+    <h3>Units</h3><p class="meta">Started, wove every band, passed the test. Open a unit to see each band.</p>
+    <div class="aunits">${T.units.map(u=>`<details><summary><span>${u.lv} · ${u.t}</span><span class="an">${u.started}</span><span class="an">${u.woven}</span><span class="an">${u.test}</span></summary>
+      <div class="arows">${u.bands.map(b=>`<div><span>${b.n}</span>${bar(b.done,T.n)}<b>${b.done}</b></div>`).join('')}</div></details>`).join('')}
+      <details><summary><span>Around the Gulf (side trips)</span><span class="an">${T.sideStarted}</span><span class="an"></span><span class="an"></span></summary>
+      <div class="arows">${T.side.map(b=>`<div><span>${b.n}</span>${bar(b.done,T.n)}<b>${b.done}</b></div>`).join('')}</div></details></div>
+    <h3>Waiting for</h3><p class="meta">Learners who tapped Soon on a level.</p>
+    <div class="arows">${soon.map(l=>`<div><span>${l.id} · ${l.nm}</span>${bar(W[l.id]||0,T.n)}<b>${W[l.id]||0}</b></div>`).join('')}</div>
+    <h3>Settings</h3>
+    <p class="meta">Voice: ${T.voices.map(([k,n])=>`${k} ${n}`).join(', ')}<br>Daily goal: ${T.goals.map(([k,n])=>`${k} ${n}`).join(', ')}<br>Streaks of 3+ days: ${T.streak3} · Loose threads waiting, median: ${T.looseMed}</p>`;
 }
 $('#v-profile').addEventListener('submit',async e=>{
   if(e.target.id!=='p-nform')return;e.preventDefault();
@@ -129,6 +166,7 @@ $('#v-profile').addEventListener('submit',async e=>{
 });
 $('#v-profile').addEventListener('click',async e=>{
   if(e.target.closest('#p-hdr')){hdrSheet();return}
+  if(e.target.closest('#p-adre')){const x=document.getElementById('p-adm');if(x)x.innerHTML='<p class="meta">Loading…</p>';adminBox(true);return}
   const w=e.target.closest('#p-wipe');if(w){wipe(w);return}
   if(e.target.closest('#p-out')){try{await auth.signOut()}catch(err){}location.hash='#learn';return}
   if(e.target.closest('#p-chpw')){pwSheet();return}
