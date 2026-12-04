@@ -2,6 +2,7 @@
 import {errText,msg,setMode} from './authView.js';
 import {forgetMe,publish} from './circle.js';
 import {forgetWants} from './wants.js';
+import {flushAsks,forgetAsks,noteHome} from './asks.js';
 import {auth,db,firebase} from './firebase.js';
 import {KEY,LKEY,S,blank,merge,readLocal,save,setLKey,setS} from '../core/store.js';
 import {render} from '../ui/router.js';
@@ -28,7 +29,7 @@ function cloudSave(){
   },700);
 }
 async function onUser(u){
-  ME=u;setLKey(KEY+':'+u.uid);try{localStorage.setItem(HKEY,'1')}catch(e){}
+  ME=u;setLKey(KEY+':'+u.uid);flushAsks(u.uid).catch(()=>{});noteHome(u.uid);try{localStorage.setItem(HKEY,'1')}catch(e){}
   let st=merge(readLocal(LKEY),null);
   const guest=readLocal(KEY);
   if(guest){st=merge(st,guest)}
@@ -45,7 +46,7 @@ async function onUser(u){
 }
 function onSignedOut(){
   try{localStorage.removeItem(HKEY)}catch(e){}
-  ME=null;setLKey(KEY);setS(Object.assign(blank(),readLocal(KEY)||{}));
+  ME=null;flushAsks('');setLKey(KEY);setS(Object.assign(blank(),readLocal(KEY)||{}));
   try{localStorage.removeItem(GKEY)}catch(e){}
   setMode('in');render();
 }
@@ -56,7 +57,8 @@ async function deleteAccount(){
   deleting=true;clearTimeout(cloudT);
   try{
     await forgetMe(u.uid);
-    try{await forgetWants(u.uid)}catch(e){}   /* a missing vote, or rules not yet published, must not block deleting the account */
+    try{await forgetWants(u.uid)}catch(e){}
+    try{await forgetAsks(u.uid)}catch(e){}   /* a missing vote, or rules not yet published, must not block deleting the account */
     await db.collection('progress').doc(u.uid).delete();
     await u.delete();
     try{localStorage.removeItem(KEY+':'+u.uid)}catch(e){}

@@ -5,10 +5,11 @@ import {ME,cloudSave,myName,syncState} from '../account/session.js';
 import {deleteSheet,mailSheet,pwSheet} from './accountEdit.js';
 import {adminData,adminReports,reportDone} from '../account/admin.js';
 import {isAdmin} from '../account/wants.js';
-import {learnerStats,wantTally} from '../core/stats.js';
+import {askTally,learnerStats,wantTally} from '../core/stats.js';
+import {myApps,setApp} from '../account/asks.js';
 import {renderCircle} from './circle.js';
 import {cookieRow} from './cookies.js';
-import {installRow,offlineStatus} from './install.js';
+import {appRow,installRow,offlineStatus} from './install.js';
 import {track} from '../core/analytics.js';
 import {myVoice,say,setVoice} from '../core/audio.js';
 import {$} from '../core/dom.js';
@@ -124,6 +125,7 @@ function renderProfile(){
       <div class="prow"><span class="k">Sign-in</span><span class="v">${google&&pw?'Google and password':google?'Google account':'Email and password'}${pw?'':'<small class="pnote">Your email and password are managed by Google</small>'}</span>${pw?'<button class="btn ghost" id="p-chpw" type="button">Change password</button>':''}</div>
       <div class="prow"><span class="k">Progress</span><span class="v"><span class="sync${syncState==='error'?' err':''}"><i></i>${syncState==='error'?'Not synced yet. It is kept on this device and syncs after your next lesson.':'Saved to your account and synced across devices'}</span></span><button class="btn ghost" id="p-wipe" type="button">Reset progress</button></div>
       ${installRow()}
+      ${appRow()}
       ${cookieRow()}
     </div>
     <p class="pmsg" id="p-msg" role="status"></p>
@@ -136,7 +138,7 @@ function renderProfile(){
   $('#p-sub').textContent=[ME.email,since&&'Weaving since '+since].filter(Boolean).join(' · ');
   $('#p-mail').textContent=ME.email||'';
   $('#p-nin').value=(ME.displayName||'');
-  renderCircle();offlineStatus();
+  renderCircle();offlineStatus();appState();
   if(isAdmin(ME.uid)){adminBox();reportsBox()}
 }
 /* admin: problem reports from lessons, newest first. Learners type the notes, so everything is shown as text, never as HTML. */
@@ -155,17 +157,35 @@ async function reportsBox(fresh){
       <dl><dt>Lesson</dt><dd>${esc(r.lesson)}</dd><dt>Question</dt><dd>${esc(r.question)}</dd><dt>Right answer</dt><dd>${esc(r.answer)}</dd>${r.picked?`<dt>They picked</dt><dd>${esc(r.picked)}</dd>`:''}</dl>
       <button class="btn ghost" type="button" data-repdone>Done</button></div>`).join('')}</div>`:'<p class="meta">No reports. All clear.</p>'}`;
 }
+/* the phone app request on the profile (appRow in install.js): hidden until their earlier answer loads, shown only
+   to learners who haven't asked yet. A tap shows a thank you for a few seconds, then the row fades away. */
+const APPN={ios:'an iPhone app',android:'an Android app'};
+async function appState(){
+  const row=document.querySelector('#v-profile .papp');if(!row||!ME)return;
+  try{const set=await myApps(ME.uid);if(set.size)row.remove();else{row.hidden=false;row.querySelectorAll('[data-app]').forEach(b=>{b.disabled=false})}}
+  catch(e){row.remove()}
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('#v-profile [data-app]');if(!b||!ME)return;
+  const row=b.closest('.papp'),m=document.getElementById('p-appmsg'),bs=row.querySelectorAll('[data-app]');
+  bs.forEach(x=>{x.disabled=true});
+  try{await setApp(ME.uid,b.dataset.app,true);track('app_request',{app:b.dataset.app})}
+  catch(err){bs.forEach(x=>{x.disabled=false});if(m)m.textContent='Couldn’t save that. Check your connection and try again.';return}
+  row.querySelector('.v').innerHTML=`Thank you! Your request for ${APPN[b.dataset.app]} is noted.`;
+  row.querySelector('.appb').remove();
+  setTimeout(()=>{row.classList.add('gone');setTimeout(()=>row.remove(),450)},3500);
+});
 /* admin: totals from everyone's progress and "Soon" votes (src/core/stats.js), never names or emails.
    Loaded once, then again only with Refresh: each load reads one document per learner. */
 let ADM=null;
 async function adminBox(fresh){
   const el=()=>document.getElementById('p-adm');
   if(fresh||!ADM){
-    try{const d=await adminData();ADM={T:learnerStats(d.states),W:wantTally(d.votes)}}
+    try{const d=await adminData();ADM={T:learnerStats(d.states),W:wantTally(d.votes),A:askTally(d.asks)}}
     catch(e){const x=el();if(x)x.innerHTML='<p class="meta">Couldn’t load the totals. Check that the latest firestore.rules are published.</p>';return}
   }
   const x=el();if(!x)return;
-  const{T,W}=ADM,pc=n=>T.n?Math.round(n/T.n*100):0;
+  const{T,W,A}=ADM,pc=n=>T.n?Math.round(n/T.n*100):0;
   const tile=(n,l,sub='')=>`<div><b>${n}</b><small>${l}${sub?`<br>${sub}`:''}</small></div>`;
   const bar=(n,of)=>`<span class="abar"><i style="width:${of?Math.max(2,n/of*100):0}%"></i></span>`;
   const top=Math.max(1,...T.furthest.map(f=>f.n));
@@ -184,6 +204,16 @@ async function adminBox(fresh){
       <div class="arows">${T.side.map(b=>`<div><span>${b.n}</span>${bar(b.done,T.n)}<b>${b.done}</b></div>`).join('')}</div></details></div>
     <h3>Waiting for</h3><p class="meta">Learners who tapped Soon on a level.</p>
     <div class="arows">${soon.map(l=>`<div><span>${l.id} · ${l.nm}</span>${bar(W[l.id]||0,T.n)}<b>${W[l.id]||0}</b></div>`).join('')}</div>
+    <h3>Home screen and phone apps</h3><p class="meta">Counted from now on: earlier taps are only in Firebase Analytics. Taps on iPhone can’t be counted, since Safari has no Add button.</p>
+    <div class="arows">
+      <div><span>Tapped Add</span>${bar(A.tapped,T.n)}<b>${A.tapped}</b></div>
+      <div><span>Then added it</span>${bar(A.accepted,T.n)}<b>${A.accepted}</b></div>
+      <div><span>Then cancelled</span>${bar(A.dismissed,T.n)}<b>${A.dismissed}</b></div>
+      <div><span>Opened Hala from the home screen</span>${bar(A.home,T.n)}<b>${A.home}</b></div>
+      <div><span>Asked for an iPhone app</span>${bar(A.ios,T.n)}<b>${A.ios}</b></div>
+      <div><span>Asked for an Android app</span>${bar(A.android,T.n)}<b>${A.android}</b></div>
+      <div><span>Asked for either</span>${bar(A.either,T.n)}<b>${A.either}</b></div>
+    </div>
     <h3>Settings</h3>
     <p class="meta">Voice: ${T.voices.map(([k,n])=>`${k} ${n}`).join(', ')}<br>Daily goal: ${T.goals.map(([k,n])=>`${k} ${n}`).join(', ')}<br>Streaks of 3+ days: ${T.streak3} · Loose threads waiting, median: ${T.looseMed}</p>`;
 }

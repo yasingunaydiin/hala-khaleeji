@@ -5,7 +5,7 @@
    Run: npm run stats */
 import { createRequire } from 'module';
 import './load-app.js';
-import { learnerStats, wantTally } from '../src/core/stats.js';
+import { askTally, learnerStats, wantTally } from '../src/core/stats.js';
 import { LEVELS } from '../src/data/levels.js';
 import { UNITS } from '../src/data/units.js';
 import CFG from '../src/config.js';
@@ -39,6 +39,7 @@ async function all(col) {
 
 const S = learnerStats((await all('progress')).map(d => d.state || {}));
 const W = wantTally((await all('wants')).map(d => d.lv));
+const A = askTally(await all('asks'));
 const pct = n => S.n ? Math.round(n / S.n * 100) + '%' : '-';
 const pad = n => String(n).padStart(4);
 
@@ -67,4 +68,6 @@ console.log('Voice:        ' + S.voices.map(([k, n]) => `${k} ${n}`).join(', '))
 console.log('Loose threads waiting, median: ' + S.looseMed);
 const soon = LEVELS.filter(l => !UNITS.some(u => u.lv === l.id));
 console.log('Waiting for:  ' + soon.map(l => `${l.id} ${W[l.id] || 0}`).join(', '));
+console.log(`Home screen:  tapped Add ${A.tapped} (added ${A.accepted}, cancelled ${A.dismissed}), opened from the home screen ${A.home}`);
+console.log(`Phone app:    iPhone ${A.ios}, Android ${A.android}, either ${A.either}`);
 console.log();

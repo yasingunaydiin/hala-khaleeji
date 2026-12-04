@@ -78,6 +78,19 @@ service cloud.firestore {
         && request.resource.data.lv.hasOnly(['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'])
         && request.resource.data.at == request.time;
     }
+    // Home screen and phone app requests (src/account/asks.js): the same, one document per learner,
+    // which only they can write and only they and the admin can read.
+    match /asks/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || request.auth.uid == 'IsOW7gxWOzbLwftw9asEIxqu5h22');
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['add', 'home', 'app', 'at'])
+        && (!('add' in request.resource.data) || request.resource.data.add in ['clicked', 'accepted', 'dismissed'])
+        && (!('home' in request.resource.data) || request.resource.data.home is bool)
+        && (!('app' in request.resource.data) || (request.resource.data.app is list && request.resource.data.app.size() <= 2
+            && request.resource.data.app.hasOnly(['ios', 'android'])))
+        && request.resource.data.at == request.time;
+    }
     // Everything else is closed.
     match /{document=**} {
       allow read, write: if false;
