@@ -1,4 +1,5 @@
 /* Runs a lesson: shows each question, checks answers, lives, the end screen. */
+import {livesOut,weave} from '../core/sfx.js';
 import {lvl,track} from '../core/analytics.js';
 import {say,sayList,spk,stopSay} from '../core/audio.js';
 import {$} from '../core/dom.js';
@@ -164,6 +165,18 @@ function next(){
   if(L.n>=L.qs.length)return finish();
   show();
 }
+/* the end screen's animation (styles in lesson.css, .end.anim): the band weaves in, the diamonds drop in one
+   by one, then the numbers count up. Nothing moves when the device asks for reduced motion. */
+const MOTION_OFF=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countUp(root){
+  if(MOTION_OFF())return;
+  root.querySelectorAll('[data-up]').forEach((b,i)=>{
+    const n=+b.dataset.up,pre=b.dataset.pre||'',post=b.dataset.post||'',t0=performance.now()+1500+i*150,dur=700;
+    b.textContent=pre+0+post;
+    const step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/dur)),e=1-Math.pow(1-k,3);b.textContent=pre+Math.round(n*e)+post;if(k<1)requestAnimationFrame(step)};
+    requestAnimationFrame(step);
+  });
+}
 function finish(){
   if(L.test)return finishTest();
   if(L.review)return finishReview();
@@ -179,12 +192,15 @@ function finish(){
   save();
   $('#pbar').style.width='100%';
   const tot=L.ok+L.mist;
-  lb.innerHTML=`<div class="qw end"><p class="qp">${L.pr?'Practice done':'Stage complete'}</p><p class="qs">${L.pr?'You went over':'A new band for your rug'}: ${st.n}</p>${L.drill?'':`<div class="woven" style="--pat:${pat(st)}"></div>`}<div class="bigstars">${[1,2,3].map(i=>IC.dia(i<=earned,'#e9a21b')).join('')}</div>
-  ${L.drill?`<div class="lvb"><p><b>${dNm(L.drill)}${lmOf(L.drill)>=LMAX?' mastered':''}</b><span>Level ${lmOf(L.drill)} of ${LMAX}</span></p>${lmBar(lmOf(L.drill),'lg',lvUp)}</div>`:''}<div class="tiles"><div><b>+${gain}</b><small>XP earned</small></div><div><b>${tot?Math.round(L.ok/tot*100):100}%</b><small>Accuracy</small></div><div><b>${S.streak}</b><small>Day streak</small></div></div>
+  lb.innerHTML=`<div class="qw end anim"><p class="qp">${L.pr?'Practice done':'Stage complete'}</p><p class="qs">${L.pr?'You went over':'A new band for your rug'}: ${st.n}</p>${L.drill?'':`<div class="woven" style="--pat:${pat(st)}"></div>`}<div class="bigstars">${[1,2,3].map(i=>IC.dia(i<=earned,'#e9a21b')).join('')}</div>
+  ${L.drill?`<div class="lvb"><p><b>${dNm(L.drill)}${lmOf(L.drill)>=LMAX?' mastered':''}</b><span>Level ${lmOf(L.drill)} of ${LMAX}</span></p>${lmBar(lmOf(L.drill),'lg',lvUp)}</div>`:''}<div class="tiles"><div><b data-up="${gain}" data-pre="+">+${gain}</b><small>XP earned</small></div><div><b data-up="${tot?Math.round(L.ok/tot*100):100}" data-post="%">${tot?Math.round(L.ok/tot*100):100}%</b><small>Accuracy</small></div><div><b>${S.streak}</b><small>Day streak</small></div></div>
   <p class="qs">${L.drill?(lvUp===LMAX-1?'You have mastered this letter. Mabrook!':lvUp<0?'Already mastered. Practise any time to keep it sharp.':`Next time is level ${lmOf(L.drill)+1}: ${LVL[lmOf(L.drill)].nm.toLowerCase()}. It will be a little harder.`):earned<3?'Practise this band again any time to earn all three diamonds.':'Perfect run. Yalla, on to the next stage.'}</p></div>`;
   lb.querySelector('.qw').insertAdjacentHTML('beforeend',skNote(sk));
   L.state='end';setFoot('ok','<b>Mabrook!</b>','Continue');
   if(L.drill)setTimeout(()=>confetti(lvUp===LMAX-1),250);
+  else if(earned===3&&!MOTION_OFF())setTimeout(()=>confetti(false),1700);   /* a perfect run: after the third diamond lands */
+  countUp(lb);
+  if(!L.drill)weave();   /* the loom, in time with the band weaving in */
 }
 /* tests: score out of 100, 80 passes; a pass opens the next unit (a jump also marks the skipped bands as woven) */
 function finishTest(){
@@ -217,7 +233,8 @@ function finishTest(){
 }
 function fail(){
   track('level_end',Object.assign(lvl(L.st),{success:false,mistakes:L.mist,practice:L.pr}));
-  lb.innerHTML=`<div class="qw end"><p class="qp">Out of lives</p><div class="bigstars">${[0,1,2,3,4].map(()=>IC.dia(0)).join('')}</div><p class="qs">No problem. Every mistake teaches you something. Try the stage again; you keep nothing you have not finished.</p></div>`;
+  lb.innerHTML=`<div class="qw end anim out"><p class="qp">Out of lives</p><div class="bigstars">${[0,1,2,3,4].map(()=>`<span class="life">${IC.dia(0)}${IC.dia(1)}</span>`).join('')}</div><p class="qs">No problem. Every mistake teaches you something. Try the stage again; you keep nothing you have not finished.</p></div>`;
+  livesOut();
   L.state='fail';setFoot('bad','<b>Mafi mushkila</b>No problem, try again.','Try again');
 }
 go.addEventListener('click',()=>{
