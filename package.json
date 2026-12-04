@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "vite build && firebase deploy",
-    "audio": ".tools/venv/bin/python tools/make_audio.py",
+    "audio": "python3 tools/make_audio.py",
     "check": "node tools/collect.js && node tools/check-questions.js"
   },
   "dependencies": {

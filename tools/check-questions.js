@@ -3,11 +3,16 @@
    Run: npm run check */
 import fs from 'fs';
 import T from './load-app.js';
+import {VOICES} from '../src/data/voices.js';
 
-const said = new Set(JSON.parse(fs.readFileSync(new URL('./say.json', import.meta.url))));
-/* every listed sound must also have its file in public/audio (same name scheme as src/core/audio.js) */
+const list = JSON.parse(fs.readFileSync(new URL('./say.json', import.meta.url)));
+const said = new Set(list.map(x => x.t));
+/* every listed sound must also have its files in public/audio/<voice>/ (same name scheme as src/core/audio.js):
+   in all twelve voices, or for text typical of some countries, in those countries' voices */
 const audioId = t => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
-const missing = [...said].filter(t => !fs.existsSync(new URL(`../public/audio/${audioId(t)}.m4a`, import.meta.url)));
+const voices = Object.keys(VOICES).flatMap(c => [c + '-m', c + '-f']);
+const missing = list.flatMap(({ t, c }) => voices.filter(v => !c.length || c.includes(v.split('-')[0]))
+  .filter(v => !fs.existsSync(new URL(`../public/audio/${v}/${audioId(t)}.m4a`, import.meta.url))).map(v => `${t} (${v})`));
 let n = 0; const bad = [];
 const check = (q, tag) => {
   n++;

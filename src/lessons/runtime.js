@@ -132,7 +132,7 @@ function draw(){
 /* a reading passage: tap a line to hear it; English shows on request */
 const passCard=q=>`<p class="qp">Read</p><div class="card pass"><h2>${q.title}</h2>${q.pass.map(l=>`<button type="button" class="pl" data-say="${l[0]}"><span class="ar" lang="ar" dir="rtl">${l[0]}</span><small>${l[1]}</small><em>${l[2]}</em></button>`).join('')}<button type="button" class="linkb entog" data-entog>Show English</button></div>`;
 /* one word in all six countries */
-const sixCard=c=>`<p class="qp">One word, six countries</p><div class="card six"><h2>“${c.en}”</h2>${GULF.map(k=>`<button type="button" class="sx" data-say="${c.forms[k].ar}"><svg class="fl" viewBox="0 0 30 20" aria-hidden="true">${FLAG[k]}</svg><span class="cn">${CN[k]}</span><span class="ar" lang="ar" dir="rtl">${c.forms[k].ar}</span><small>${c.forms[k].tr}</small></button>`).join('')}</div>`;
+const sixCard=c=>`<p class="qp">One word, six countries</p><div class="card six"><h2>“${c.en}”</h2>${GULF.map(k=>`<button type="button" class="sx" data-say="${c.forms[k].ar}" data-c="${k}"><svg class="fl" viewBox="0 0 30 20" aria-hidden="true">${FLAG[k]}</svg><span class="cn">${CN[k]}</span><span class="ar" lang="ar" dir="rtl">${c.forms[k].ar}</span><small>${c.forms[k].tr}</small></button>`).join('')}</div>`;
 const PRAISE=['Zain!','Mumtaaz!','Waayid zain!','Tamaam!','Shaatir!'];
 function check(){
   const q=L.qs[L.n];let right=false;
@@ -222,7 +222,7 @@ $('#quit').addEventListener('click',()=>{
 lb.addEventListener('click',e=>{
   if(!L)return;
   const et=e.target.closest('[data-entog]');if(et){const c=et.closest('.pass');c.classList.toggle('en');et.textContent=c.classList.contains('en')?'Hide English':'Show English';return}
-  const sp=e.target.closest('[data-say]');if(sp){say(sp.dataset.say);return}
+  const sp=e.target.closest('[data-say]');if(sp){say(sp.dataset.say,sp.dataset.c);return}
   const q=L.qs[L.n];
   const o=e.target.closest('.opt');
   if(o&&L.state==='q'){L.sel=+o.dataset.i;lb.querySelectorAll('.opt').forEach(b=>b.classList.toggle('sel',b===o));go.disabled=false;{const op=q.opts[L.sel];if(op.ar&&!op.mute)say(op.s||op.a)}return}

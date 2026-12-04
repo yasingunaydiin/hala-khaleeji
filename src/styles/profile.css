@@ -91,6 +91,10 @@
 .savers b{display:block}
 .savers small{color:var(--mut);font-size:14px}
 @media(max-width:520px){.goals{grid-template-columns:1fr 1fr}}
+/* voice: six countries, then man or woman */
+.goals.vcs,.pside .goals.vcs{grid-template-columns:repeat(3,1fr)}
+.goals.vsx,.pside .goals.vsx{grid-template-columns:1fr 1fr;margin-top:10px}
+.vcs svg{width:30px;height:20px;margin:0 auto 4px;border-radius:3px;box-shadow:0 0 0 1px var(--line)}
 
 /* the sections under the header: one column on phones, two on wide screens */
 .pgrid{display:flex;flex-direction:column}

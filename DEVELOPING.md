@@ -101,7 +101,7 @@ Hala is a web app, not a store app: learners can add the site to their home scre
 - **Android, and Chrome or Edge on a computer:** the browser can add it directly. The Learn page shows an "Add Hala to your home screen" card with an **Add** button (the browser's own confirmation may still say "Install"), and the profile has the same under Account > Home screen.
 - **iPhone and iPad:** Safari has no button a website can use for this, so the card explains it: tap Share, then **Add to Home Screen**.
 - "Not now" hides the card for 14 days. Once Hala is on the home screen, the card goes away.
-- **Offline:** the service worker (`src/pwa/sw.js`) saves the whole app and all the recordings (about 7 MB) the first time someone opens the site. After that it opens without a connection. Progress made offline is kept on the device and syncs after the next lesson with a connection. The profile shows "Works offline" once everything is saved.
+- **Offline:** the service worker (`src/pwa/sw.js`) saves the whole app and the recordings in the learner's voice (about 6 MB) the first time someone opens the site. After that it opens without a connection. Progress made offline is kept on the device and syncs after the next lesson with a connection. The profile shows "Works offline" once everything is saved.
 - **Updates:** `npm run build` writes `dist/sw.js` with the list of built files and a version made from their contents. After a deploy, the next visit downloads the new version in the background and uses it from the visit after that.
 - The service worker only runs in the built site, not in `npm run dev`. Test it with `npm run build && npm run preview`.
 - The icons are `public/icons/icon-192.png` and `icon-512.png`; the 512 one is also the "maskable" icon Android crops to a circle or rounded square, so keep the logo inside its middle 80%. The name, colours and start page are in `public/manifest.webmanifest`.
@@ -170,9 +170,13 @@ Analytics sets cookies, so it only starts once a visitor agrees. When `measureme
 
 ## Audio
 
-Every Arabic letter, word and phrase has a recording in `public/audio/`, so audio works in every browser, even on devices without an Arabic voice. If a recording is missing, Hala falls back to the device's own Arabic voice.
+Every Arabic letter, word and phrase has a recording in `public/audio/`, so audio works in every browser, even on devices without an Arabic voice. If a recording is missing, Hala tries the default voice, then the device's own Arabic voice.
 
-The recordings are made on your Mac with [Piper](https://github.com/OHF-Voice/piper1-gpl), a free open-source text-to-speech tool, using its `ar_JO-kareem-medium` voice. That voice speaks formal Arabic with a Levantine accent, not Khaleeji. Single letters are read out by name (ب is read as "baa").
+The recordings are made with [Azure AI Speech](https://learn.microsoft.com/azure/ai-services/speech-service/) using its Gulf voices: a man and a woman for each of Kuwait, Bahrain, Qatar, the UAE, Oman and Saudi Arabia (listed in `src/data/voices.js`). Each voice has its own folder, like `public/audio/kw-m/` for the Kuwaiti man. Single letters are read out by name (ب is read as "baa").
+
+- **Default voice:** the Kuwaiti man. Learners can pick another country and a man or a woman under **Profile > Voice**. The choice is saved with their progress.
+- **Country words:** words tagged with countries, and the forms in "six countries" bands, are only recorded in those countries' voices, and always play in one of them: the learner's own country if it is one, otherwise the first. The learner's choice of man or woman still applies.
+- **Offline:** the service worker saves only the learner's voice (about 5 MB), and switches when they change it.
 
 **After adding or changing words**, record the new ones (it skips text that already has a recording and deletes unused files), then check everything:
 
@@ -182,16 +186,17 @@ npm run audio
 npm run check
 ```
 
-To set the tool up again on another Mac:
+The recorder needs node, macOS `afconvert` and an Azure Speech key. To set it up:
 
-```sh
-uv venv -p 3.12 .tools/venv && VIRTUAL_ENV=.tools/venv uv pip install piper-tts
-mkdir -p .tools/voices && cd .tools/voices
-curl -LO https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx
-curl -LO https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx.json
+1. In the [Azure portal](https://portal.azure.com), create a **Speech service** with the **Free F0** pricing tier. It allows 500,000 characters a month and never charges; recording all of Hala uses about 40,000. Some regions refuse new resources; North Europe works.
+2. Under the resource's **Keys and Endpoint**, copy KEY 1 and the region into a `.env` file in the project folder (git ignores it). Don't give these names a `VITE_` prefix, or the key ends up in the website.
+
+```
+AZURE_SPEECH_KEY=...
+AZURE_SPEECH_REGION=northeurope
 ```
 
-**License note:** the recordings this voice was trained on don't state a license. That's usually fine for a personal or free project, but before charging money for Hala, replace the audio with recordings from a native Gulf speaker or a licensed voice. `tools/make_audio.py` names each file after its text, so new recordings can replace these one for one.
+The free tier takes about 20 requests a minute, so the recorder sends 60 texts per request with a pause between them and cuts the audio at the pauses. Recording everything from scratch takes about half an hour.
 
 ## Problem reports
 

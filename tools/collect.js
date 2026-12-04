@@ -1,7 +1,9 @@
-/* Lists every piece of Arabic Hala can speak, into tools/say.json.
+/* Lists every piece of Arabic Hala can speak, into tools/say.json, with the countries
+   each is typical of (those are recorded only in their own countries' voices).
    make_audio.py runs this first; to run it alone: node tools/collect.js */
 import fs from 'fs';
 import T from './load-app.js';
+import {textCountries} from '../src/data/voices.js';
 
 const S = new Set(), add = t => { if (t && /[؀-ۿ]/.test(t)) S.add(t); };
 const grab = q => {
@@ -23,5 +25,6 @@ for (let lv = 0; lv < 5; lv++) for (let r = 0; r < 30; r++) {
 }
 T.HAR.forEach(v => { add(v.ar); T.HEX[v.k].forEach(x => add(x[0])); });
 T.HW.forEach(w => add(w[0]));
-fs.writeFileSync(new URL('./say.json', import.meta.url), JSON.stringify([...S]));
+const TC = textCountries(T.FLAT);
+fs.writeFileSync(new URL('./say.json', import.meta.url), JSON.stringify([...S].map(t => ({ t, c: TC.get(t) || [] }))));
 console.error('strings:', S.size);

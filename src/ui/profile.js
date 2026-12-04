@@ -7,11 +7,13 @@ import {renderCircle} from './circle.js';
 import {cookieRow} from './cookies.js';
 import {installRow,offlineStatus} from './install.js';
 import {track} from '../core/analytics.js';
+import {myVoice,say,setVoice} from '../core/audio.js';
 import {$} from '../core/dom.js';
 import {SAVMAX,goalOf,hdrStage,isDone,learned,streakNow,unitDone} from '../core/progress.js';
 import {S,save} from '../core/store.js';
-import {LM,LMS,SCC} from '../data/art.js';
+import {FLAG,LM,LMS,SCC} from '../data/art.js';
 import {FLAT,UNITS} from '../data/units.js';
+import {VOICES} from '../data/voices.js';
 import {IC,LOCK,PEN} from './icons.js';
 import {pat} from './patterns.js';
 import {wipe} from './reset.js';
@@ -51,6 +53,20 @@ const AIN='<svg viewBox="0 0 24 24"><text x="11.2" y="13.75" text-anchor="middle
 const statTile=(k,ic,n,of,label)=>`<div class="stt st-${k}"><span class="sic">${ic}</span><span class="stx"><b>${n}${of?`<small> / ${of}</small>`:''}</b><small>${label}</small></span>${of?`<span class="sbar"><i style="width:${Math.min(100,n/of*100)}%"></i></span>`:''}</div>`;
 const GOALS=[[15,'Casual'],[30,'Regular'],[50,'Serious'],[80,'Intense']];
 document.addEventListener('click',e=>{const g=e.target.closest('#v-profile [data-goal]');if(!g)return;S.goal=+g.dataset.goal;save();track('goal_set',{xp:S.goal});renderProfile()});
+/* the voice that reads Arabic: a country and a man or a woman. Words typical of a country keep that country's voice. */
+const ACCENTS=[['kw','Kuwait'],['bh','Bahrain'],['qa','Qatar'],['ae','UAE'],['om','Oman'],['sa','Saudi']];
+const PREVIEW='أهلاً وسهلاً';
+const voiceSec=()=>{const[c,sx]=myVoice().split('-');
+  return`<section class="psec"><h2>Voice</h2><p class="sub2">Who reads the Arabic to you. Words typical of one country are always read in that country’s voice.</p>
+    <div class="goals vcs" role="radiogroup" aria-label="Accent">${ACCENTS.map(([k,n])=>`<button type="button" role="radio" aria-checked="${c===k}" data-vc="${k}"><svg viewBox="0 0 30 20" aria-hidden="true">${FLAG[k]}</svg><b>${n}</b></button>`).join('')}</div>
+    <div class="goals vsx" role="radiogroup" aria-label="Man or woman">${[['m','Man'],['f','Woman']].map(([k,n])=>`<button type="button" role="radio" aria-checked="${sx===k}" data-vs="${k}"><b>${n}</b><small>${VOICES[c][k]}</small></button>`).join('')}</div>
+  </section>`};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('#v-profile [data-vc],#v-profile [data-vs]');if(!b)return;
+  const[c,sx]=myVoice().split('-'),v=(b.dataset.vc||c)+'-'+(b.dataset.vs||sx);
+  S.vc=v;S.vct=Date.now();setVoice(v);save();track('voice_set',{voice:v});renderProfile();say(PREVIEW,'',v);
+  const f=document.querySelector(`#v-profile [data-${b.dataset.vc?'vc':'vs'}][aria-checked=true]`);f&&f.focus({preventScroll:true});
+});
 function renderProfile(){
   const doneN=FLAT.filter(isDone).length,dia=FLAT.reduce((a,s)=>a+(S.done[s.id]||0),0),ln=learned().size;
   const last=hdrStage();
@@ -82,6 +98,7 @@ function renderProfile(){
     <div class="goals" role="radiogroup" aria-label="Daily goal">${GOALS.map(([v,n])=>`<button type="button" role="radio" aria-checked="${goalOf()===v}" data-goal="${v}"><b>${n}</b><small>${v} XP a day</small></button>`).join('')}</div>
     <div class="savers">${IC.fire}<div><b>${S.sav??0} of ${SAVMAX} streak savers</b><small>A streak saver keeps your streak going if you miss a day. You earn one for every 7 days in a row.</small></div></div>
   </section>
+  ${voiceSec()}
   <section class="psec"><h2>Account</h2>
     <div class="pcard">
       <div class="prow"><label for="p-nin">Name</label><form id="p-nform"><input id="p-nin" maxlength="60" autocomplete="name"><button class="btn ghost" type="submit">Save</button></form></div>

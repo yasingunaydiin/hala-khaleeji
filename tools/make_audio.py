@@ -1,22 +1,33 @@
-"""Records every Arabic letter, word and phrase in Hala with the Piper voice
-and saves them as audio/<id>.m4a. Rerun after adding or changing words:
+"""Records every Arabic letter, word and phrase in Hala with Azure's Gulf voices and saves
+them as public/audio/<voice>/<id>.m4a, one folder per voice (kw-m, kw-f, bh-m ... see
+src/data/voices.js). Rerun after adding or changing words:
 
-    .tools/venv/bin/python tools/make_audio.py
+    npm run audio
 
-Existing files are kept, so only new text is recorded. Needs node, macOS afconvert,
-and the voice in .tools/voices (see README, "Audio").
+Text typical of some countries (tools/say.json, made by tools/collect.js) is recorded only in
+those countries' voices; everything else in all twelve. Existing files are kept, so only new
+text is recorded, and files no longer used are deleted.
+
+Needs node, macOS afconvert, and AZURE_SPEECH_KEY and AZURE_SPEECH_REGION in .env (see
+DEVELOPING.md, "Audio"). Uses only the Python standard library.
 """
-import json, os, re, subprocess, sys, tempfile, wave
+import array, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request, wave
 from pathlib import Path
-
-import numpy as np
+from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parent.parent
-MODEL = ROOT / ".tools/voices/ar_JO-kareem-medium.aligned.onnx"  # with timing output, see README
 OUT = ROOT / "public/audio"
-SPEED = 1.2  # >1 is slower, easier for learners
 
-# A letter on its own is read out by name.
+# keep in step with src/data/voices.js
+VOICES = {"kw": ("ar-KW", "Noura", "Fahed"), "bh": ("ar-BH", "Laila", "Ali"), "qa": ("ar-QA", "Amal", "Moaz"),
+          "ae": ("ar-AE", "Fatima", "Hamdan"), "om": ("ar-OM", "Aysha", "Abdullah"), "sa": ("ar-SA", "Zariyah", "Hamed")}
+RATE = "-10%"         # a little slower than normal speech, easier for learners
+BITRATE = "32000"     # AAC in .m4a: plays in every browser
+CHUNK = 60            # texts per request; the free tier allows about 20 requests a minute
+GAP_MS = 1500         # silence put between texts in one request, then cut at
+WAIT = 3.2            # seconds between requests
+
+# A letter on its own, or one of its joined shapes (ـبـ), is read out by name.
 NAMES = {"ا": "أَلِف", "أ": "أَلِف", "ب": "باء", "ت": "تاء", "ث": "ثاء", "ج": "جيم", "ح": "حاء",
          "خ": "خاء", "د": "دال", "ذ": "ذال", "ر": "راء", "ز": "زاي", "س": "سين", "ش": "شين",
          "ص": "صاد", "ض": "ضاد", "ط": "طاء", "ظ": "ظاء", "ع": "عين", "غ": "غين", "ف": "فاء",
@@ -24,7 +35,7 @@ NAMES = {"ا": "أَلِف", "أ": "أَلِف", "ب": "باء", "ت": "تاء",
 
 
 def audio_id(text: str) -> str:
-    """FNV-1a over UTF-16 code units; must match audioId() in index.html."""
+    """FNV-1a over UTF-16 code units; must match audioId() in src/core/audio.js."""
     h = 0x811C9DC5
     data = text.encode("utf-16-le")
     for i in range(0, len(data), 2):
@@ -33,74 +44,133 @@ def audio_id(text: str) -> str:
     return format(h, "08x")
 
 
-FILLER = "، ثُمَّ"  # recorded after each text, then cut off: the voice clips the last sound of a clip
-PAD_START, PAD_END, FADE = 0.15, 0.25, 0.03  # seconds
+def spoken(text: str) -> str:
+    return NAMES.get(text.replace("ـ", ""), text)
 
 
-# A lone letter with a short vowel (سِ) is read by the voice as the letter's name ("seen"),
-# so these syllables are given to it as sounds instead of text.
-CONS = {"ب": "b", "ت": "t", "د": "d", "ر": "r", "س": "s", "ك": "k", "م": "m", "ن": "n", "ل": "l", "ف": "f",
-        "ج": "ʒ", "ه": "h", "و": "w", "ي": "j", "ح": "ħ", "ع": "ʕ", "ق": "q", "ش": "ʃ", "ز": "z", "ذ": "ð", "ث": "θ"}
-VOWEL = {"\u064e": "a", "\u064f": "u", "\u0650": "i"}
+def env() -> tuple[str, str]:
+    vals = dict(os.environ)
+    f = ROOT / ".env"
+    if f.exists():
+        for line in f.read_text().splitlines():
+            m = re.match(r"\s*([A-Z_]+)\s*=\s*(.*?)\s*$", line)
+            if m:
+                vals.setdefault(m[1], m[2].strip("'\""))
+    key, region = vals.get("AZURE_SPEECH_KEY"), vals.get("AZURE_SPEECH_REGION")
+    if not key or not region:
+        sys.exit("Put AZURE_SPEECH_KEY and AZURE_SPEECH_REGION in .env first (see DEVELOPING.md, Audio).")
+    return key, region
 
 
-def syllable(text: str):
-    if len(text) == 2 and text[0] in CONS and text[1] in VOWEL:
-        return f"[[ {CONS[text[0]]}ˈ{VOWEL[text[1]]} , θˈumma ]]"
-    return None
+LAST = [0.0]
 
 
-def record(voice, cfg, text: str):
-    """Returns (samples, rate) for text, ending naturally rather than clipped."""
-    spoken = syllable(text) or re.sub(r"[؟?.!،,\s]+$", "", text) + FILLER
-    chunks = list(voice.synthesize(spoken, syn_config=cfg, include_alignments=True))
-    parts = [c.audio_int16_array for c in chunks[:-1]]
-    last = chunks[-1]
-    al = last.phoneme_alignments
-    audio = last.audio_int16_array
-    if al:
-        commas = [i for i, a in enumerate(al) if a.phoneme == ","]
-        if commas:
-            end = int(sum(a.num_samples for a in al[: commas[-1] + 1]))
-            audio = audio[:end]
-    audio = audio.astype(np.float32)
-    rate = last.sample_rate
-    n = min(len(audio), int(rate * FADE))
-    if n:
-        audio[-n:] *= np.linspace(1, 0, n)
-    parts.append(audio.astype(np.int16))
-    out = np.concatenate([np.zeros(int(rate * PAD_START), np.int16), *[p.astype(np.int16) for p in parts],
-                          np.zeros(int(rate * PAD_END), np.int16)])
-    return out, rate
+def synth(key: str, region: str, voice: str, texts: list[str]) -> bytes:
+    """One request: the texts in order with silence between them. Returns 24 kHz 16-bit mono PCM."""
+    c, s = voice.split("-")
+    loc, f, m = VOICES[c]
+    name = f"{loc}-{f if s == 'f' else m}Neural"
+    gap = f'<break time="{GAP_MS}ms"/>'
+    body = gap.join(f"<p>{escape(spoken(t))}</p>" for t in texts)
+    ssml = (f'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="{loc}">'
+            f'<voice name="{name}"><prosody rate="{RATE}">{gap}{body}{gap}</prosody></voice></speak>')
+    for attempt in range(6):
+        time.sleep(max(0.0, LAST[0] + WAIT - time.time()))
+        LAST[0] = time.time()
+        req = urllib.request.Request(
+            f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1", ssml.encode(),
+            {"Ocp-Apim-Subscription-Key": key, "Content-Type": "application/ssml+xml",
+             "X-Microsoft-OutputFormat": "raw-24khz-16bit-mono-pcm", "User-Agent": "hala-make-audio"})
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 502, 503, 504):
+                time.sleep(int(e.headers.get("Retry-After") or 0) or 10 * (attempt + 1))
+                continue
+            sys.exit(f"Azure said {e.code}: {e.read()[:300]!r}")
+        except urllib.error.URLError:
+            time.sleep(10 * (attempt + 1))
+    sys.exit("Azure did not answer after several tries; run it again later.")
+
+
+RATE_HZ = 24000
+FRAME = RATE_HZ // 100  # 10 ms
+
+
+def segments(pcm: bytes) -> list[array.array]:
+    """Cuts the speech out between the long silences."""
+    a = array.array("h", pcm)
+    loud = [max(map(abs, a[i:i + FRAME]), default=0) > 300 for i in range(0, len(a), FRAME)]
+    min_gap = int(GAP_MS * 0.6 / 10)
+    out, start, quiet = [], None, 0
+    for i, on in enumerate(loud + [False] * (min_gap + 1)):
+        if on:
+            if start is None:
+                start = i
+            quiet = 0
+        elif start is not None:
+            quiet += 1
+            if quiet > min_gap:
+                end = i - quiet + 1
+                lo, hi = max(0, (start - 4) * FRAME), min(len(a), (end + 8) * FRAME)
+                out.append(a[lo:hi])
+                start, quiet = None, 0
+    return out
+
+
+def save(clip: array.array, path: Path, tmp: Path) -> None:
+    clip = array.array("h", clip)
+    n = min(len(clip), RATE_HZ * 30 // 1000)  # short fade-out
+    for i in range(n):
+        clip[len(clip) - n + i] = int(clip[len(clip) - n + i] * (1 - i / n))
+    pad = lambda sec: array.array("h", bytes(int(RATE_HZ * sec) * 2))
+    wav = tmp / "a.wav"
+    with wave.open(str(wav), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE_HZ)
+        w.writeframes((pad(0.15) + clip + pad(0.25)).tobytes())
+    path.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", "-b", BITRATE, str(wav), str(path)], check=True)
 
 
 def main() -> None:
     subprocess.run(["node", str(ROOT / "tools/collect.js")], check=True)
     texts = json.loads((ROOT / "tools/say.json").read_text())
-    OUT.mkdir(exist_ok=True)
-    todo = [t for t in texts if not (OUT / f"{audio_id(t)}.m4a").exists()]
-    print(f"{len(texts)} texts, {len(todo)} to record")
-    if todo:
-        from piper import PiperVoice, SynthesisConfig
-        voice = PiperVoice.load(str(MODEL))
-        cfg = SynthesisConfig(length_scale=SPEED, noise_scale=0.4, noise_w_scale=0.5)  # steadier
-        with tempfile.TemporaryDirectory() as tmp:
-            for n, t in enumerate(todo, 1):
-                spoken = NAMES.get(t, t)
-                wav = Path(tmp) / "a.wav"
-                pcm, rate = record(voice, cfg, spoken)
-                with wave.open(str(wav), "wb") as w:
-                    w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate)
-                    w.writeframes(pcm.tobytes())
-                subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", "-b", "40000", str(wav),
-                                str(OUT / f"{audio_id(t)}.m4a")], check=True)
-                print(f"  {n}/{len(todo)} {t}", flush=True)
-    keep = {f"{audio_id(t)}.m4a" for t in texts}
-    stale = [f for f in OUT.glob("*.m4a") if f.name not in keep]
-    for f in stale:
-        f.unlink()
-    if stale:
-        print(f"removed {len(stale)} unused files")
+    voices = [f"{c}-{s}" for c in VOICES for s in ("m", "f")]
+    want = {v: [x["t"] for x in texts if not x["c"] or v.split("-")[0] in x["c"]] for v in voices}
+    todo = {v: [t for t in ts if not (OUT / v / f"{audio_id(t)}.m4a").exists()] for v, ts in want.items()}
+    total = sum(map(len, todo.values()))
+    print(f"{len(texts)} texts, {total} recordings to make across {len(voices)} voices")
+    key, region = env() if total else ("", "")
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        for v in voices:
+            ts = todo[v]
+            for i in range(0, len(ts), CHUNK):
+                part = ts[i:i + CHUNK]
+                segs = segments(synth(key, region, v, part))
+                if len(segs) != len(part):  # a cut went wrong: record these one by one instead
+                    print(f"  {v}: {len(segs)} pieces for {len(part)} texts, recording them one at a time")
+                    segs = []
+                    for t in part:
+                        one = segments(synth(key, region, v, [t]))
+                        segs.append(max(one, key=len) if one else array.array("h"))
+                for t, clip in zip(part, segs):
+                    if len(clip):
+                        save(clip, OUT / v / f"{audio_id(t)}.m4a", tmp)
+                    else:
+                        print(f"  {v}: no sound for {t}")
+                print(f"  {v}: {min(i + CHUNK, len(ts))}/{len(ts)}", flush=True)
+    removed = 0
+    for f in OUT.glob("*.m4a"):  # recordings from before there were voice folders
+        f.unlink(); removed += 1
+    for v in voices:
+        keep = {f"{audio_id(t)}.m4a" for t in want[v]}
+        for f in (OUT / v).glob("*.m4a"):
+            if f.name not in keep:
+                f.unlink(); removed += 1
+    if removed:
+        print(f"removed {removed} unused files")
 
 
 if __name__ == "__main__":

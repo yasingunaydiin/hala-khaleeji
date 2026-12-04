@@ -1,23 +1,41 @@
-/* Hala's service worker: keeps the whole app and every recording on the device, so it
+/* Hala's service worker: keeps the whole app and the recordings on the device, so it
    works offline. The build (vite.config.js) fills in FILES and VERSION;
-   a new deploy changes VERSION, which downloads the new files and drops the old ones. */
+   a new deploy changes VERSION, which downloads the new files and drops the old ones.
+   Recordings come in one folder per voice (audio/kw-m/...); only the learner's voice is kept,
+   with the country voices of their sex for words typical of a country. The page says which voice. */
 const VERSION='__VERSION__';
 const FILES=__FILES__;
-const CACHE='hala-'+VERSION,FONTS='hala-fonts';
+const CACHE='hala-'+VERSION,FONTS='hala-fonts',PREF='hala-voice';
 const AUDIO=FILES.filter(f=>f.startsWith('/audio/')),SHELL=FILES.filter(f=>!f.startsWith('/audio/'));
+const DEFAULT='kw-m';
+
+/* the recordings one voice needs: its own folder, plus clips that only exist in other countries' folders of the same sex */
+function audioFor(v){
+  const sx=v.split('-')[1],own=new Set(AUDIO.filter(f=>f.split('/')[2]===v).map(f=>f.split('/')[3]));
+  return AUDIO.filter(f=>{const[,,d,id]=f.split('/');return d===v||(d.endsWith('-'+sx)&&!own.has(id))});
+}
+const getVoice=async()=>{try{const r=await (await caches.open(PREF)).match('/voice');const v=r&&await r.text();return v&&AUDIO.some(f=>f.split('/')[2]===v)?v:DEFAULT}catch(e){return DEFAULT}};
+/* download what is missing a few at a time (one that fails doesn't stop the rest), then drop other voices */
+let LOADING=Promise.resolve();
+const loadVoice=v=>LOADING=LOADING.then(async()=>{
+  const c=await caches.open(CACHE),want=audioFor(v),keep=new Set(want);
+  const have=new Set((await c.keys()).map(k=>new URL(k.url).pathname));
+  const miss=want.filter(f=>!have.has(f));
+  for(let i=0;i<miss.length;i+=24){if(await getVoice()!==v)return;await Promise.allSettled(miss.slice(i,i+24).map(f=>c.add(f)))}
+  for(const f of have)if(f.startsWith('/audio/')&&!keep.has(f))await c.delete(f);
+});
 
 self.addEventListener('install',e=>{
   e.waitUntil((async()=>{
     const c=await caches.open(CACHE);
     await c.addAll(SHELL);
-    /* recordings: a few at a time, and one that fails to download doesn't stop the rest */
-    for(let i=0;i<AUDIO.length;i+=24)await Promise.allSettled(AUDIO.slice(i,i+24).map(f=>c.add(f)));
+    await loadVoice(await getVoice());
     await self.skipWaiting();
   })());
 });
 self.addEventListener('activate',e=>{
   e.waitUntil((async()=>{
-    for(const k of await caches.keys())if(k.startsWith('hala-')&&k!==CACHE&&k!==FONTS)await caches.delete(k);
+    for(const k of await caches.keys())if(k.startsWith('hala-')&&k!==CACHE&&k!==FONTS&&k!==PREF)await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -55,9 +73,15 @@ self.addEventListener('fetch',e=>{
   })());
 });
 
-/* the profile asks how much is saved for offline use */
+/* the page says which voice the learner uses; the profile asks how much is saved for offline use */
 self.addEventListener('message',e=>{
-  if(!e.data||e.data.q!=='status'||!e.ports[0])return;
-  caches.open(CACHE).then(c=>c.keys()).then(ks=>{const have=new Set(ks.map(k=>new URL(k.url).pathname));
-    e.ports[0].postMessage({audio:AUDIO.filter(f=>have.has(f)).length,total:AUDIO.length,shell:SHELL.every(f=>have.has(f))})});
+  const d=e.data||{};
+  if(d.q==='voice'&&typeof d.v==='string'){
+    const v=AUDIO.some(f=>f.split('/')[2]===d.v)?d.v:DEFAULT;
+    e.waitUntil(caches.open(PREF).then(c=>c.put('/voice',new Response(v))).then(()=>loadVoice(v)));
+    return;
+  }
+  if(d.q!=='status'||!e.ports[0])return;
+  Promise.all([getVoice(),caches.open(CACHE).then(c=>c.keys())]).then(([v,ks])=>{const have=new Set(ks.map(k=>new URL(k.url).pathname)),want=audioFor(v);
+    e.ports[0].postMessage({audio:want.filter(f=>have.has(f)).length,total:want.length,shell:SHELL.every(f=>have.has(f))})});
 });
