@@ -91,6 +91,16 @@ service cloud.firestore {
             && request.resource.data.app.hasOnly(['ios', 'android'])))
         && request.resource.data.at == request.time;
     }
+    // When each learner made their account (src/account/joined.js): written once by the learner, never changed;
+    // each learner can read their own (to see it is there); only the admin can read them all, for the "new learners" counts.
+    match /joined/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || request.auth.uid == 'IsOW7gxWOzbLwftw9asEIxqu5h22');
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['made', 'at'])
+        && request.resource.data.made is int
+        && request.resource.data.at == request.time;
+    }
     // Everything else is closed.
     match /{document=**} {
       allow read, write: if false;

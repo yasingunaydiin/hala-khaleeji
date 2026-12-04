@@ -3,6 +3,7 @@ import {errText,msg,setMode} from './authView.js';
 import {forgetMe,publish} from './circle.js';
 import {forgetWants} from './wants.js';
 import {flushAsks,forgetAsks,noteHome} from './asks.js';
+import {forgetJoined,noteJoined} from './joined.js';
 import {auth,db,firebase} from './firebase.js';
 import {KEY,LKEY,S,blank,merge,readLocal,save,setLKey,setS} from '../core/store.js';
 import {render} from '../ui/router.js';
@@ -29,7 +30,7 @@ function cloudSave(){
   },700);
 }
 async function onUser(u){
-  ME=u;setLKey(KEY+':'+u.uid);flushAsks(u.uid).catch(()=>{});noteHome(u.uid);try{localStorage.setItem(HKEY,'1')}catch(e){}
+  ME=u;setLKey(KEY+':'+u.uid);flushAsks(u.uid).catch(()=>{});noteHome(u.uid);noteJoined(u);try{localStorage.setItem(HKEY,'1')}catch(e){}
   let st=merge(readLocal(LKEY),null);
   const guest=readLocal(KEY);
   if(guest){st=merge(st,guest)}
@@ -58,7 +59,8 @@ async function deleteAccount(){
   try{
     await forgetMe(u.uid);
     try{await forgetWants(u.uid)}catch(e){}
-    try{await forgetAsks(u.uid)}catch(e){}   /* a missing vote, or rules not yet published, must not block deleting the account */
+    try{await forgetAsks(u.uid)}catch(e){}
+    try{await forgetJoined(u.uid)}catch(e){}   /* a missing vote, or rules not yet published, must not block deleting the account */
     await db.collection('progress').doc(u.uid).delete();
     await u.delete();
     try{localStorage.removeItem(KEY+':'+u.uid)}catch(e){}

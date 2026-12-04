@@ -130,6 +130,13 @@
 .atiles div{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
 .atiles b{display:block;font-size:22px}
 .atiles small{color:var(--mut);font-size:13px}
+.atiles .up{color:var(--ok);font-weight:600}
+/* new learners per day: a small column chart, today on the right */
+.ajoin{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;align-items:end;height:120px;margin:6px 0 4px}
+.ajoin div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;min-width:0}
+.ajoin i{display:block;width:100%;min-height:2px;border-radius:3px 3px 0 0;background:var(--gold)}
+.ajoin b{font-size:12px;line-height:1}
+.ajoin small{font-size:11px;color:var(--mut);white-space:nowrap}
 .arows{display:grid;gap:6px;margin-top:8px}
 .arows div{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 34px;align-items:center;gap:10px;font-size:14px}
 .arows span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
