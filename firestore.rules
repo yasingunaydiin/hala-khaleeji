@@ -10,9 +10,11 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['state', 'updatedAt'])
         && request.resource.data.state is map;
     }
-    // Anyone can send a problem report from a lesson. Nobody can read, change
-    // or delete reports from the app; read them in the Firebase console.
+    // Anyone can send a problem report from a lesson. Only the admin can read or delete them;
+    // nobody can change them.
     match /reports/{id} {
+      // Only the admin (admin in src/config.js) can read them, on their profile, and delete them when dealt with.
+      allow read, delete: if request.auth != null && request.auth.uid == 'IsOW7gxWOzbLwftw9asEIxqu5h22';
       allow create: if request.resource.data.keys().hasOnly(['uid', 'kind', 'note', 'lesson', 'question', 'answer', 'picked', 'at', 'page'])
         && request.resource.data.kind is string && request.resource.data.kind.size() <= 40
         && request.resource.data.note is string && request.resource.data.note.size() <= 1000
