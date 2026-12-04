@@ -5,7 +5,7 @@ import {ME,cloudSave,myName,syncState} from '../account/session.js';
 import {deleteSheet,mailSheet,pwSheet} from './accountEdit.js';
 import {adminData,adminReports,reportDone} from '../account/admin.js';
 import {isAdmin} from '../account/wants.js';
-import {askTally,learnerStats,wantTally} from '../core/stats.js';
+import {askTally,joinTally,learnerStats,wantTally} from '../core/stats.js';
 import {myApps,setApp} from '../account/asks.js';
 import {renderCircle} from './circle.js';
 import {cookieRow} from './cookies.js';
@@ -181,20 +181,23 @@ let ADM=null;
 async function adminBox(fresh){
   const el=()=>document.getElementById('p-adm');
   if(fresh||!ADM){
-    try{const d=await adminData();ADM={T:learnerStats(d.states),W:wantTally(d.votes),A:askTally(d.asks)}}
+    try{const d=await adminData();ADM={T:learnerStats(d.states),W:wantTally(d.votes),A:askTally(d.asks),J:joinTally(d.made)}}
     catch(e){const x=el();if(x)x.innerHTML='<p class="meta">Couldn’t load the totals. Check that the latest firestore.rules are published.</p>';return}
   }
   const x=el();if(!x)return;
-  const{T,W,A}=ADM,pc=n=>T.n?Math.round(n/T.n*100):0;
+  const{T,W,A,J}=ADM,pc=n=>T.n?Math.round(n/T.n*100):0;
   const tile=(n,l,sub='')=>`<div><b>${n}</b><small>${l}${sub?`<br>${sub}`:''}</small></div>`;
   const bar=(n,of)=>`<span class="abar"><i style="width:${of?Math.max(2,n/of*100):0}%"></i></span>`;
   const top=Math.max(1,...T.furthest.map(f=>f.n));
   const soon=LEVELS.filter(l=>!UNITS.some(u=>u.lv===l.id));
   x.innerHTML=`<div class="atiles">
-      ${tile(T.n,'Learners')}${tile(T.started,'Started',`${pc(T.started)}% finished a band`)}
+      ${tile(T.n,'Learners',J.total?`<span class="up">+${J.today} today</span> · +${J.week} this week`:'')}${tile(T.started,'Started',`${pc(T.started)}% finished a band`)}
       ${tile(T.active1,'Active today','or yesterday')}${tile(T.active7,'Active this week')}
       ${tile(T.medXP,'Median XP',`highest ${T.maxXP}`)}${tile(T.medBands,'Median bands',`of ${T.bandsTotal}`)}
     </div>
+    <h3>New learners</h3><p class="meta">Accounts made each day, the last two weeks. Yesterday +${J.yesterday} · last 30 days +${J.month}.</p>
+    <div class="ajoin">${J.days.map((x,i)=>{const top=Math.max(1,...J.days.map(y=>y.n)),dt=new Date(x.d);
+      return`<div title="${dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}: ${x.n}"><b>${x.n||''}</b><i style="height:calc((100% - 32px) * ${x.n/top})"></i><small>${i===J.days.length-1?'Today':dt.toLocaleDateString('en-GB',{day:'numeric'})}</small></div>`}).join('')}</div>
     <h3>Where learners are</h3><p class="meta">Each learner’s furthest finished band, by unit.</p>
     <div class="arows">${T.furthest.map(f=>`<div><span>${f.lv?f.lv+' · ':''}${f.t}</span>${bar(f.n,top)}<b>${f.n}</b></div>`).join('')||'<p class="meta">Nobody has finished a band yet.</p>'}</div>
     <h3>Units</h3><p class="meta">Started, wove every band, passed the test. Open a unit to see each band.</p>

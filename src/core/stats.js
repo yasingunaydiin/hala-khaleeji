@@ -51,6 +51,16 @@ const askTally=docs=>({
   android:docs.filter(d=>(d.app||[]).includes('android')).length,
   either:docs.filter(d=>(d.app||[]).length).length,
 });
+/* new learners: account creation times (ms, joined/{uid}) counted by local day. days: the last n days, oldest first */
+function joinTally(made,n=14){
+  const day=t=>{const d=new Date(t);d.setHours(0,0,0,0);return+d};
+  const today=day(Date.now()),c=new Map();
+  made.forEach(t=>{const d=day(t);c.set(d,(c.get(d)||0)+1)});
+  const ago=k=>{const d=new Date(today);d.setDate(d.getDate()-k);return+d};
+  const since=k=>made.filter(t=>day(t)>=ago(k)).length;
+  return{total:made.length,today:c.get(today)||0,yesterday:c.get(ago(1))||0,week:since(6),month:since(29),
+    days:Array.from({length:n},(_,i)=>{const d=ago(n-1-i);return{d,n:c.get(d)||0}})};
+}
 const wantTally=lists=>{const c={};lists.forEach(lv=>(lv||[]).forEach(l=>{c[l]=(c[l]||0)+1}));return c};
 
-export {askTally,learnerStats,wantTally};
+export {askTally,joinTally,learnerStats,wantTally};

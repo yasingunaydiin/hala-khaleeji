@@ -6,12 +6,13 @@ import CFG from '../config.js';
 
 /* everyone's progress, votes and home screen asks, leaving out the admin's own (src/core/stats.js turns them into totals) */
 async function adminData(){
-  const[p,w,a]=await Promise.all([db.collection('progress').get(),db.collection('wants').get(),db.collection('asks').get()]);
-  const states=[],votes=[],asks=[];
+  const[p,w,a,j]=await Promise.all([db.collection('progress').get(),db.collection('wants').get(),db.collection('asks').get(),db.collection('joined').get().catch(()=>[])]);   /* the joined dates are extra: if they can't be read, the rest still shows */
+  const states=[],votes=[],asks=[],made=[];
   p.forEach(d=>{const x=d.data();if(d.id!==CFG.admin&&x&&x.state)states.push(x.state)});
   w.forEach(d=>{if(d.id!==CFG.admin)votes.push(d.data().lv||[])});
   a.forEach(d=>{if(d.id!==CFG.admin)asks.push(d.data())});
-  return{states,votes,asks};
+  j.forEach(d=>{if(d.id!==CFG.admin&&+d.data().made)made.push(+d.data().made)});
+  return{states,votes,asks,made};
 }
 /* the newest problem reports; done() deletes one once it has been dealt with */
 async function adminReports(n=50){
