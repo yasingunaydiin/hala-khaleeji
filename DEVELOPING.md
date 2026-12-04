@@ -23,7 +23,7 @@ firestore.rules         database security rules
 firebase.json           Firebase Hosting and rules config
 ```
 
-Course content lives in `src/data/`: A0 in `units.js`, A1 in `units-a1.js`, A2 in `units-a2.js`. Each band is a short list written with the helpers in `src/data/fmt.js`, which explains every format. A band can have:
+Course content lives in `src/data/`: A0 in `units.js`, A1 in `units-a1.js`, A2 in `units-a2.js`, B1 in `units-b1.js`. Each band is a short list written with the helpers in `src/data/fmt.js`, which explains every format. A band can have:
 
 | Field | What it adds |
 |---|---|
@@ -118,7 +118,7 @@ Learners can add friends and see each other's streak, XP and rug, on the profile
 
 ## Levels and tests
 
-The course is split into levels, A0 (Beginner), then A1 to C2, listed in `src/data/levels.js`. A0, A1 and A2 have units. Each level's units sit in their own file and are marked with `lv`; a level with no units shows as "Coming soon".
+The course is split into levels, A0 (Beginner), then A1 to C2, listed in `src/data/levels.js`. A0, A1, A2 and B1 have units. Each level's units sit in their own file and are marked with `lv`; a level with no units shows as "Coming soon".
 
 - **Side trips:** a unit with `free: 1` (like "Around the Gulf") opens at any time and never blocks the next unit or level.
 

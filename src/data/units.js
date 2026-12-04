@@ -3,6 +3,7 @@ import {V} from './fmt.js';
 import {LET} from './letters.js';
 import {A1} from './units-a1.js';
 import {A2} from './units-a2.js';
+import {B1} from './units-b1.js';
 
 const UNITS=[
 {t:'The alphabet',ar:'الحروف',c:'#b3261e',sc:'kw',tip:'Arabic is written right to left. Most letters join the next letter and change shape to do it; the Letters tab shows all four shapes. Six letters (ا د ذ ر ز و) never join the letter after them.',st:[
@@ -165,7 +166,7 @@ const UNITS=[
 طيب;ṭayyib;okay;;-
 كيفك؟;kaifak?;how are you?;`)}]}
 ];
-UNITS.push(...A1,...A2);
+UNITS.push(...A1,...A2,...B1);
 /* six-country bands: each different form of a word becomes an item (for audio, matching and tests) */
 UNITS.forEach(u=>u.st.forEach(s=>{
   if(s.six)s.items=s.six.flatMap(c=>{const seen=new Map();for(const[k,f]of Object.entries(c.forms)){if(!seen.has(f.ar))seen.set(f.ar,{ar:f.ar,tr:f.tr,en:c.en,cs:[]});seen.get(f.ar).cs.push(k)}return[...seen.values()]});

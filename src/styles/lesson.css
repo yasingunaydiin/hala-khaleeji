@@ -119,6 +119,17 @@
 .pl small{color:var(--acc);font-size:14px;text-align:left;direction:ltr}
 .pl em{display:none;font-style:normal;color:var(--mut);font-size:14px;text-align:left;direction:ltr}
 .pass.en .pl em{display:block}
+.card.talk .note{text-align:center}
+.tplay{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto;min-width:240px}
+.tplay svg{width:22px;height:22px}
+.tplay.on{box-shadow:0 0 0 3px var(--gold)}
+.talkq{text-align:center;background:transparent;border:0;padding:0}
+.talkq .tplay{margin:0 auto}
+.twords summary{cursor:pointer;font-weight:600;text-align:center;margin:6px 0}
+.tl b{font-size:13px;color:var(--mut);text-align:right}
+.tl.tl-A{background:linear-gradient(90deg,transparent,var(--wool))}
+.tl.now{outline:2px solid var(--gold);outline-offset:-2px;border-radius:6px}
+.big .gap{display:inline-block;min-width:2.2em;border-bottom:3px solid var(--gold);margin:0 .15em}
 .card .linkb.entog{border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;color:var(--ink);min-height:44px;margin:6px auto 0;display:block;font-size:15px}
 .again{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 12px;background:var(--wool)}
 .again summary{cursor:pointer;font-weight:600;font-size:14px}

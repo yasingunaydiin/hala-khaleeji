@@ -31,8 +31,12 @@ const chatQs=st=>(st.chat||[]).map(c=>({y:'mcq',p:'Choose your reply',ctx:[c.the
 /* "What would you say?": a situation, answered with one of the band's words */
 const askQs=st=>(st.ask||[]).map(a=>{const it=st.items.find(x=>x.ar===a.ans);if(!it)throw new Error(`${st.n}: "${a.ans}" is not one of the band's items`);
   return{y:'mcq',rk:st.id+'~'+a.ans,p:a.p,say:a.ans,opts:uniqOpts(it,st.items,x=>({k:x.ar,a:x.ar,ar:1,sm:x.ar.length>6,b:x.tr})),ans:a.ans,show:a.ans}});
-/* questions about a reading passage or a typed message, with English answers */
-const readQs=st=>(st.qs||[]).map(x=>({y:'mcq',p:x.p,big:x.msg||'',lat:!!x.msg,pass:st.read,opts:sh([x.ans,...x.wrong].map(t=>({k:t,a:t}))),ans:x.ans,show:x.ans}));
+/* questions about a reading passage, a conversation (talk) or a typed message, with English answers */
+const readQs=st=>(st.qs||[]).map(x=>({y:'mcq',p:x.p,big:x.msg||'',lat:!!x.msg,pass:st.read,talk:st.talk&&{lines:st.talk,who:st.who},opts:sh([x.ans,...x.wrong].map(t=>({k:t,a:t}))),ans:x.ans,show:x.ans}));
+/* fill the gap: pick the word (often a verb form) that completes the sentence; the whole sentence is spoken after */
+const gapHtml=s=>s.replace('___','<span class="gap" aria-label="blank">\u2003\u2003</span>');
+const fillQs=st=>(st.fill||[]).map(f=>({y:'mcq',p:'Fill the gap',big:gapHtml(f.s),bw:1,ph:1,s:`“${f.en}”`,say:f.full,
+  opts:sh([f.ans,...f.wrong].map(a=>({k:a,a,ar:1,sm:a.length>6}))),ans:f.ans,show:f.full}));
 /* WhatsApp Arabic: the same word in Arabic script and typed in Latin letters (it.az) */
 function azQs(it,st){
   const pool=st.pool,oZ=x=>({k:x.az,a:x.az});
@@ -60,7 +64,7 @@ const sixPairs=st=>{const seen=new Set(),out=[];for(const it of sh(st.items))if(
 /* every question a band can ask (used by lessons and by unit tests) */
 function bandQs(st){
   if(st.six)return st.six.flatMap(c=>{const{how,where}=sixQs(st,c);return[...how,...where]});
-  return[...st.items.flatMap(it=>st.m==='az'?azQs(it,st):vq(it,st)),...chatQs(st),...askQs(st),...readQs(st)];
+  return[...st.items.flatMap(it=>st.m==='az'?azQs(it,st):vq(it,st)),...chatQs(st),...askQs(st),...readQs(st),...fillQs(st)];
 }
 function buildLesson(st,pr){
   const isL=st.k==='L',out=[];let rest=[];
@@ -71,8 +75,9 @@ function buildLesson(st,pr){
   }
   const qf=isL?l=>[qName(l),qSound(l),qWord(l),...(CANSAY?[qLisL(l)]:[])]:it=>st.m==='az'?azQs(it,st):vq(it,st);
   if(st.rev){const ls=sh(LET);return[...ls.slice(0,12).map(l=>sh(qf(l))[0]),{y:'match',pairs:ls.slice(12,17).map(l=>[l.ar,l.nm])}]}
-  /* a reading band starts with the passage and the questions about it */
+  /* a reading band starts with the passage and the questions about it; a listening band with the conversation */
   if(st.read){out.push({y:'intro',pass:st.read,title:st.n},...readQs(st))}
+  if(st.talk){out.push({y:'intro',talk:{lines:st.talk,who:st.who},title:st.n},...readQs(st))}
   const items=isL?[...st.L].map(c=>LBY[c]):sh(st.items).slice(0,6);
   const firstUse=isL?items:st.items.slice(0,6);
   for(let i=0;i<firstUse.length;i+=2){
@@ -82,7 +87,7 @@ function buildLesson(st,pr){
   }
   if(st.P)rest=[...rest.filter(q=>q.y==='build'),...rest.filter(q=>q.y!=='build')];
   else rest=sh(rest);
-  const ex=isL?[]:[...sh([...chatQs(st),...askQs(st)]).slice(0,4),...(st.read?[]:readQs(st))];
+  const ex=isL?[]:[...sh([...chatQs(st),...askQs(st)]).slice(0,4),...sh(fillQs(st)).slice(0,4),...(st.read||st.talk?[]:readQs(st))];
   out.push(...sh([...ex,...rest.slice(0,Math.max(3,(pr?9:7)+2-ex.length))]));
   const mp=sh(isL?items:st.items).slice(0,5);
   out.push({y:'match',pairs:mp.map(x=>isL?[x.ar,x.nm]:[x.ar,x[st.m]])});

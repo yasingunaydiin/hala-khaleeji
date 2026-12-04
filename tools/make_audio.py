@@ -24,7 +24,7 @@ VOICES = {"kw": ("ar-KW", "Noura", "Fahed"), "bh": ("ar-BH", "Laila", "Ali"), "q
 RATE = "-10%"         # a little slower than normal speech, easier for learners
 BITRATE = "32000"     # AAC in .m4a: plays in every browser
 CHUNK = 60            # texts per request; the free tier allows about 20 requests a minute
-GAP_MS = 1500         # silence put between texts in one request, then cut at
+GAP_MS = 2500         # silence put between texts in one request, then cut at (longer than any pause inside a sentence)
 WAIT = 3.2            # seconds between requests
 
 # A letter on its own, or one of its joined shapes (ـبـ), is read out by name.
@@ -119,6 +119,22 @@ def segments(pcm: bytes) -> list[array.array]:
     return out
 
 
+def record(key: str, region: str, voice: str, texts: list[str]) -> list[array.array]:
+    """One clip per text. If the cuts don't come out one per text, records each half separately,
+    down to single texts, so one awkward sentence doesn't cost a request for every text."""
+    if len(texts) == 1:
+        one = segments(synth(key, region, voice, texts))
+        if len(one) > 1:  # a long pause inside the sentence: join the pieces back up
+            return [array.array("h", b"".join(p.tobytes() for p in one))]
+        return [one[0] if one else array.array("h")]
+    segs = segments(synth(key, region, voice, texts))
+    if len(segs) == len(texts):
+        return segs
+    print(f"  {voice}: {len(segs)} pieces for {len(texts)} texts, splitting the batch", flush=True)
+    half = len(texts) // 2
+    return record(key, region, voice, texts[:half]) + record(key, region, voice, texts[half:])
+
+
 def save(clip: array.array, path: Path, tmp: Path) -> None:
     clip = array.array("h", clip)
     n = min(len(clip), RATE_HZ * 30 // 1000)  # short fade-out
@@ -140,7 +156,7 @@ def main() -> None:
     want = {v: [x["t"] for x in texts if not x["c"] or v.split("-")[0] in x["c"]] for v in voices}
     todo = {v: [t for t in ts if not (OUT / v / f"{audio_id(t)}.m4a").exists()] for v, ts in want.items()}
     total = sum(map(len, todo.values()))
-    print(f"{len(texts)} texts, {total} recordings to make across {len(voices)} voices")
+    print(f"{len(texts)} texts, {total} recordings to make across {len(voices)} voices", flush=True)
     key, region = env() if total else ("", "")
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
@@ -148,13 +164,7 @@ def main() -> None:
             ts = todo[v]
             for i in range(0, len(ts), CHUNK):
                 part = ts[i:i + CHUNK]
-                segs = segments(synth(key, region, v, part))
-                if len(segs) != len(part):  # a cut went wrong: record these one by one instead
-                    print(f"  {v}: {len(segs)} pieces for {len(part)} texts, recording them one at a time")
-                    segs = []
-                    for t in part:
-                        one = segments(synth(key, region, v, [t]))
-                        segs.append(max(one, key=len) if one else array.array("h"))
+                segs = record(key, region, v, part)
                 for t, clip in zip(part, segs):
                     if len(clip):
                         save(clip, OUT / v / f"{audio_id(t)}.m4a", tmp)
