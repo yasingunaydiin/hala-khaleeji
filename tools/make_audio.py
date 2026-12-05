@@ -37,9 +37,14 @@ NAMES = {"ا": "أَلِف", "أ": "أَلِف", "ب": "باء", "ت": "تاء",
 # Letters some voices can't say cleanly, recorded instead by a voice that can (chosen by ear, December 2026).
 # خ: the Kuwaiti, Emirati, Omani and Saudi voices clip "khaa" or add a syllable ("khaata"); the Qatari and
 # Bahraini voices say it cleanly. Bahraini voices keep their own; every other voice uses the Qatari one.
-# Covers the letter and its joined shapes. Entry: voice (or sex) -> (country voice to use, spelling, speed).
+# ح: read as حَ, slowly, in each voice's own voice (the name حاء came out as "khan"). بُ and سِ: see below.
+# Covers the letter and its joined shapes. Entry: voice (or sex) -> (country voice to use, or None for its own; spelling; speed).
 SPECIAL = {"خ": {"m": ("qa", "خا", "-55%"), "f": ("qa", "خَاء", "-40%"),
-                 "bh-m": ("bh", "خا", "-55%"), "bh-f": ("bh", "خَاء", "-40%")}}
+                 "bh-m": ("bh", "خا", "-55%"), "bh-f": ("bh", "خَاء", "-40%")},
+           "ح": {"m": (None, "حَ", "-40%"), "f": (None, "حَ", "-40%")},
+           # short-vowel syllables that came out too short: a long vowel, a little slower
+           "بُ": {"m": (None, "بُو", "-30%"), "f": (None, "بُو", "-30%")},
+           "سِ": {"m": (None, "سِي", "-30%"), "f": (None, "سِي", "-30%")}}
 
 
 def special(text: str, voice: str):
@@ -82,7 +87,7 @@ def synth(key: str, region: str, voice: str, texts: list[str]) -> bytes:
     """One request: the texts in order with silence between them. Returns 24 kHz 16-bit mono PCM."""
     c, s = voice.split("-")
     sp = special(texts[0], voice) if len(texts) == 1 else None   # a SPECIAL letter: another voice, spelling and speed
-    if sp:
+    if sp and sp[0]:
         c = sp[0]
     loc, f, m = VOICES[c]
     name = f"{loc}-{f if s == 'f' else m}Neural"
