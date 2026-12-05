@@ -101,6 +101,16 @@ service cloud.firestore {
         && request.resource.data.made is int
         && request.resource.data.at == request.time;
     }
+    // The learner milestone (src/account/milestones.js): anyone can read it, for the "Achievement unlocked" card;
+    // only the admin writes it, from their admin box, when the learner count passes a new hundred.
+    match /milestones/{id} {
+      allow get: if true;
+      allow write: if request.auth != null && request.auth.uid == 'IsOW7gxWOzbLwftw9asEIxqu5h22'
+        && id == 'learners'
+        && request.resource.data.keys().hasOnly(['n', 'at'])
+        && request.resource.data.n is int && request.resource.data.n > 0
+        && request.resource.data.at == request.time;
+    }
     // Everything else is closed.
     match /{document=**} {
       allow read, write: if false;
