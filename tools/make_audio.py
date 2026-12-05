@@ -34,6 +34,26 @@ NAMES = {"ا": "أَلِف", "أ": "أَلِف", "ب": "باء", "ت": "تاء",
          "ق": "قاف", "ك": "كاف", "ل": "لام", "م": "ميم", "ن": "نون", "ه": "هاء", "و": "واو", "ي": "ياء"}
 
 
+# Letters some voices can't say cleanly, recorded instead by a voice that can (chosen by ear, December 2026).
+# خ: the Kuwaiti, Emirati, Omani and Saudi voices clip "khaa" or add a syllable ("khaata"); the Qatari and
+# Bahraini voices say it cleanly. Bahraini voices keep their own; every other voice uses the Qatari one.
+# ح: read as حَ, slowly, in each voice's own voice (the name حاء came out as "khan"). بُ and سِ: see below.
+# Covers the letter and its joined shapes. Entry: voice (or sex) -> (country voice to use, or None for its own; spelling; speed).
+SPECIAL = {"خ": {"m": ("qa", "خا", "-55%"), "f": ("qa", "خَاء", "-40%"),
+                 "bh-m": ("bh", "خا", "-55%"), "bh-f": ("bh", "خَاء", "-40%")},
+           "ح": {"m": (None, "حَ", "-40%"), "f": (None, "حَ", "-40%"),
+                 "om-m": (None, "حا", "-50%")},   # the Omani male voice clipped حَ to almost nothing
+           # short-vowel syllables that came out too short: a long vowel, a little slower
+           "بُ": {"m": (None, "بُو", "-30%"), "f": (None, "بُو", "-30%"),
+                  "bh-f": ("om", "بُو", "-30%"), "qa-f": ("om", "بُو", "-30%")},   # the Bahraini and Qatari female voices clipped it: the Omani female's instead
+           "سِ": {"m": (None, "سِي", "-30%"), "f": (None, "سِي", "-30%")}}
+
+
+def special(text: str, voice: str):
+    s = SPECIAL.get(text.replace("ـ", ""))
+    return s and (s.get(voice) or s[voice.split("-")[1]])
+
+
 def audio_id(text: str) -> str:
     """FNV-1a over UTF-16 code units; must match audioId() in src/core/audio.js."""
     h = 0x811C9DC5
@@ -68,12 +88,15 @@ LAST = [0.0]
 def synth(key: str, region: str, voice: str, texts: list[str]) -> bytes:
     """One request: the texts in order with silence between them. Returns 24 kHz 16-bit mono PCM."""
     c, s = voice.split("-")
+    sp = special(texts[0], voice) if len(texts) == 1 else None   # a SPECIAL letter: another voice, spelling and speed
+    if sp and sp[0]:
+        c = sp[0]
     loc, f, m = VOICES[c]
     name = f"{loc}-{f if s == 'f' else m}Neural"
     gap = f'<break time="{GAP_MS}ms"/>'
-    body = gap.join(f"<p>{escape(spoken(t))}</p>" for t in texts)
+    body = gap.join(f"<p>{escape(sp[1] if sp else spoken(t))}</p>" for t in texts)
     ssml = (f'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="{loc}">'
-            f'<voice name="{name}"><prosody rate="{RATE}">{gap}{body}{gap}</prosody></voice></speak>')
+            f'<voice name="{name}"><prosody rate="{sp[2] if sp else RATE}">{gap}{body}{gap}</prosody></voice></speak>')
     for attempt in range(6):
         time.sleep(max(0.0, LAST[0] + WAIT - time.time()))
         LAST[0] = time.time()
@@ -161,7 +184,11 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         for v in voices:
-            ts = todo[v]
+            for t in [t for t in todo[v] if special(t, v)]:   # recorded one at a time, by their own voice
+                clip = record(key, region, v, [t])[0]
+                if len(clip):
+                    save(clip, OUT / v / f"{audio_id(t)}.m4a", tmp)
+            ts = [t for t in todo[v] if not special(t, v)]
             for i in range(0, len(ts), CHUNK):
                 part = ts[i:i + CHUNK]
                 segs = record(key, region, v, part)
