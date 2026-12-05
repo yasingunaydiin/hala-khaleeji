@@ -150,13 +150,15 @@ const playTalk=t=>{const w=talkWho(t.who);
 /* one word (or phrase) in all six countries */
 const sixCard=c=>`<p class="qp">One ${Object.values(c.forms).some(f=>/\s/.test(f.ar))?'phrase':'word'}, six countries</p><div class="card six"><h2>“${c.en}”</h2>${GULF.map(k=>`<button type="button" class="sx" data-say="${c.forms[k].ar}" data-c="${k}"><svg class="fl" viewBox="0 0 30 20" aria-hidden="true">${FLAG[k]}</svg><span class="cn">${CN[k]}</span><span class="ar" lang="ar" dir="rtl">${c.forms[k].ar}</span><small>${c.forms[k].tr}</small></button>`).join('')}</div>`;
 const PRAISE=['Zain!','Mumtaaz!','Waayid zain!','Tamaam!','Shaatir!'];
+/* the picked answer already spoke when it was tapped: then Check stays quiet, so the sound isn't mistaken for the next question's */
+const spoke=q=>{const op=q.y==='mcq'&&q.opts&&q.opts[L.sel];return!!op&&(op.ar&&!op.mute||!!op.s&&!q.lis)};
 function check(){
   const q=L.qs[L.n];let right=false;
   if(q.y==='mcq'){right=q.opts[L.sel].k===q.ans;
     lb.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(q.opts[i].k===q.ans)b.classList.add('right');else if(i===L.sel)b.classList.add('wrong')})}
   else if(q.y==='build'){const a=L.built.map(b=>q.bank[b]).join(' ').toLowerCase(),c=q.ans.join(' ').toLowerCase();right=a===c;lb.querySelectorAll('.tile').forEach(b=>b.disabled=true)}
   L.state='next';
-  if(right){L.ok++;say(q.say||q.lis);setFoot('ok',`<b>${PRAISE[Math.floor(Math.random()*PRAISE.length)]}</b>`,'Continue')}
+  if(right){L.ok++;if(!spoke(q))say(q.say||q.lis);setFoot('ok',`<b>${PRAISE[Math.floor(Math.random()*PRAISE.length)]}</b>`,'Continue')}
   else{L.mist++;if(q.rk&&!L.drill){miss(q.rk);if(L.review)L.rbad.add(q.rk)}if(!L.test){L.h--;top()}if(!L.test&&!q.again&&L.h>0)L.qs.push({...q,again:1,opts:q.opts&&sh(q.opts),bank:q.bank&&sh(q.bank)});
     setFoot('bad',`<b>Not quite</b>Correct answer: <span class="${/[؀-ۿ]/.test(q.show)?'ar':''}" style="font-size:${/[؀-ۿ]/.test(q.show)?'22px':'inherit'}">${q.show}</span>`,'Continue')}
 }
@@ -258,7 +260,7 @@ lb.addEventListener('click',e=>{
   const sp=e.target.closest('[data-say]');if(sp){say(sp.dataset.say,sp.dataset.c,sp.dataset.v);return}
   const q=L.qs[L.n];
   const o=e.target.closest('.opt');
-  if(o&&L.state==='q'){L.sel=+o.dataset.i;lb.querySelectorAll('.opt').forEach(b=>b.classList.toggle('sel',b===o));go.disabled=false;{const op=q.opts[L.sel];if(op.ar&&!op.mute)say(op.s||op.a)}return}
+  if(o&&L.state==='q'){L.sel=+o.dataset.i;lb.querySelectorAll('.opt').forEach(b=>b.classList.toggle('sel',b===o));go.disabled=false;{const op=q.opts[L.sel];if(op.ar&&!op.mute)say(op.s||op.a);else if(op.s&&!q.lis)say(op.s)}   /* an answer with its own Arabic speaks when tapped */return}
   const ti=e.target.closest('[data-in]');
   if(ti&&L.state==='q'){L.built.push(+ti.dataset.in);draw();go.disabled=!L.built.length;return}
   const to=e.target.closest('[data-out]');

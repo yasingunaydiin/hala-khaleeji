@@ -13,7 +13,7 @@ function vowelQs(lv=0){
   const cons=()=>sh(HC)[0];
   const vopts=(c,v)=>{/* 3 vowels on one consonant; at level 5 a look-alike consonant joins in */
     const o=VS.map(x=>[c,x]);if(C.opts>3&&lv>=4){const d=sh(HC.filter(x=>x!==c))[0];o.push([d,v])}return sh(o)};
-  const soundQ=()=>{const c=cons(),v=sh(VS)[0];return{y:'mcq',p:'How do you read this?',s:H(`Look for the small mark above or below ${LBY[c[0]].nm}.`),big:syl(c,v),say:syl(c,v),opts:vopts(c,v).map(([cc,x])=>({k:sylT(cc,x),a:sylT(cc,x)})),ans:sylT(c,v),show:sylT(c,v)}};
+  const soundQ=()=>{const c=cons(),v=sh(VS)[0];return{y:'mcq',p:'How do you read this?',s:H(`Look for the small mark above or below ${LBY[c[0]].nm}.`),big:syl(c,v),say:syl(c,v),opts:vopts(c,v).map(([cc,x])=>({k:sylT(cc,x),a:sylT(cc,x),s:syl(cc,x)})),ans:sylT(c,v),show:sylT(c,v)}};
   const pickQ=()=>{const c=cons(),v=sh(VS)[0];return{y:'mcq',p:`Which one reads “${sylT(c,v)}”?`,s:'',say:syl(c,v),opts:vopts(c,v).map(([cc,x])=>({k:syl(cc,x),a:syl(cc,x),ar:1,mute:1,xl:1})),ans:syl(c,v),show:syl(c,v)}};
   const lisQ=()=>{const c=cons(),v=sh(VS)[0];return{y:'mcq',p:'Tap what you hear',lis:syl(c,v),opts:vopts(c,v).map(([cc,x])=>({k:syl(cc,x),a:syl(cc,x),ar:1,mute:1,xl:1})),ans:syl(c,v),show:syl(c,v)}};
   const nameQ=()=>{const c=cons(),v=sh(VS)[0];return{y:'mcq',p:'What is this mark called?',s:H('Above or below? Dash or curl?'),big:syl(c,v),say:syl(c,v),opts:sh(HAR).map(x=>({k:x.nm,a:x.nm,b:'short “'+x.tr+'”'})),ans:HBY[v].nm,show:HBY[v].nm}};
