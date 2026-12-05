@@ -41,7 +41,8 @@ NAMES = {"ا": "أَلِف", "أ": "أَلِف", "ب": "باء", "ت": "تاء",
 # Covers the letter and its joined shapes. Entry: voice (or sex) -> (country voice to use, or None for its own; spelling; speed).
 SPECIAL = {"خ": {"m": ("qa", "خا", "-55%"), "f": ("qa", "خَاء", "-40%"),
                  "bh-m": ("bh", "خا", "-55%"), "bh-f": ("bh", "خَاء", "-40%")},
-           "ح": {"m": (None, "حَ", "-40%"), "f": (None, "حَ", "-40%")},
+           "ح": {"m": (None, "حَ", "-40%"), "f": (None, "حَ", "-40%"),
+                 "om-m": (None, "حا", "-50%")},   # the Omani male voice clipped حَ to almost nothing
            # short-vowel syllables that came out too short: a long vowel, a little slower
            "بُ": {"m": (None, "بُو", "-30%"), "f": (None, "بُو", "-30%")},
            "سِ": {"m": (None, "سِي", "-30%"), "f": (None, "سِي", "-30%")}}
