@@ -40,13 +40,13 @@ function renderHome(){
   ${rug()}
   <div class="hl-intro">
     <p class="hl-hi ar" lang="ar" dir="rtl">هلا!</p>
-    <h1>The friendly way to learn Gulf Arabic</h1>
+    <h1>Speak Arabic the way the Gulf does</h1>
     <p class="hl-sub">Free lessons in the Khaleeji spoken across Kuwait, Bahrain, Qatar, the UAE, Oman and Saudi Arabia.</p>
     ${cta('hero')}
   </div>
 </section>
 <div class="hl-strip"><ul aria-label="Spoken in">${GULF.map(c=>`<li>${flag(c)}<span>${LMS[c][0]}</span></li>`).join('')}</ul></div>
-${feature(0,'Free. Fun. Woven.','Learning with Hala is free. Every lesson you finish weaves a new band into your own sadu rug. Earn diamonds, keep your streak going and watch your rug grow, one short lesson at a time.',
+${feature(0,'Weave your way to fluency','Learning with Hala is free. Every lesson you finish weaves a new band into your own sadu rug. Earn diamonds, keep your streak going and watch your rug grow, one short lesson at a time.',
   `<div class="hl-loom" aria-hidden="true"><span class="hl-beam"></span><div class="hl-bands">${bands}<i class="hl-next"></i></div><span class="hl-beam"></span></div>`)}
 ${feature(1,'Real Gulf Arabic','Hala teaches the Arabic people actually speak in the Gulf, not textbook Arabic. Every word and phrase comes with a recording. Tap one to hear it.',
   `<div class="hl-chat">${CHAT.map(([a,t,e],i)=>`<div class="hl-bub${i%2?' r':''}"><div><span class="ar" lang="ar" dir="rtl">${a}</span><small>${t} · ${e}</small></div>${spk(a)}</div>`).join('')}</div>`)}
