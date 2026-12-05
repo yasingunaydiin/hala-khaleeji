@@ -10,6 +10,7 @@ import {renderAuthArt,renderHome} from './home.js';
 import {renderProfile} from './profile.js';
 import {renderWords} from './words.js';
 import {pending,takeJoin} from './circle.js';
+import {milestone} from './milestone.js';
 
 function route(){
   /* an invite link: keep the code, sign up or in if needed, then add the friend on the profile */
@@ -20,6 +21,7 @@ function route(){
   document.body.classList.toggle('authv',a);
   document.body.classList.toggle('homev',home);
   $('#v-home').hidden=!home;
+  milestone(!a&&!/^#(profile|letters|words)$/.test(location.hash));   /* the 100 learners card: homepage and Learn only */
   if(home){$('#v-auth').hidden=$('#v-learn').hidden=$('#v-letters').hidden=$('#v-words').hidden=$('#bd').hidden=$('#v-profile').hidden=true;renderHome();return}
   $('#v-auth').hidden=!a;
   const pv=!a&&!!ME&&location.hash==='#profile';

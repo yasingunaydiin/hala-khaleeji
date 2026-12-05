@@ -4,6 +4,7 @@ import {auth} from '../account/firebase.js';
 import {ME,cloudSave,myName,syncState} from '../account/session.js';
 import {deleteSheet,mailSheet,pwSheet} from './accountEdit.js';
 import {adminData,adminReports,reportDone} from '../account/admin.js';
+import {noteMilestone} from '../account/milestones.js';
 import {isAdmin} from '../account/wants.js';
 import {askTally,joinTally,learnerStats,wantTally} from '../core/stats.js';
 import {myApps,setApp} from '../account/asks.js';
@@ -181,7 +182,7 @@ let ADM=null;
 async function adminBox(fresh){
   const el=()=>document.getElementById('p-adm');
   if(fresh||!ADM){
-    try{const d=await adminData();ADM={T:learnerStats(d.states),W:wantTally(d.votes),A:askTally(d.asks),J:joinTally(d.made)}}
+    try{const d=await adminData();ADM={T:learnerStats(d.states),W:wantTally(d.votes),A:askTally(d.asks),J:joinTally(d.made)};noteMilestone(ADM.T.n).catch(()=>{})}
     catch(e){const x=el();if(x)x.innerHTML='<p class="meta">Couldn’t load the totals. Check that the latest firestore.rules are published.</p>';return}
   }
   const x=el();if(!x)return;
