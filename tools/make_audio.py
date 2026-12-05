@@ -45,7 +45,7 @@ SPECIAL = {"خ": {"m": ("qa", "خا", "-55%"), "f": ("qa", "خَاء", "-40%"),
                  "om-m": (None, "حا", "-50%")},   # the Omani male voice clipped حَ to almost nothing
            # short-vowel syllables that came out too short: a long vowel, a little slower
            "بُ": {"m": (None, "بُو", "-30%"), "f": (None, "بُو", "-30%"),
-                  "bh-f": ("om", "بُو", "-30%")},   # the Bahraini female voice clipped it: the Omani female's instead
+                  "bh-f": ("om", "بُو", "-30%"), "qa-f": ("om", "بُو", "-30%")},   # the Bahraini and Qatari female voices clipped it: the Omani female's instead
            "سِ": {"m": (None, "سِي", "-30%"), "f": (None, "سِي", "-30%")}}
 
 
