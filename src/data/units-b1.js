@@ -268,7 +268,7 @@ Your friend got the promotion they worked hard for. You say…;تستاهل`)},
 Someone mentions their late father. You add…;الله يرحمه
 You are in the family, thanking people for coming. You say…;شكر الله سعيكم
 Your friend’s family is grieving. You wish them…;الله يصبركم`)},
- {n:'Back from hospital',g:'سلامة',who:'om-f,om-m',talk:T(`A;الحمد لله على السلامة يا خالد;il-ḥamdu lillaah ʿala is-salaama ya khaalid;Glad you’re back safe, Khalid
+ {n:'Back from hospital',g:'سلامة',who:'kw-f,kw-m',talk:T(`A;الحمد لله على السلامة يا خالد;il-ḥamdu lillaah ʿala is-salaama ya khaalid;Glad you’re back safe, Khalid
 B;الله يسلمچ، تفضلي;allah ysallmich, tfaḍḍali;Thank you, come in
 A;شلونك الحين؟;shlonak il-ḥeen?;How are you now?
 B;أحسن وايد، العملية كانت سهلة;aḥsan waayid, il-ʿamaliyya kaanat sahla;Much better, the operation was easy
