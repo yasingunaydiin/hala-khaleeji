@@ -100,6 +100,7 @@ function top(){
 function show(){
   const q=L.qs[L.n];L.sel=null;L.built=[];L.state='q';L.mt={l:null,r:null,done:0};
   top();draw();lb.scrollTop=0;
+  document.dispatchEvent(new Event('hala:question'));   /* report.js: shows "Reported ✓" on a question already reported */
   if(q.y==='intro'){L.state='next';setFoot('','',"Continue");if(q.it)say(q.it.ar)}
   else if(q.y==='match'){setFoot('','Tap a pair that belongs together.','Check',1)}
   else{setFoot('','','Check',1);if(q.lis)setTimeout(()=>say(q.lis),250)}

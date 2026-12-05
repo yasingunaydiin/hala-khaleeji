@@ -5,6 +5,7 @@
 .ib{width:44px;height:44px;border:0;background:transparent;border-radius:8px;display:grid;place-items:center;color:var(--mut)}
 .ib:hover{color:var(--ink)}
 .ib svg{width:22px;height:22px}
+#rep.sent{width:auto;padding:0 10px;font-size:13px;font-weight:600;color:var(--ok);white-space:nowrap;cursor:default}
 .prog{flex:1;height:20px;border-right:5px solid var(--edge);background:repeating-linear-gradient(90deg,var(--warp) 0 2px,transparent 2px 8px)}
 .prog i{display:block;height:100%;width:0;background:var(--pat) 0 0/20px 20px,#c0352b;box-shadow:inset -3px 0 0 var(--gold);transition:width .35s}
 .prog i[style*="width: 0"]{box-shadow:none}
