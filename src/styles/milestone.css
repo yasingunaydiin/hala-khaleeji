@@ -1,5 +1,6 @@
-/* "Achievement unlocked": a card that slides in at the top right, under the top bar (src/ui/milestone.js). */
-.ach{position:fixed;top:72px;inset-inline-end:16px;z-index:50;width:min(380px,calc(100vw - 32px));display:flex;align-items:center;gap:12px;padding:12px 10px 12px 12px;background:var(--blk);color:#f3eae0;border:2px solid var(--gold);border-radius:12px;box-shadow:0 14px 40px -12px #1d1512aa;animation:ach-in .5s cubic-bezier(.2,1.3,.4,1) .6s both}
+/* Achievement-style cards that slide in at the top right, under the top bar (src/ui/toast.js). */
+.achs{position:fixed;top:72px;inset-inline-end:16px;z-index:50;width:min(380px,calc(100vw - 32px));display:grid;gap:10px}
+.ach{display:flex;align-items:center;gap:12px;padding:12px 10px 12px 12px;background:var(--blk);color:#f3eae0;border:2px solid var(--gold);border-radius:12px;box-shadow:0 14px 40px -12px #1d1512aa;animation:ach-in .5s cubic-bezier(.2,1.3,.4,1) .6s both}
 .ach[hidden]{display:none}
 .ach.out{animation:ach-out .25s ease-in both}
 .ach-ic{flex:none;width:44px;height:44px;border-radius:9px;background:var(--red);display:grid;place-items:center}
