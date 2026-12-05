@@ -185,12 +185,12 @@ B;مشكور، أنا جنب محطة البترول;mashkoor, ana jamb maḥa�
 أبي أكلم المدير;abi akallim il-mudeer;I want to speak to the manager;
 أبي أرجع هذا;abi arajjiʿ haadha;I want to return this;
 ممكن تساعدني؟;mumkin tsaaʿidni?;Can you help me;
-ما في مشكلة;ma fee mushkila;No problem;`),
+ماكو مشكلة;maaku mushkila;No problem;;kw`),
   ask:S(`The restaurant charged you for two dishes, but you ordered one. You say…;الفاتورة غلط
 The shirt you bought doesn’t fit. At the shop you say…;أبي أرجع هذا
 Nobody is listening to your complaint. You say…;أبي أكلم المدير
 You are lost and need a hand. You ask…;ممكن تساعدني؟
-The waiter apologises for a small mistake. You say…;ما في مشكلة`)}]},
+The waiter apologises for a small mistake. You say…;ماكو مشكلة`)}]},
 
 {t:'Work',ar:'الدوام',c:'#a8690a',sc:'om',tip:'Dawaam means working hours, and people say it for work itself: raayiḥ id-dawaam, going to work. Offices are polite and personal: ask about family before business. Wasṭa (knowing the right person) still matters, but say it with a smile. Kaan + a verb is how you say “used to”: kint ashtaghil, I used to work.',st:[
  {n:'At the office',g:'مكتب',items:V(`الدوام;id-dawaam;work hours;also just “work”: raayiḥ id-dawaam
@@ -270,7 +270,7 @@ You are in the family, thanking people for coming. You say…;شكر الله س
 Your friend’s family is grieving. You wish them…;الله يصبركم`)},
  {n:'Back from hospital',g:'سلامة',who:'om-f,om-m',talk:T(`A;الحمد لله على السلامة يا خالد;il-ḥamdu lillaah ʿala is-salaama ya khaalid;Glad you’re back safe, Khalid
 B;الله يسلمچ، تفضلي;allah ysallmich, tfaḍḍali;Thank you, come in
-A;كيف حالك الحين؟;kaif ḥaalak il-ḥeen?;How are you now?
+A;شلونك الحين؟;shlonak il-ḥeen?;How are you now?
 B;أحسن وايد، العملية كانت سهلة;aḥsan waayid, il-ʿamaliyya kaanat sahla;Much better, the operation was easy
 A;جبت لك تمر وقهوة;jibt lak tamir w-gahwa;I brought you dates and coffee
 B;ما قصرتي، الله يعطيچ العافية;ma gaṣṣarti, allah yʿaṭeech il-ʿaafya;You’re too kind, thank you`),
