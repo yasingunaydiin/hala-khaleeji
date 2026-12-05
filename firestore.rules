@@ -111,6 +111,15 @@ service cloud.firestore {
         && request.resource.data.n is int && request.resource.data.n > 0
         && request.resource.data.at == request.time;
     }
+    // "Fixed, thank you" notes (src/account/fixed.js): the admin writes one when they tap Done on a signed-in
+    // learner's problem report; only that learner can read them, and they delete them once seen.
+    match /fixed/{uid}/notes/{id} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == 'IsOW7gxWOzbLwftw9asEIxqu5h22'
+        && request.resource.data.keys().hasOnly(['lesson', 'at'])
+        && request.resource.data.lesson is string && request.resource.data.lesson.size() <= 200
+        && request.resource.data.at == request.time;
+    }
     // Everything else is closed.
     match /{document=**} {
       allow read, write: if false;

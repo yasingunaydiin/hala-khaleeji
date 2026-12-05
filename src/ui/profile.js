@@ -5,6 +5,7 @@ import {ME,cloudSave,myName,syncState} from '../account/session.js';
 import {deleteSheet,mailSheet,pwSheet} from './accountEdit.js';
 import {adminData,adminReports,reportDone} from '../account/admin.js';
 import {noteMilestone} from '../account/milestones.js';
+import {noteFixed} from '../account/fixed.js';
 import {isAdmin} from '../account/wants.js';
 import {askTally,joinTally,learnerStats,wantTally} from '../core/stats.js';
 import {myApps,setApp} from '../account/asks.js';
@@ -151,7 +152,7 @@ async function reportsBox(fresh){
   if(fresh||!REP){try{REP=await adminReports()}catch(e){const x=el();if(x)x.innerHTML='<h3>Problem reports</h3><p class="meta">Couldn’t load the reports. Check that the latest firestore.rules are published.</p>';return}}
   const x=el();if(!x)return;
   const when=d=>d?d.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
-  x.innerHTML=`<h3>Problem reports <small>(${REP.length}${REP.length>=50?'+':''})</small></h3><p class="meta">Newest first. Tap Done once you have dealt with one; it is deleted.</p>
+  x.innerHTML=`<h3>Problem reports <small>(${REP.length}${REP.length>=50?'+':''})</small></h3><p class="meta">Newest first. Tap Done once you have dealt with one; it is deleted, and a learner who was signed in gets a “Fixed, thank you!” card next time they open Hala.</p>
     ${REP.length?`<div class="areps">${REP.map(r=>`<div class="arep" data-rid="${esc(r.id)}">
       <p class="rh"><b>${esc(RKN[r.kind]||r.kind)}</b><small>${esc(when(r.at))}${r.signedIn?'':' · not signed in'}</small></p>
       ${r.note?`<p class="rn">“${esc(r.note)}”</p>`:''}
@@ -232,7 +233,9 @@ $('#v-profile').addEventListener('click',async e=>{
   if(e.target.closest('#p-hdr')){hdrSheet();return}
   if(e.target.closest('#p-adre')){const x=document.getElementById('p-adm');if(x)x.innerHTML='<p class="meta">Loading…</p>';adminBox(true);reportsBox(true);return}
   const rd=e.target.closest('[data-repdone]');if(rd){const c=rd.closest('[data-rid]'),id=c.dataset.rid;rd.disabled=true;
-    try{await reportDone(id);REP=REP.filter(r=>r.id!==id);reportsBox()}catch(err){rd.disabled=false;rd.textContent='Couldn’t delete, try again'}return}
+    const r=REP.find(x=>x.id===id);
+    try{if(r&&r.uid)await noteFixed(r.uid,id,r.lesson).catch(()=>{});   /* tell a signed-in reporter it is fixed (src/ui/thanks.js); never block Done on it */
+      await reportDone(id);REP=REP.filter(r=>r.id!==id);reportsBox()}catch(err){rd.disabled=false;rd.textContent='Couldn’t delete, try again'}return}
   const w=e.target.closest('#p-wipe');if(w){wipe(w);return}
   if(e.target.closest('#p-out')){try{await auth.signOut()}catch(err){}location.hash='#learn';return}
   if(e.target.closest('#p-chpw')){pwSheet();return}

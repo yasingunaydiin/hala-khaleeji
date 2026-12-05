@@ -17,7 +17,7 @@ async function adminData(){
 /* the newest problem reports; done() deletes one once it has been dealt with */
 async function adminReports(n=50){
   const q=await db.collection('reports').orderBy('at','desc').limit(n).get(),out=[];
-  q.forEach(d=>{const x=d.data();out.push({id:d.id,kind:x.kind||'',note:x.note||'',lesson:x.lesson||'',question:x.question||'',answer:x.answer||'',picked:x.picked||'',signedIn:!!x.uid,at:x.at&&x.at.toDate?x.at.toDate():null})});
+  q.forEach(d=>{const x=d.data();out.push({id:d.id,kind:x.kind||'',note:x.note||'',lesson:x.lesson||'',question:x.question||'',answer:x.answer||'',picked:x.picked||'',signedIn:!!x.uid,uid:x.uid||'',at:x.at&&x.at.toDate?x.at.toDate():null})});
   return out;
 }
 const reportDone=id=>db.collection('reports').doc(id).delete();

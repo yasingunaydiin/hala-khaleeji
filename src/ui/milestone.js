@@ -4,11 +4,11 @@
    Closing it with × hides that milestone for good in this browser; the next one still shows. */
 import {getMilestone} from '../account/milestones.js';
 import {track} from '../core/analytics.js';
+import {toast} from './toast.js';
 
 const WEEK=7*864e5;
 const FIRST={n:100,at:new Date(2026,11,6).getTime()};   /* 100 learners: shown through 12 December 2026 */
 const CLOSED='hala-ach-closed',CACHE='hala-ach';        /* the highest milestone closed; the last one read (checked every 6 hours) */
-const TROPHY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z" fill="#fff"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.3M17 6h2.5a2.5 2.5 0 0 1-2.6 3.3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M12 13v4M8.5 20h7" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12 5.6l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z" fill="var(--gold)"/></svg>';
 
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -30,19 +30,12 @@ function current(m){
 
 let el=null,want=false;
 function show(x){
+  if(el&&el.dataset.n!==String(x.n)){el.remove();el=null}
   if(!el){
-    el=document.createElement('div');el.className='ach';el.setAttribute('role','status');
-    el.addEventListener('click',e=>{
-      if(!e.target.closest('.ach-x'))return;
-      const n=+el.dataset.n;put(CLOSED,Math.max(n,+get(CLOSED)||0));
-      track('milestone_close',{n});
-      el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('out')},250);
+    el=toast('trophy','Achievement unlocked!',`${x.n} learners: welcome to Hala, and enjoy learning Gulf Arabic!`,()=>{
+      put(CLOSED,Math.max(x.n,+get(CLOSED)||0));track('milestone_close',{n:x.n});el=null;
     });
-    document.body.appendChild(el);
-  }
-  if(el.dataset.n!==String(x.n)){
     el.dataset.n=x.n;
-    el.innerHTML=`<span class="ach-ic">${TROPHY}</span><span class="ach-tx"><b>Achievement unlocked!</b><small>${x.n} learners: welcome to Hala, and enjoy learning Gulf Arabic!</small></span><button type="button" class="ach-x" aria-label="Close">×</button>`;
   }
   el.hidden=false;
 }
