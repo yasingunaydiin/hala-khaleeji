@@ -12,7 +12,7 @@ const qLisL=l=>({y:'mcq',p:'Tap the letter you hear',lis:l.ar,opts:uniqOpts(l,LE
 const toks=s=>s.replace(/[?!.,؟،]/g,'').split(/\s+/).filter(Boolean);
 function vq(it,st){
   const m=st.m,pool=st.pool,long=it.ar.length>6;
-  const oM=x=>({k:x[m],a:x[m]}),oA=x=>({k:x.ar,a:x.ar,ar:1,sm:x.ar.length>6});
+  const oM=x=>({k:x[m],a:x[m],s:x.ar}),oA=x=>({k:x.ar,a:x.ar,ar:1,sm:x.ar.length>6});
   const q=[
     {y:'mcq',p:m==='tr'?'How do you read this?':'What does this mean?',big:it.ar,bw:1,ph:long,say:it.ar,opts:uniqOpts(it,pool,oM),ans:it[m],show:it[m]},
     {y:'mcq',p:m==='tr'?`Which one reads “${it.tr}”?`:`How do you say “${it.en}”?`,say:it.ar,opts:uniqOpts(it,pool,oA),ans:it.ar,show:it.ar}];
