@@ -59,6 +59,16 @@ About 100 learners have saved progress (see the memory rule "Keep learner progre
 - **The database rules must accept the new shape.** `firestore.rules` checks `progress/{uid}` (`state` must be a map; only `state` and `updatedAt` keys). A new field inside `state` is fine. Check it anyway.
 - **Saved fields today** (`src/core/store.js`): `xp, streak, last, day, dx, done, hdr, lm, tests, goal, sav, svd, rv, vc, vct`. The new fields would be the chosen dialect and per-dialect progress.
 
+## What was built (stage A, 7 December 2026, branch country-dialects)
+
+- **Progress stays where it is.** The saved fields `done`, `tests` and `rv` at the top of the state are the Kuwaiti progress *and* the progress of shared units in every dialect. Nothing is copied or moved for existing learners. Other dialects live in `dl: {ae: {done, tests, rv}, …}`; `dial` is the dialect being learned and `dlt` when it was chosen. `lm` (letter levels) and `hdr` stay shared.
+- `rec(u)` in `src/core/store.js` says where a unit's progress goes; `isDone`, `testBest`, loose threads, the lesson and test endings, the rug and friends' cards all go through it.
+- `merge()` takes the best of each dialect from both copies, and the latest dialect choice.
+- `src/data/dialects.js` lists the six dialects. Only Kuwaiti is `ready`; on the dev server all six can be picked (their lessons still use Kuwaiti words) so the mechanism can be tried.
+- Profile: a Dialect section with bands done per dialect (hidden while only one dialect can be picked, so the live site looks unchanged). Learn page: a note saying which dialect you're learning when it isn't Kuwaiti.
+- **Old app copies:** an old cached version of the app drops `dl` and `dial` when it saves. That can't happen to real learners until a second dialect is live, by which time every device has updated. On the dev server, testing with a real account writes `dl` to that account's cloud progress.
+- The admin totals still count the top-level (Kuwaiti) progress.
+
 ## Rollout, in order
 
 1. **Mechanism only, Kuwaiti only.** Add the dialect choice, per-dialect progress, the migration and sync, with Kuwaiti as the only dialect. Learners see no change. Check on real accounts that every bit of progress came through.

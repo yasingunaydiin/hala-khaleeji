@@ -1,11 +1,18 @@
 /* Questions about progress: what is done, unlocked, learned and mastered. */
-import {GOAL,S} from './store.js';
+import {GOAL,S,rec} from './store.js';
+import {BASE} from '../data/dialects.js';
 import {daysBetween,today} from './util.js';
 import {FLAT,UNITS} from '../data/units.js';
 import {LEVELS,PASS} from '../data/levels.js';
 
-const isDone=s=>!!S.done[s.id];
-const testBest=u=>(S.tests||{})[u.key];
+/* progress in the dialect being learned (shared units keep one progress for every dialect, see store.js) */
+const stars=s=>+rec(s.u).done[s.id]||0;
+const isDone=s=>!!stars(s);
+const testBest=u=>rec(u).tests[u.key];
+/* bands done in any dialect, without switching to it (for the profile) */
+const bandsIn=d=>{const r=d===BASE?S:(S.dl||{})[d]||{};return FLAT.filter(s=>s.u.shared?(S.done||{})[s.id]:(r.done||{})[s.id]).length};
+/* bands done and their diamonds, as friends see them on your card */
+const doneView=()=>Object.fromEntries(FLAT.filter(isDone).map(s=>[s.id,stars(s)]));
 const testOk=u=>(testBest(u)||0)>=PASS;
 /* OPEN_ALL: every unit and band open, for trying new content on the dev server (VITE_OPEN_ALL=1 in .env.development.local).
    Never in the built site: Vite only reads that file in dev. */
@@ -56,4 +63,4 @@ const LMAX=5,lmOf=c=>Math.min(LMAX,+((S.lm||{})[c])||0);
 const unitDone=u=>u.st.every(isDone);
 const hdrStage=()=>{const h=FLAT.find(s=>s.id===S.hdr);return h&&unitDone(h.u)?h:[...FLAT].reverse().find(isDone)};
 
-export {LMAX,SAVMAX,bumpStreak,goalOf,curIdx,curLevel,hdrStage,isDone,jumpUnits,learned,lmOf,lvDone,lvSteps,lvUnits,nextStep,streakNow,testBest,testOk,testOpen,unitDone,unitOpen,unlocked};
+export {LMAX,SAVMAX,bandsIn,bumpStreak,doneView,stars,goalOf,curIdx,curLevel,hdrStage,isDone,jumpUnits,learned,lmOf,lvDone,lvSteps,lvUnits,nextStep,streakNow,testBest,testOk,testOpen,unitDone,unitOpen,unlocked};

@@ -6,7 +6,7 @@ import {$} from '../core/dom.js';
 import {LMAX,bumpStreak,isDone,jumpUnits,lmOf,testOk} from '../core/progress.js';
 import {dueKeys,findRv,miss,rewoven} from '../core/review.js';
 import {LVBY,PASS} from '../data/levels.js';
-import {S,save} from '../core/store.js';
+import {S,rec,save} from '../core/store.js';
 import {sh,today,yday} from '../core/util.js';
 import {FLAG} from '../data/art.js';
 import {LBY} from '../data/letters.js';
@@ -186,7 +186,7 @@ function finish(){
   const st=L.st,t=today(),earned=L.mist<=1?3:L.mist<=3?2:1,gain=(L.pr?5:10)+L.ok;
   track('level_end',Object.assign(lvl(st),{success:true,stars:earned,mistakes:L.mist,practice:L.pr}));
   const was=!L.drill&&st.u.st.every(isDone);
-  if(!L.drill)S.done[st.id]=Math.max(S.done[st.id]||0,earned);
+  if(!L.drill){const d=rec(st.u).done;d[st.id]=Math.max(d[st.id]||0,earned)}
   let lvUp=-1;if(L.drill){S.lm=S.lm||{};const b=lmOf(L.drill);if(b<LMAX){S.lm[L.drill]=b+1;lvUp=b}track('letter_level',{letter:L.drill,level:lmOf(L.drill)})}
   if(!L.drill&&!was&&st.u.st.every(isDone))L.unitNew=st.u;
   S.xp+=gain;
@@ -210,9 +210,9 @@ function finishTest(){
   const {kind,u,units}=L.test,pct=Math.round(L.ok/L.qs.length*100),pass=pct>=PASS,t=today();
   const ui=UNITS.indexOf(u),nextU=kind==='unit'?UNITS[ui+1]:u;
   const before=kind==='unit'&&testOk(u);
-  S.tests=S.tests||{};
-  if(kind==='unit')S.tests[u.key]=Math.max(S.tests[u.key]||0,pct);
-  if(kind==='jump'&&pass)units.forEach(x=>{S.tests[x.key]=Math.max(S.tests[x.key]||0,pct);x.st.forEach(s=>{if(!S.done[s.id])S.done[s.id]=1})});
+  const bump=x=>{const t=rec(x).tests;t[x.key]=Math.max(t[x.key]||0,pct)};
+  if(kind==='unit')bump(u);
+  if(kind==='jump'&&pass)units.forEach(x=>{bump(x);const d=rec(x).done;x.st.forEach(s=>{if(!d[s.id])d[s.id]=1})});
   const gain=pass?(kind==='jump'?30:20):5;
   S.xp+=gain;
   const sk=bumpStreak();

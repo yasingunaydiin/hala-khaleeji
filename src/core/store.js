@@ -2,28 +2,43 @@
 import {cloudSave} from '../account/session.js';
 import {setVoice} from './audio.js';
 import {dv} from './util.js';
+import {BASE,okDial} from '../data/dialects.js';
 
-let S={xp:0,streak:0,last:'',day:'',dx:0,done:{},hdr:'',lm:{},tests:{},goal:0,sav:1,svd:'',rv:{},vc:'',vct:0};
 const KEY='hala-khaleeji-v1',GOAL=30;
 let LKEY=KEY;
 /* goal: daily XP goal (0 = the default GOAL); sav: streak savers held; svd: "day:n" when savers last kept the streak;
-   rv: loose threads to review (see review.js); vc: the voice chosen in the profile ("kw-m"…, '' = default), vct: when it was chosen */
-const blank=()=>({xp:0,streak:0,last:'',day:'',dx:0,done:{},hdr:'',lm:{},tests:{},goal:0,sav:1,svd:'',rv:{},vc:'',vct:0});
+   rv: loose threads to review (see review.js); vc: the voice chosen in the profile ("kw-m"…, '' = default), vct: when it was chosen;
+   dial: the dialect being learned ('kw'…), dlt: when it was chosen;
+   dl: progress in the other dialects, {ae:{done,tests,rv},…}.
+   done, tests and rv at the top are the Kuwaiti progress, and also the progress of shared units in every dialect:
+   that is where all progress was saved before dialects existed, so nobody's progress has to move. */
+const blank=()=>({xp:0,streak:0,last:'',day:'',dx:0,done:{},hdr:'',lm:{},tests:{},goal:0,sav:1,svd:'',rv:{},vc:'',vct:0,dial:BASE,dlt:0,dl:{}});
+let S=blank();
 const readLocal=k=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&v.done?v:null}catch(e){return null}};
+/* best of two copies: the most diamonds per band, the best test score, every loose thread */
+const maxMap=(a,b)=>{const o={...(a||{})};for(const k in b||{})o[k]=Math.max(+o[k]||0,+b[k]||0);return o};
+/* loose threads: keep every one; if both copies have it, the one further from being re-woven */
+const rvMerge=(a,b)=>{const o={...(a||{})};for(const k in b||{}){const x=o[k],y=b[k];o[k]=!x||y.s<x.s||(y.s===x.s&&dv(y.d)<dv(x.d))?y:x}return o};
+const recMerge=(a,b)=>({done:maxMap(a&&a.done,b&&b.done),tests:maxMap(a&&a.tests,b&&b.tests),rv:rvMerge(a&&a.rv,b&&b.rv)});
 const merge=(a,b)=>{a=Object.assign(blank(),a||{});b=Object.assign(blank(),b||{});
-  const o={done:{...a.done}};for(const k in b.done)o.done[k]=Math.max(o.done[k]||0,+b.done[k]||0);
+  const o={done:maxMap(a.done,b.done)};
   o.xp=Math.max(+a.xp||0,+b.xp||0);
   const s=dv(a.last)>=dv(b.last)?a:b;o.last=s.last;o.streak=s.streak;o.sav=s.sav??1;o.svd=s.svd||'';o.goal=+s.goal||+a.goal||+b.goal||0;
   if(a.day===b.day){o.day=a.day;o.dx=Math.max(+a.dx||0,+b.dx||0)}else{const t=dv(a.day)>dv(b.day)?a:b;o.day=t.day;o.dx=t.dx}
   o.hdr=a.hdr||b.hdr||'';
   {const v=(+b.vct||0)>(+a.vct||0)?b:a;o.vc=v.vc||'';o.vct=+v.vct||0}
-  o.lm={...(a.lm||{})};for(const k in b.lm||{})o.lm[k]=Math.max(+o.lm[k]||0,+b.lm[k]||0);
-  o.tests={...(a.tests||{})};for(const k in b.tests||{})o.tests[k]=Math.max(+o.tests[k]||0,+b.tests[k]||0);
-  /* loose threads: keep every one; if both copies have it, the one further from being re-woven */
-  o.rv={...(a.rv||{})};for(const k in b.rv||{}){const x=o.rv[k],y=b.rv[k];o.rv[k]=!x||y.s<x.s||(y.s===x.s&&dv(y.d)<dv(x.d))?y:x}
+  {const v=(+b.dlt||0)>(+a.dlt||0)?b:a;o.dial=okDial(v.dial);o.dlt=+v.dlt||0}
+  o.lm=maxMap(a.lm,b.lm);
+  o.tests=maxMap(a.tests,b.tests);
+  o.rv=rvMerge(a.rv,b.rv);
+  o.dl={};for(const d of new Set([...Object.keys(a.dl||{}),...Object.keys(b.dl||{})]))o.dl[d]=recMerge((a.dl||{})[d],(b.dl||{})[d]);
   return o};
+/* where a unit's progress is saved in the dialect being learned: done, tests and rv */
+const rec=u=>{
+  if(!S.dial||S.dial===BASE||(u&&u.shared)){S.done=S.done||{};S.tests=S.tests||{};S.rv=S.rv||{};return S}
+  S.dl=S.dl||{};const r=S.dl[S.dial]=S.dl[S.dial]||{};r.done=r.done||{};r.tests=r.tests||{};r.rv=r.rv||{};return r};
 const save=()=>{try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}cloudSave()};
-const setS=v=>{S=v;setVoice(S.vc)};
+const setS=v=>{S=v;S.dial=okDial(S.dial);S.dl=S.dl||{};setVoice(S.vc)};
 const setLKey=k=>{LKEY=k};
 
-export {GOAL,KEY,LKEY,S,blank,merge,readLocal,save,setLKey,setS};
+export {GOAL,KEY,LKEY,S,blank,merge,readLocal,rec,save,setLKey,setS};

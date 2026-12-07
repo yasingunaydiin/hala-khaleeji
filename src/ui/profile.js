@@ -15,13 +15,14 @@ import {appRow,installRow,offlineStatus} from './install.js';
 import {track} from '../core/analytics.js';
 import {myVoice,say,setVoice} from '../core/audio.js';
 import {$} from '../core/dom.js';
-import {SAVMAX,curLevel,goalOf,hdrStage,isDone,lvUnits,learned,streakNow,unitDone} from '../core/progress.js';
+import {SAVMAX,bandsIn,stars,curLevel,goalOf,hdrStage,isDone,lvUnits,learned,streakNow,unitDone} from '../core/progress.js';
 import {S,save} from '../core/store.js';
 import {FLAG,LM,LMS,SCC} from '../data/art.js';
 import {LEVELS} from '../data/levels.js';
 import {RK} from '../data/reports.js';
 import {FLAT,UNITS} from '../data/units.js';
 import {VOICES} from '../data/voices.js';
+import {BASE,DIALECTS,pickable} from '../data/dialects.js';
 import {IC,LOCK,PEN} from './icons.js';
 import {pat} from './patterns.js';
 import {wipe} from './reset.js';
@@ -75,6 +76,20 @@ document.addEventListener('click',e=>{
   S.vc=v;S.vct=Date.now();setVoice(v);save();track('voice_set',{voice:v});renderProfile();say(PREVIEW,'',v);
   const f=document.querySelector(`#v-profile [data-${b.dataset.vc?'vc':'vs'}][aria-checked=true]`);f&&f.focus({preventScroll:true});
 });
+/* the dialect being learned. Each one keeps its own rug; the alphabet and reading count in all of them.
+   Switching also moves the voice to that country, keeping man or woman. */
+const dialSec=()=>{const ds=pickable();if(ds.length<2)return'';
+  return`<section class="psec"><h2>Dialect</h2><p class="sub2">Which Gulf Arabic you’re learning. Each dialect has its own rug, so switching never loses anything. The alphabet and reading count in every dialect.</p>
+    <div class="goals vcs dls" role="radiogroup" aria-label="Dialect">${ds.map(k=>{const n=bandsIn(k);return`<button type="button" role="radio" aria-checked="${S.dial===k}" data-dial="${k}"><svg viewBox="0 0 30 20" aria-hidden="true">${FLAG[k]}</svg><b>${DIALECTS[k].nm}</b><small>${n?`${n} of ${FLAT.length} bands`:'Not started'}</small></button>`}).join('')}</div>
+    ${DIALECTS[S.dial].ready?'':`<p class="meta dlnote">Preview: only on the dev server. ${DIALECTS[S.dial].nm} words aren’t written yet, so its lessons use the Kuwaiti words for now.</p>`}
+  </section>`};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('#v-profile [data-dial]');if(!b||b.dataset.dial===S.dial)return;
+  const d=b.dataset.dial,sx=myVoice().split('-')[1];
+  S.dial=d;S.dlt=Date.now();S.vc=d+'-'+sx;S.vct=Date.now();setVoice(S.vc);rugLv=null;
+  save();track('dialect_set',{dialect:d});renderProfile();
+  const f=document.querySelector('#v-profile [data-dial][aria-checked=true]');f&&f.focus({preventScroll:true});
+});
 /* the rug, one level at a time (all of it at once got too long): the learner's current level first */
 let rugLv=null;
 const rugLevel=()=>rugLv||curLevel();
@@ -88,7 +103,7 @@ document.addEventListener('click',e=>{
   $('#p-rug').innerHTML=rugHtml();
 });
 function renderProfile(){
-  const doneN=FLAT.filter(isDone).length,dia=FLAT.reduce((a,s)=>a+(S.done[s.id]||0),0),ln=learned().size;
+  const doneN=FLAT.filter(isDone).length,dia=FLAT.reduce((a,s)=>a+stars(s),0),ln=learned().size;
   const last=hdrStage();
   const prov=(ME.providerData||[]).map(p=>p.providerId);
   const google=prov.includes('google.com'),pw=prov.includes('password');
@@ -106,7 +121,7 @@ function renderProfile(){
     ${statTile('let',AIN,ln,28,'Letters learned')}
   </div>
   </div><div class="pmain">
-  <section class="psec"><h2>Your rug</h2><p class="sub2">${dia} of ${FLAT.length*3} diamonds earned. Every band you finish is woven in here.</p>
+  <section class="psec"><h2>Your ${S.dial===BASE?'':DIALECTS[S.dial].nm+' '}rug</h2><p class="sub2">${dia} of ${FLAT.length*3} diamonds earned. Every band you finish is woven in here.</p>
     <div class="rlvs" role="radiogroup" aria-label="Level">${rugTabs()}</div><div id="p-rug">${rugHtml()}</div>
   </section>
   <section class="psec"><h2>Landmarks</h2><p class="sub2">${lmDone} of ${unitsWithLm.length} coloured in. Finish a unit to bring its landmark to life.</p>
@@ -119,6 +134,7 @@ function renderProfile(){
     <div class="goals" role="radiogroup" aria-label="Daily goal">${GOALS.map(([v,n])=>`<button type="button" role="radio" aria-checked="${goalOf()===v}" data-goal="${v}"><b>${n}</b><small>${v} XP a day</small></button>`).join('')}</div>
     <div class="savers">${IC.fire}<div><b>${S.sav??0} of ${SAVMAX} streak savers</b><small>A streak saver keeps your streak going if you miss a day. You earn one for every 7 days in a row.</small></div></div>
   </section>
+  ${dialSec()}
   ${voiceSec()}
   <section class="psec"><h2>Account</h2>
     <div class="pcard">

@@ -6,9 +6,9 @@ import {A2} from './units-a2.js';
 import {B1} from './units-b1.js';
 
 const UNITS=[
-{t:'The alphabet',ar:'الحروف',c:'#b3261e',sc:'kw',tip:'Arabic is written right to left. Most letters join the next letter and change shape to do it; the Letters tab shows all four shapes. Six letters (ا د ذ ر ز و) never join the letter after them.',st:[
+{t:'The alphabet',ar:'الحروف',c:'#b3261e',sc:'kw',shared:1,tip:'Arabic is written right to left. Most letters join the next letter and change shape to do it; the Letters tab shows all four shapes. Six letters (ا د ذ ر ز و) never join the letter after them.',st:[
  {n:'Alif to thaa',L:'ابتث'},{n:'Jeem to daal',L:'جحخد'},{n:'Dhaal to seen',L:'ذرزس'},{n:'Sheen to ṭaa',L:'شصضط'},{n:'Ẓaa to faa',L:'ظعغف'},{n:'Qaaf to meem',L:'قكلم'},{n:'Noon to yaa',L:'نهوي'},{n:'All 28 letters',L:LET.map(l=>l.ar).join(''),rev:1,g:'أ‌ي'}]},
-{t:'First reading',ar:'القراءة',c:'#0f6f78',sc:'bh',tip:'Short vowels are small marks: fatha (a) above a letter, kasra (i) below it, damma (u) above it. Everyday writing leaves them out, so the long vowels ا و ي carry the sound.',st:[
+{t:'First reading',ar:'القراءة',c:'#0f6f78',sc:'bh',shared:1,tip:'Short vowels are small marks: fatha (a) above a letter, kasra (i) below it, damma (u) above it. Everyday writing leaves them out, so the long vowels ا و ي carry the sound.',st:[
  {n:'Short vowels',m:'tr',g:'بَ',items:V(`بَ;ba;b + fatha;the dash above adds a short “a”
 بِ;bi;b + kasra;the dash below adds a short “i”
 بُ;bu;b + damma;the little curl adds a short “u”

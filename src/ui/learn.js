@@ -3,13 +3,14 @@ import {ME} from '../account/session.js';
 import {myWants,setWant} from '../account/wants.js';
 import {track} from '../core/analytics.js';
 import {$} from '../core/dom.js';
-import {goalOf,curIdx,curLevel,isDone,jumpUnits,lvDone,lvSteps,lvUnits,nextStep,testBest,testOk,testOpen,unitOpen,unlocked} from '../core/progress.js';
+import {goalOf,curIdx,stars as dias,curLevel,isDone,jumpUnits,lvDone,lvSteps,lvUnits,nextStep,testBest,testOk,testOpen,unitOpen,unlocked} from '../core/progress.js';
 import {LEVELS,LVBY,PASS} from '../data/levels.js';
 import {S} from '../core/store.js';
 import {installCard} from './install.js';
 import {dueKeys,looseKeys} from '../core/review.js';
 import {today} from '../core/util.js';
-import {CM,LM,LMN,SCC} from '../data/art.js';
+import {CM,FLAG,LM,LMN,SCC} from '../data/art.js';
+import {BASE,DIALECTS} from '../data/dialects.js';
 import {LBY} from '../data/letters.js';
 import {FLAT,UNITS} from '../data/units.js';
 import {startLesson} from '../lessons/runtime.js';
@@ -42,6 +43,11 @@ function looseCard(){
   if(all)return`<p class="loose quiet">${THREAD}<span>${all} loose thread${all>1?'s':''} will come back for review in a few days.</span></p>`;
   return'';
 }
+/* learning another dialect than Kuwaiti: say which, and that words not yet written in it are Kuwaiti */
+function dialNote(){
+  if(!S.dial||S.dial===BASE)return'';const D=DIALECTS[S.dial];
+  return`<p class="loose quiet dial"><svg viewBox="0 0 30 20" aria-hidden="true">${FLAG[S.dial]}</svg><span>You’re learning <b>${D.nm}</b>, with its own rug.${D.ready?'':` ${D.nm} words aren’t written yet, so these lessons use Kuwaiti for now.`} <a href="#profile">Change</a></span></p>`;
+}
 /* a short note on the day a streak saver kept the streak going */
 function savedNote(){
   const[d,n]=String(S.svd||'').split(':');if(d!==today())return'';
@@ -55,7 +61,7 @@ function renderPath(){
   const sub=nx?(nx.test?`Score ${PASS}% to open the next unit. You can retake it any time.`:`Next band: ${FLAT[ci].n}, ${nx.u.lv} unit ${nx.u.li+1}, ${nx.u.t.toLowerCase()}`):'Practise any band to keep it fresh. More levels are on the way.';
   const btn=nx?(nx.test?`<button class="btn" data-starttest="unit:${nx.u.key}">${testBest(nx.u)!=null?'Retake the test':'Take the test'}</button>`:`<button class="btn" data-start="${ci}">${doneN?'Continue weaving':'Start'}</button>`):'';
   let h=`<div class="lwrap"><aside class="lside"><section class="next"><div><h1>${head}</h1><p>${sub}</p></div>${btn}
-  <div class="goal"><span>Today</span><div class="meter"><i style="width:${Math.min(100,dx/goalOf()*100)}%"></i></div><span>${dx>=goalOf()?'Goal met ✓':`${dx} / ${goalOf()} XP`}</span></div></section>${looseCard()}${savedNote()}${installCard()}</aside><div class="lpath">
+  <div class="goal"><span>Today</span><div class="meter"><i style="width:${Math.min(100,dx/goalOf()*100)}%"></i></div><span>${dx>=goalOf()?'Goal met ✓':`${dx} / ${goalOf()} XP`}</span></div></section>${dialNote()}${looseCard()}${savedNote()}${installCard()}</aside><div class="lpath">
   <button class="lvbar" type="button" data-levels><span class="lvid">${lv}</span><span class="lvt"><b>${LV.nm}</b><small>${lvDone(lv)} of ${lvSteps(lv)} lessons completed</small></span>${ring(lvDone(lv),lvSteps(lv))}<span class="chev" aria-hidden="true">▾</span></button>`;
   if(!units.length)h+=`<div class="soon"><b>${lv} · ${LV.nm} is coming soon</b><p>${LV.d}</p><p>New levels are being written now. Finish the levels before it in the meantime.</p></div>`;
   units.forEach(u=>{
@@ -67,7 +73,7 @@ function renderPath(){
     h+=`<div class="uw"><div class="rug"><div class="sadu"></div><div class="ub" style="--c:${u.c}"><h2>${u.t}</h2><span class="uar" lang="ar">${u.ar}</span><p>${lv} · Unit ${ui+1} · ${dn} of ${u.st.length} bands woven</p><details><summary>Tips for this unit</summary><p>${u.tip}</p></details></div><div class="sadu"></div>`;
     u.st.forEach(s=>{
       const i=FLAT.indexOf(s),lk=!unlocked(i),d=isDone(s),cur=i===ci;
-      h+=`<button class="rw${lk?' lk':d?' dn':''}${cur?' cur':''}" data-stage="${i}" style="--pat:${pat(s)}" aria-label="${s.n}${lk?', locked':d?', done':''}"><span class="sw">${lk?IC.lock:''}</span><span class="rt"><b>${s.n}</b><small>${meta(s)}</small></span><span class="re">${d?stars(S.done[s.id]):cur?'<em>Weave next</em>':''}</span></button>`;
+      h+=`<button class="rw${lk?' lk':d?' dn':''}${cur?' cur':''}" data-stage="${i}" style="--pat:${pat(s)}" aria-label="${s.n}${lk?', locked':d?', done':''}"><span class="sw">${lk?IC.lock:''}</span><span class="rt"><b>${s.n}</b><small>${meta(s)}</small></span><span class="re">${d?stars(dias(s)):cur?'<em>Weave next</em>':''}</span></button>`;
     });
     const tb=testBest(u),ok=testOk(u),to=testOpen(u),tcur=nx&&nx.test===u;
     h+=`<button class="rw tst${ok?' dn':to?'':' lk'}${tcur?' cur':''}" data-test="${u.key}" aria-label="Unit test${ok?', passed':to?'':', locked'}"><span class="sw">${to||ok?TEST_IC:IC.lock}</span><span class="rt"><b>Unit test</b><small>${ok?`Passed · best ${tb}%`:tb!=null?`Best ${tb}% · ${PASS}% to pass`:to?`Score ${PASS}% to open the next unit`:'Weave every band above first'}</small></span><span class="re">${ok?'<span class="pass">Passed</span>':tcur?'<em>Take test</em>':''}</span></button>`;
@@ -119,7 +125,7 @@ function jumpSheet(key){
 function stageSheet(i){
   const s=FLAT[i],lk=!unlocked(i),d=isDone(s);
   const items=s.k==='L'?(s.rev?[]:[...s.L].map(c=>LBY[c]).map(l=>`<span class="chip"><span class="ar" lang="ar">${l.ar}</span>${l.nm}</span>`)):s.items.map(it=>`<span class="chip"><span class="ar" lang="ar">${it.ar}</span>${s.m==='tr'?it.tr:it.en}</span>`);
-  openSheet(`<div class="band${d?'':' bare'}" style="--pat:${pat(s)}"></div><h3>${s.n}</h3><p class="meta">Unit ${s.ui+1}: ${s.u.t}${d?' · best '+S.done[s.id]+' of 3 diamonds':''}</p>
+  openSheet(`<div class="band${d?'':' bare'}" style="--pat:${pat(s)}"></div><h3>${s.n}</h3><p class="meta">Unit ${s.ui+1}: ${s.u.t}${d?' · best '+dias(s)+' of 3 diamonds':''}</p>
   ${s.rev?'<p>A mixed test of all 28 letters: names, sounds and first letters of words.</p>':''}<div class="chips">${items.join('')}</div>
   ${lk?`<p class="meta">Locked. ${s.si===0?`Pass the unit test for “${UNITS[UNITS.indexOf(s.u)-1].t}” first, or use “Jump here?”.`:`Finish “${FLAT[i-1].n}” first.`}</p><div class="row"><button class="btn ghost" data-close>Close</button></div>`:
   `<div class="row"><button class="btn ghost" data-close>Close</button><button class="btn" data-start="${i}" ${d?'data-pr="1"':''}>${d?'Practise again':'Start lesson'}</button></div>`}`);

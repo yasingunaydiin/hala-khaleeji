@@ -127,3 +127,8 @@
   .lside .loose:not(.quiet) span:not(.lic){flex:1 1 200px}
   .lside .loose em{flex:1 1 100%;text-align:center}
 }
+/* the dialect being learned, when it isn't Kuwaiti */
+.loose.dial{border-style:solid}
+.loose.dial svg{width:27px;height:18px;border-radius:3px;box-shadow:0 0 0 1px var(--line)}
+.loose.dial b{display:inline;font-size:inherit;color:var(--ink)}
+.loose.dial a{color:var(--acc);font-weight:700}

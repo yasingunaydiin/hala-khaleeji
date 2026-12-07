@@ -8,6 +8,7 @@ import {forgetFixed} from './fixed.js';
 import {checkThanks,dropThanks} from '../ui/thanks.js';
 import {auth,db,firebase} from './firebase.js';
 import {KEY,LKEY,S,blank,merge,readLocal,save,setLKey,setS} from '../core/store.js';
+import {doneView} from '../core/progress.js';
 import {render} from '../ui/router.js';
 
 const GKEY='hala-guest';
@@ -27,7 +28,7 @@ function cloudSave(){
     try{await progDoc().set({state:JSON.parse(JSON.stringify(S)),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});syncState='saved'}
     catch(e){syncState='error'}
     /* the card friends in your circle see */
-    try{if(ME&&!deleting)await publish(ME.uid,friendName(),S)}
+    try{if(ME&&!deleting)await publish(ME.uid,friendName(),{...S,done:doneView()})}
     catch(e){}
   },700);
 }

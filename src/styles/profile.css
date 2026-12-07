@@ -164,3 +164,5 @@
 .arep dt{color:var(--mut)}
 .arep dd{margin:0;overflow-wrap:anywhere}
 .arep .btn{font-size:14px;padding:6px 14px}
+/* dialect picker: the voice tiles' look, with bands done under each name */
+.dlnote{margin-top:12px}
