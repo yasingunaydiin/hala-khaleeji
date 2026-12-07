@@ -31,7 +31,7 @@ const check = (q, tag) => {
 };
 /* every dialect's own lines must replace a line the course has (src/data/variants.js) */
 {const lines = new Set();
-  scoped.forEach(st => { (st.items || []).forEach(i => lines.add(i.ar)); (st.chat || []).forEach(c => { lines.add(c.them.ar); lines.add(c.you.ar); });
+  scoped.forEach(st => { if (st.g) lines.add(st.g); (st.items || []).forEach(i => lines.add(i.ar)); (st.chat || []).forEach(c => { lines.add(c.them.ar); lines.add(c.you.ar); });
     (st.talk || []).forEach(t => lines.add(t.ar)); (st.read || []).forEach(r => lines.add(r[0])); (st.fill || []).forEach(f => lines.add(f.full)); });
   for (const [d, m] of Object.entries(VARS)) for (const k of m.keys()) if (!lines.has(k)) bad.push(`${d}: "${k}" isn't a line in the course (changed or misspelt?)`);}
 /* the course as written, then each dialect with its own lines */
@@ -64,5 +64,5 @@ for (let r = 0; r < (d === 'kw' ? 30 : 6); r++) {
 applyDialect('kw');
 missing.forEach(t => bad.push(`audio file missing for ${t}`));
 console.log(`${n} questions checked, ${bad.length} problems`);
-[...new Set(bad)].slice(0, 20).forEach(b => console.log('  ' + b));
+[...new Set(bad)].slice(0, process.env.ALL ? 1e9 : 20).forEach(b => console.log('  ' + b));
 process.exitCode = bad.length ? 1 : 0;

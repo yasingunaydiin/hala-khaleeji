@@ -19,7 +19,7 @@ const scoped=FLAT.filter(s=>!s.u.shared&&!s.mot&&!s.six&&s.m!=='az');
 const keep=o=>Object.assign({},o);
 const ORIG=new Map();
 scoped.forEach(st=>ORIG.set(st,{
-  who:st.who,
+  who:st.who,g:st.g,
   items:(st.items||[]).map(keep),
   chat:(st.chat||[]).map(c=>({them:keep(c.them),you:keep(c.you)})),
   talk:(st.talk||[]).map(keep),
@@ -47,6 +47,7 @@ function applyDialect(d){
     (st.fill||[]).forEach((f,i)=>{const o=O.fill[i];Object.assign(f,o,{wrong:[...o.wrong]});const v=m.get(o.full);if(v&&v.full){f.s=v.s;f.ans=v.ans;f.wrong=[...v.wrong];f.full=v.full;if(v.tr)f.tr=v.tr}});
     (st.ask||[]).forEach((a,i)=>{Object.assign(a,O.ask[i]);a.ans=tx(a.ans)});
     (st.qs||[]).forEach((q,i)=>{const o=O.qs[i];q.ans=tx(o.ans);q.wrong=o.wrong.map(tx);q.msg=o.msg&&tx(o.msg);q.p=o.p});
+    if(O.g)st.g=tx(O.g);   /* the band's little sign on the Learn page */
     /* conversations are read by the dialect's own voices, keeping each speaker man or woman */
     st.who=O.who&&d!==BASE?O.who.split(',').map(v=>d+'-'+v.split('-')[1]).join(','):O.who;
   });
