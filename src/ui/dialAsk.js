@@ -1,7 +1,6 @@
 /* Asking which Gulf dialect to learn (see plans/country-dialects.md), once:
    in a popup that has to be answered: new learners right after signing up, existing learners the next time they open Hala.
-   Only asked when more than one dialect can be picked (all six on the dev server; on the live site,
-   once a second dialect is ready). Answering sets dlt so it isn't asked again. */
+   There is no standard dialect, so everyone answers it. Answering sets dlt so it isn't asked again. */
 import {ME} from '../account/session.js';
 import {track} from '../core/analytics.js';
 import {myVoice,setVoice} from '../core/audio.js';
@@ -17,7 +16,7 @@ function setDial(d){
   const sx=myVoice().split('-')[1];
   S.dial=d;S.dlt=Date.now();S.vc=d+'-'+sx;S.vct=Date.now();setVoice(S.vc);save();track('dialect_set',{dialect:d});
 }
-const unasked=()=>!!ME&&!S.dlt&&pickable().length>1;
+const unasked=()=>!!ME&&!S.dlt;
 const isNew=()=>!(+S.xp)&&!FLAT.some(isDone);
 const flags=()=>`<div class="goals vcs dls" role="group" aria-label="Dialect">${pickable().map(k=>`<button type="button" data-pickdial="${k}"><svg viewBox="0 0 30 20" aria-hidden="true">${FLAG[k]}</svg><b>${DIALECTS[k].land}</b></button>`).join('')}</div>`;
 /* a popup that has to be answered: new learners right after signing up, existing learners once */
@@ -31,7 +30,6 @@ function askNew(){
 function dialSheet(){
   openSheet(`<div class="dask"><h3>Your dialect</h3><p class="meta">Each dialect has its own rug, so switching never loses anything. The alphabet and reading count in every dialect.</p>
     <div class="goals vcs dls" role="radiogroup" aria-label="Dialect">${pickable().map(k=>{const n=bandsIn(k);return`<button type="button" role="radio" aria-checked="${S.dial===k}" data-pickdial="${k}"><svg viewBox="0 0 30 20" aria-hidden="true">${FLAG[k]}</svg><b>${DIALECTS[k].nm}</b><small>${n?`${n} of ${FLAT.length} bands`:'Not started'}</small></button>`}).join('')}</div>
-    ${DIALECTS[S.dial].ready?'':`<p class="meta dlnote">${DIALECTS[S.dial].nm} words aren’t written yet, so its lessons use Kuwaiti for now.</p>`}
     <div class="row" style="margin-top:14px"><button class="btn ghost" type="button" data-close>Close</button></div></div>`);
   const f=sheet.querySelector('[aria-checked=true]');f&&f.focus({preventScroll:true});
 }

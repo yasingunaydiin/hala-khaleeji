@@ -69,6 +69,12 @@ About 100 learners have saved progress (see the memory rule "Keep learner progre
 - **Old app copies:** an old cached version of the app drops `dl` and `dial` when it saves. That can't happen to real learners until a second dialect is live, by which time every device has updated. On the dev server, testing with a real account writes `dl` to that account's cloud progress.
 - The admin totals still count the top-level (Kuwaiti) progress.
 
+## Decided 7 December 2026: no standard dialect
+
+- There is **no standard dialect**. Every learner, new or existing, must pick one of the six in a popup that can't be skipped. All six can be picked on the live site as soon as this ships; each country's own words are written afterwards, band by band. Until a band has them, it shows the course's current words.
+- Learner-facing text never calls the course "Kuwaiti". (Internally, `kw` progress still lives in the old top-level fields; that is only storage.)
+- The dialect being learned shows as a flag in the top bar; tapping it switches dialect.
+
 ## Rollout, in order
 
 1. **Mechanism only, Kuwaiti only.** Add the dialect choice, per-dialect progress, the migration and sync, with Kuwaiti as the only dialect. Learners see no change. Check on real accounts that every bit of progress came through.

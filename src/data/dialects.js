@@ -1,10 +1,12 @@
 /* The Gulf dialects a learner can take the course in (see plans/country-dialects.md).
-   Kuwaiti is the course as written. Progress is kept per dialect, except in shared units
-   (shared:1 in units.js: the alphabet and reading), which are the same in every dialect.
-   ready: the dialect has its own words and can be chosen on the live site. Until then it is only
-   offered on the dev server, where its lessons fall back to the Kuwaiti words. */
+   There is no standard dialect: every learner chooses one (src/ui/dialAsk.js).
+   Progress is kept per dialect, except in shared units (shared:1 in units.js: the alphabet and reading),
+   which are the same in every dialect. Each dialect's own words are written over time; until a band
+   has them, it shows the course's current words.
+   BASE only says where progress is stored: its progress sits in the fields all progress used before
+   dialects existed (see store.js), so nobody's saved progress had to move. It is not a default for learners. */
 const DIALECTS={
-  kw:{nm:'Kuwaiti',land:'Kuwait',ready:1},
+  kw:{nm:'Kuwaiti',land:'Kuwait'},
   bh:{nm:'Bahraini',land:'Bahrain'},
   qa:{nm:'Qatari',land:'Qatar'},
   ae:{nm:'Emirati',land:'UAE'},
@@ -12,9 +14,7 @@ const DIALECTS={
   sa:{nm:'Saudi (Najdi)',land:'Saudi Arabia'},
 };
 const BASE='kw';
-const DEV=(()=>{try{return!!import.meta.env.DEV}catch(e){return false}})();
 const okDial=d=>DIALECTS[d]?d:BASE;
-/* the dialects learners can pick: the ready ones, or all of them on the dev server */
-const pickable=()=>Object.keys(DIALECTS).filter(d=>DEV||DIALECTS[d].ready);
+const pickable=()=>Object.keys(DIALECTS);
 
 export {BASE,DIALECTS,okDial,pickable};
