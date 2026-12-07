@@ -40,3 +40,8 @@ body.authv .tabs,body.authv .stats,body.authv .acct{display:none}
   body:not(.homev):not(.authv){padding-bottom:calc(78px + env(safe-area-inset-bottom))}
   body:not(.homev):not(.authv) .cookies{bottom:calc(84px + env(safe-area-inset-bottom))}
 }
+/* the dialect being learned: its flag, tap to change */
+.dflag{display:flex;align-items:center;border:0;background:none;padding:4px;border-radius:6px;cursor:pointer}
+.dflag[hidden]{display:none}
+.dflag svg{width:27px;height:18px;border-radius:3px;box-shadow:0 0 0 1px var(--line)}
+.dflag:hover svg,.dflag:focus-visible svg{box-shadow:0 0 0 2px var(--acc)}

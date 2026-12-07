@@ -5,7 +5,7 @@
 import {ME} from '../account/session.js';
 import {track} from '../core/analytics.js';
 import {myVoice,setVoice} from '../core/audio.js';
-import {isDone} from '../core/progress.js';
+import {bandsIn,isDone} from '../core/progress.js';
 import {S,save} from '../core/store.js';
 import {FLAG} from '../data/art.js';
 import {DIALECTS,pickable} from '../data/dialects.js';
@@ -28,6 +28,14 @@ function askNew(){
   openSheet(`<div class="dask"><h3>Which Gulf Arabic do you want to learn?</h3><p class="meta">Pick a country and every lesson follows its dialect. You can learn the others too, and change this any time in your Profile.</p>${flags()}</div>`);
   const f=sheet.querySelector('[data-pickdial]');f&&f.focus({preventScroll:true});
 }
+/* the flag in the top bar: switch dialect, with bands done in each */
+function dialSheet(){
+  openSheet(`<div class="dask"><h3>Your dialect</h3><p class="meta">Each dialect has its own rug, so switching never loses anything. The alphabet and reading count in every dialect.</p>
+    <div class="goals vcs dls" role="radiogroup" aria-label="Dialect">${pickable().map(k=>{const n=bandsIn(k);return`<button type="button" role="radio" aria-checked="${S.dial===k}" data-pickdial="${k}"><svg viewBox="0 0 30 20" aria-hidden="true">${FLAG[k]}</svg><b>${DIALECTS[k].nm}</b><small>${n?`${n} of ${FLAT.length} bands`:'Not started'}</small></button>`}).join('')}</div>
+    ${DIALECTS[S.dial].ready?'':`<p class="meta dlnote">${DIALECTS[S.dial].nm} words aren’t written yet, so its lessons use Kuwaiti for now.</p>`}
+    <div class="row" style="margin-top:14px"><button class="btn ghost" type="button" data-close>Close</button></div></div>`);
+  const f=sheet.querySelector('[aria-checked=true]');f&&f.focus({preventScroll:true});
+}
 /* existing learners: a card on the Learn page until they answer */
 function dialCard(){
   if(!unasked()||isNew())return'';
@@ -40,4 +48,4 @@ document.addEventListener('click',e=>{
   document.dispatchEvent(new Event('hala:dialect'));
 });
 
-export {askNew,dialCard,setDial};
+export {askNew,dialCard,dialSheet,setDial};

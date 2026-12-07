@@ -10,8 +10,7 @@ import {installCard} from './install.js';
 import {askNew,dialCard} from './dialAsk.js';
 import {dueKeys,looseKeys} from '../core/review.js';
 import {today} from '../core/util.js';
-import {CM,FLAG,LM,LMN,SCC} from '../data/art.js';
-import {BASE,DIALECTS} from '../data/dialects.js';
+import {CM,LM,LMN,SCC} from '../data/art.js';
 import {LBY} from '../data/letters.js';
 import {FLAT,UNITS} from '../data/units.js';
 import {startLesson} from '../lessons/runtime.js';
@@ -44,11 +43,6 @@ function looseCard(){
   if(all)return`<p class="loose quiet">${THREAD}<span>${all} loose thread${all>1?'s':''} will come back for review in a few days.</span></p>`;
   return'';
 }
-/* learning another dialect than Kuwaiti: say which, and that words not yet written in it are Kuwaiti */
-function dialNote(){
-  if(!S.dial||S.dial===BASE)return'';const D=DIALECTS[S.dial];
-  return`<p class="loose quiet dial"><svg viewBox="0 0 30 20" aria-hidden="true">${FLAG[S.dial]}</svg><span>You’re learning <b>${D.nm}</b>, with its own rug.${D.ready?'':` ${D.nm} words aren’t written yet, so these lessons use Kuwaiti for now.`} <a href="#profile">Change</a></span></p>`;
-}
 /* a short note on the day a streak saver kept the streak going */
 function savedNote(){
   const[d,n]=String(S.svd||'').split(':');if(d!==today())return'';
@@ -62,7 +56,7 @@ function renderPath(){
   const sub=nx?(nx.test?`Score ${PASS}% to open the next unit. You can retake it any time.`:`Next band: ${FLAT[ci].n}, ${nx.u.lv} unit ${nx.u.li+1}, ${nx.u.t.toLowerCase()}`):'Practise any band to keep it fresh. More levels are on the way.';
   const btn=nx?(nx.test?`<button class="btn" data-starttest="unit:${nx.u.key}">${testBest(nx.u)!=null?'Retake the test':'Take the test'}</button>`:`<button class="btn" data-start="${ci}">${doneN?'Continue weaving':'Start'}</button>`):'';
   let h=`<div class="lwrap"><aside class="lside"><section class="next"><div><h1>${head}</h1><p>${sub}</p></div>${btn}
-  <div class="goal"><span>Today</span><div class="meter"><i style="width:${Math.min(100,dx/goalOf()*100)}%"></i></div><span>${dx>=goalOf()?'Goal met ✓':`${dx} / ${goalOf()} XP`}</span></div></section>${dialCard()}${dialNote()}${looseCard()}${savedNote()}${installCard()}</aside><div class="lpath">
+  <div class="goal"><span>Today</span><div class="meter"><i style="width:${Math.min(100,dx/goalOf()*100)}%"></i></div><span>${dx>=goalOf()?'Goal met ✓':`${dx} / ${goalOf()} XP`}</span></div></section>${dialCard()}${looseCard()}${savedNote()}${installCard()}</aside><div class="lpath">
   <button class="lvbar" type="button" data-levels><span class="lvid">${lv}</span><span class="lvt"><b>${LV.nm}</b><small>${lvDone(lv)} of ${lvSteps(lv)} lessons completed</small></span>${ring(lvDone(lv),lvSteps(lv))}<span class="chev" aria-hidden="true">▾</span></button>`;
   if(!units.length)h+=`<div class="soon"><b>${lv} · ${LV.nm} is coming soon</b><p>${LV.d}</p><p>New levels are being written now. Finish the levels before it in the meantime.</p></div>`;
   units.forEach(u=>{
