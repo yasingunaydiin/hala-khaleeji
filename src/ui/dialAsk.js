@@ -20,12 +20,18 @@ function setDial(d){
 const unasked=()=>!!ME&&!S.dlt;
 const isNew=()=>!(+S.xp)&&!FLAT.some(isDone);
 const flags=()=>`<div class="goals vcs dls" role="group" aria-label="Dialect">${pickable().map(k=>`<button type="button" data-pickdial="${k}"><svg viewBox="0 0 30 20" aria-hidden="true">${FLAG[k]}</svg><b>${DIALECTS[k].land}</b></button>`).join('')}</div>`;
-/* a popup that has to be answered: new learners right after signing up, existing learners once */
+/* new learners: a page of its own right after signing up (the router shows it instead of the course) */
+const needsPage=()=>unasked()&&isNew();
+function renderDialPage(){
+  const el=document.getElementById('v-dial');
+  el.innerHTML=`<div class="dpage"><div class="sadu"></div><h1>Which Gulf Arabic do you want to learn?</h1>
+    <p class="sub">Pick a country and every lesson follows its dialect, read by voices from there. You can learn the others too, and change it any time with the flag at the top.</p>
+    <div class="dcards">${pickable().map(k=>`<button type="button" data-pickdial="${k}"><svg viewBox="0 0 30 20" aria-hidden="true">${FLAG[k]}</svg><b>${DIALECTS[k].land}</b><small>${DIALECTS[k].nm}</small></button>`).join('')}</div></div>`;
+}
+/* learners who already had progress: once, in the middle of the screen, and it has to be answered */
 function askNew(){
-  if(!unasked()||!shbg.hidden)return;
-  const msg=isNew()?'Pick a country and every lesson follows its dialect. You can learn the others too, and change it any time with the flag at the top.'
-    :'I hope you’re enjoying the site! It’s still in beta, so new features and changes will happen. You can now choose which Gulf country’s dialect you learn. Your progress isn’t lost: it has shifted to the specific country dialect you have finished.';
-  openSheet(`<div class="dask"><h3>${isNew()?'Which Gulf Arabic do you want to learn?':'Choose your dialect'}</h3><p class="meta">${msg}</p>${flags()}</div>`,{must:true});
+  if(!unasked()||isNew()||!shbg.hidden)return;
+  openSheet(`<div class="dask"><h3>Choose your dialect</h3><p class="meta">I hope you’re enjoying the site! It’s still in beta, so new features and changes will happen. You can now choose which Gulf country’s dialect you learn. Your progress isn’t lost: it has shifted to the specific country dialect you have finished.</p>${flags()}</div>`,{must:true,mid:true});
 }
 /* the flag in the top bar: switch dialect, with bands done in each */
 function dialSheet(){
@@ -38,7 +44,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-pickdial]');if(!b)return;
   setDial(b.dataset.pickdial);
   if(!shbg.hidden)closeSheet();
+  if(b.closest('#v-dial')){scrollTo(0,0);import('./router.js').then(r=>r.render());return}   /* from the page: on to the course */
   document.dispatchEvent(new Event('hala:dialect'));
 });
 
-export {askNew,dialSheet,setDial};
+export {askNew,dialSheet,needsPage,renderDialPage,setDial};

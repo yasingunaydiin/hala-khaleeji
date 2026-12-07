@@ -11,19 +11,25 @@ import {renderProfile} from './profile.js';
 import {renderWords} from './words.js';
 import {pending,takeJoin} from './circle.js';
 import {milestone} from './milestone.js';
+import {needsPage,renderDialPage} from './dialAsk.js';
 
 function route(){
   /* an invite link: keep the code, sign up or in if needed, then add the friend on the profile */
   if(location.hash.startsWith('#join=')){takeJoin(location.hash.slice(6));history.replaceState(null,'',auth&&!ME?'#signup':'#profile')}
-  if(auth&&!authReady&&!ME&&wasIn()){$('#v-home').hidden=$('#v-auth').hidden=$('#v-learn').hidden=$('#v-letters').hidden=$('#v-words').hidden=$('#bd').hidden=$('#v-profile').hidden=true;return}
+  if(auth&&!authReady&&!ME&&wasIn()){$('#v-dial').hidden=true;$('#v-home').hidden=$('#v-auth').hidden=$('#v-learn').hidden=$('#v-letters').hidden=$('#v-words').hidden=$('#bd').hidden=$('#v-profile').hidden=true;return}
   const na=needAuth(),home=na&&location.hash!=='#signin'&&location.hash!=='#signup',a=na&&!home;
   if(!na&&/^#sign(in|up)$/.test(location.hash))history.replaceState(null,'',pending()&&ME?'#profile':'#learn');
   document.body.classList.toggle('authv',a);
   document.body.classList.toggle('homev',home);
   $('#v-home').hidden=!home;
   milestone(!a&&!/^#(profile|letters|words)$/.test(location.hash));   /* the 100 learners card: homepage and Learn only */
-  if(home){$('#v-auth').hidden=$('#v-learn').hidden=$('#v-letters').hidden=$('#v-words').hidden=$('#bd').hidden=$('#v-profile').hidden=true;renderHome();return}
+  if(home){$('#v-dial').hidden=true;document.body.classList.remove('dialv');$('#v-auth').hidden=$('#v-learn').hidden=$('#v-letters').hidden=$('#v-words').hidden=$('#bd').hidden=$('#v-profile').hidden=true;renderHome();return}
   $('#v-auth').hidden=!a;
+  /* a new learner picks a dialect on a page of its own before anything else */
+  const dp=!a&&needsPage();
+  document.body.classList.toggle('dialv',dp);
+  $('#v-dial').hidden=!dp;
+  if(dp){$('#v-learn').hidden=$('#v-letters').hidden=$('#v-words').hidden=$('#bd').hidden=$('#v-profile').hidden=true;renderDialPage();return}
   const pv=!a&&!!ME&&location.hash==='#profile';
   $('#v-profile').hidden=!pv;
   const ab=$('#acct-btn');if(ab)ab.toggleAttribute('aria-current',pv);$('#t-profile').toggleAttribute('aria-current',pv);

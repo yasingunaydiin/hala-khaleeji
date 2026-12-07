@@ -133,3 +133,16 @@
 .dask .goals button:hover{border-color:var(--acc)}
 .dask svg{width:30px;height:20px;margin:0 auto 4px;border-radius:3px;box-shadow:0 0 0 1px var(--line)}
 .dask h3+.meta{margin-bottom:14px}
+/* the page where new learners choose their dialect (#v-dial) */
+body.dialv .tabs,body.dialv .stats{display:none}
+.dpage{max-width:760px;margin:48px auto 64px;padding:0 20px;text-align:center}
+.dpage .sadu{margin:0 auto 28px;max-width:220px}
+.dpage h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:0 0 12px}
+.dpage .sub{color:var(--mut);font-size:17px;max-width:560px;margin:0 auto 32px}
+.dcards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.dcards button{border:2px solid var(--line);border-radius:14px;background:var(--card);padding:26px 12px 20px;display:grid;justify-items:center;gap:4px;cursor:pointer;color:var(--ink);transition:transform .12s,border-color .12s}
+.dcards button:hover,.dcards button:focus-visible{border-color:var(--acc);transform:translateY(-2px);box-shadow:0 4px 0 var(--acc)}
+.dcards svg{width:72px;height:48px;border-radius:5px;box-shadow:0 0 0 1px var(--line);margin-bottom:10px}
+.dcards b{font-size:19px}
+.dcards small{color:var(--mut);font-size:14px}
+@media(max-width:600px){.dpage{margin-top:28px}.dcards{grid-template-columns:repeat(2,1fr);gap:12px}.dcards svg{width:60px;height:40px}}

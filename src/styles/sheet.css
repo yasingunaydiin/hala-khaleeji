@@ -16,3 +16,6 @@ html.slock,html.slock body{overflow:hidden}
 .aed .fld input{font-size:16px}
 .aed .row{justify-content:flex-end;margin-top:4px}
 .aeforgot{margin:14px 0 0;font-size:14px;text-align:right}
+/* a pop-up in the middle of the screen (openSheet with mid) */
+.shbg.mid{align-items:center;padding:16px}
+.shbg.mid .sheet{border-radius:12px;padding-bottom:22px;max-height:calc(100vh - 32px)}
