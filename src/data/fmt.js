@@ -10,7 +10,10 @@
    T  a conversation to listen to:   speaker (A or B);arabic;transliteration;english, one line per turn
                            the band's who:'kw-m,ae-f' says whose voice A and B have (see voices.js)
    F  fill the gap:        arabic with ___ for the gap;right word;wrong words split by ,;transliteration;english
-                           (transliteration and english are for the whole sentence) */
+                           (transliteration and english are for the whole sentence)
+   D  a dialect's own lines (src/data/dialects/), each keyed by the line as the course has it:
+        course arabic;dialect arabic;transliteration;note (note optional: replaces a word's note)
+        a fill-the-gap line:  course sentence in full;dialect sentence with ___;right word;wrong words split by ,;transliteration */
 const rows=s=>s.trim().split('\n').map(r=>r.split(';').map(x=>x.trim()));
 const CODES=/^(-|(kw|bh|qa|ae|om|sa)(,(kw|bh|qa|ae|om|sa))*)$/;
 const V=s=>rows(s).map(r=>{const[ar,tr,en,note,c]=r;
@@ -30,4 +33,12 @@ const F=s=>rows(s).map(([s0,ans,wr,tr,en])=>{
   if(wrong.length<2||wrong.includes(ans))throw new Error(`Fill line needs two or more wrong words, none the same as the answer: ${s0}`);
   return{s:s0,ans,wrong,tr,en,full:s0.replace('___',ans)}});
 
-export {C,F,P,Q,S,T,V,X};
+const D=s=>{const m=new Map();if(!s.trim())return m;
+  rows(s).forEach(r=>{const k=r[0];if(m.has(k))throw new Error(`Dialect line listed twice: ${k}`);
+    if(r[1]&&r[1].includes('___')){const[,s0,ans,wr,tr]=r;const wrong=(wr||'').split(',').map(x=>x.trim()).filter(Boolean);
+      if(!ans||wrong.length<2||wrong.includes(ans))throw new Error(`Dialect fill line needs a right word and two or more wrong ones: ${r.join(';')}`);
+      m.set(k,{s:s0,ans,wrong,tr:tr||'',full:s0.replace('___',ans)})}
+    else{if(r.length<3||r.length>4||!r[1])throw new Error(`Dialect line needs course;dialect;transliteration: ${r.join(';')}`);m.set(k,{ar:r[1],tr:r[2],note:r[3]})}});
+  return m};
+
+export {C,D,F,P,Q,S,T,V,X};

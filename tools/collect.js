@@ -3,7 +3,7 @@
    make_audio.py runs this first; to run it alone: node tools/collect.js */
 import fs from 'fs';
 import T from './load-app.js';
-import {textCountries} from '../src/data/voices.js';
+import {TC, VARS, applyDialect} from '../src/data/variants.js';
 
 const S = new Set(), add = t => { if (t && /[؀-ۿ]/.test(t)) S.add(t); };
 const grab = q => {
@@ -15,12 +15,17 @@ const grab = q => {
   if (q.six) Object.values(q.six.forms).forEach(f => add(f.ar));
 };
 T.LET.forEach(l => { add(l.ar); add(l.w); });
-T.FLAT.forEach(st => {
-  (st.items || []).forEach(it => add(it.ar));
-  (st.talk || []).forEach(l => add(l.ar));
-  (st.fill || []).forEach(f => add(f.full));
-  for (let r = 0; r < 40; r++) for (const pr of [false, true]) T.buildLesson(st, pr).forEach(grab);
-});
+/* the course as written, then each dialect's own lines (src/data/variants.js) */
+for (const d of ['kw', ...Object.keys(VARS)]) {
+  applyDialect(d);
+  T.FLAT.forEach(st => {
+    (st.items || []).forEach(it => add(it.ar));
+    (st.talk || []).forEach(l => add(l.ar));
+    (st.fill || []).forEach(f => add(f.full));
+    for (let r = 0; r < 40; r++) for (const pr of [false, true]) T.buildLesson(st, pr).forEach(grab);
+  });
+}
+applyDialect('kw');
 for (let lv = 0; lv < 5; lv++) for (let r = 0; r < 30; r++) {
   T.LET.forEach(l => T.drillQs(l.ar, lv).forEach(grab));
   T.vowelQs(lv).forEach(grab);
@@ -28,6 +33,5 @@ for (let lv = 0; lv < 5; lv++) for (let r = 0; r < 30; r++) {
 T.HAR.forEach(v => { add(v.ar); T.HEX[v.k].forEach(x => add(x[0])); });
 T.HW.forEach(w => add(w[0]));
 T.HC.forEach(c => Object.values(T.HBY).forEach(v => add(c[0] + v.mk)));   /* every syllable a vowel answer can speak */
-const TC = textCountries(T.FLAT);
 fs.writeFileSync(new URL('./say.json', import.meta.url), JSON.stringify([...S].map(t => ({ t, c: TC.get(t) || [] }))));
 console.error('strings:', S.size);

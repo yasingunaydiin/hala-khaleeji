@@ -4,6 +4,7 @@
 import fs from 'fs';
 import T from './load-app.js';
 import {VOICES} from '../src/data/voices.js';
+import {VARS, applyDialect, scoped} from '../src/data/variants.js';
 
 const list = JSON.parse(fs.readFileSync(new URL('./say.json', import.meta.url)));
 const said = new Set(list.map(x => x.t));
@@ -28,17 +29,26 @@ const check = (q, tag) => {
   if (q.y === 'match' && q.pairs.length < 2) bad.push(`${tag}: fewer than 2 match pairs`);
   for (const t of sounds) if (t && /[؀-ۿ]/.test(t) && !said.has(t)) bad.push(`${tag}: no recording for ${t}`);
 };
+/* every dialect's own lines must replace a line the course has (src/data/variants.js) */
+{const lines = new Set();
+  scoped.forEach(st => { (st.items || []).forEach(i => lines.add(i.ar)); (st.chat || []).forEach(c => { lines.add(c.them.ar); lines.add(c.you.ar); });
+    (st.talk || []).forEach(t => lines.add(t.ar)); (st.read || []).forEach(r => lines.add(r[0])); (st.fill || []).forEach(f => lines.add(f.full)); });
+  for (const [d, m] of Object.entries(VARS)) for (const k of m.keys()) if (!lines.has(k)) bad.push(`${d}: "${k}" isn't a line in the course (changed or misspelt?)`);}
+/* the course as written, then each dialect with its own lines */
+for (const d of ['kw', ...Object.keys(VARS)]) {
+applyDialect(d);
+const D = d === 'kw' ? '' : d + ': ';
 /* within a unit, two words with the same Arabic or the same English would make a question with two right answers */
 T.UNITS.forEach(u => u.st.forEach(st => {
   if (!st.items) return;
   const pool = st.pool;   /* the words a band's questions draw their options from */
   for (const f of st.six ? ['ar'] : ['ar', st.m || 'en']) {
     const seen = new Map();
-    pool.forEach(it => { const k = it[f]; if (seen.has(k) && seen.get(k) !== it) bad.push(`${u.t} / ${st.n}: "${k}" used twice`); seen.set(k, it); });
+    pool.forEach(it => { const k = it[f]; if (seen.has(k) && seen.get(k) !== it) bad.push(`${D}${u.t} / ${st.n}: "${k}" used twice`); seen.set(k, it); });
   }
 }));
-for (let r = 0; r < 30; r++) {
-  T.FLAT.forEach(st => [false, true].forEach(pr => T.buildLesson(st, pr).forEach(q => check(q, st.n))));
+for (let r = 0; r < (d === 'kw' ? 30 : 6); r++) {
+  T.FLAT.forEach(st => [false, true].forEach(pr => T.buildLesson(st, pr).forEach(q => check(q, D + st.n))));
   for (let lv = 0; lv < 5; lv++) {
     T.LET.forEach(l => T.drillQs(l.ar, lv).forEach(q => check(q, `${l.nm} level ${lv + 1}`)));
     T.vowelQs(lv).forEach(q => check(q, `short vowels level ${lv + 1}`));
@@ -46,10 +56,12 @@ for (let r = 0; r < 30; r++) {
   T.UNITS.forEach((u, i) => {
     const t = T.buildTest([u], 15);
     if (t.length < 15) bad.push(`unit test ${u.t}: only ${t.length} questions`);
-    t.forEach(q => check(q, `unit test ${u.t}`));
-    if (i) T.buildTest(T.UNITS.slice(0, i), 20).forEach(q => check(q, `jump test to ${u.t}`));
+    t.forEach(q => check(q, `${D}unit test ${u.t}`));
+    if (i) T.buildTest(T.UNITS.slice(0, i), 20).forEach(q => check(q, `${D}jump test to ${u.t}`));
   });
 }
+}
+applyDialect('kw');
 missing.forEach(t => bad.push(`audio file missing for ${t}`));
 console.log(`${n} questions checked, ${bad.length} problems`);
 [...new Set(bad)].slice(0, 20).forEach(b => console.log('  ' + b));

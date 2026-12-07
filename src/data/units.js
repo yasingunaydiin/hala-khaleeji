@@ -83,7 +83,7 @@ const UNITS=[
 خلاص;khalaaṣ;done / enough;
 ماشي;maashi;okay;
 يعني;yaʿni;I mean / like;the Gulf’s favourite filler`)}]},
-{t:'Numbers',ar:'الأرقام',c:'#7a3b1d',sc:'om',tip:'Numbers are written left to right, even inside Arabic text. Gulf signs and prices use both Eastern Arabic digits (١٢٣) and 123.',st:[
+{t:'Numbers',ar:'الأرقام',c:'#7a3b1d',sc:'om',shared:1,tip:'Numbers are written left to right, even inside Arabic text. Gulf signs and prices use both Eastern Arabic digits (١٢٣) and 123.',st:[
  {n:'One to five',g:'١',items:V(`واحد;waaḥid;one;١
 اثنين;ithnain;two;٢
 ثلاثة;thalaatha;three;٣

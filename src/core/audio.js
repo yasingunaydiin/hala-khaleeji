@@ -1,7 +1,7 @@
 /* Speaking Arabic: recorded clips in /audio, with the device voice as a fallback. */
 import {IC} from '../ui/icons.js';
-import {FLAT} from '../data/units.js';
-import {DEFAULT_VOICE,okVoice,textCountries} from '../data/voices.js';
+import {TC} from '../data/variants.js';
+import {DEFAULT_VOICE,okVoice} from '../data/voices.js';
 
 /* audio: recorded clips in audio/<voice>/ (made by tools/make_audio.py); the device voice is only a fallback */
 const audioId=t=>{let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
@@ -13,16 +13,16 @@ if(TTS){pickV();try{speechSynthesis.addEventListener('voiceschanged',pickV)}catc
 
 /* the learner's voice (profile setting, "kw-m" by default). Text typical of some countries plays in one of
    their voices instead: the learner's own country if it is one of them, else the first; the sex stays theirs. */
-let MINE=DEFAULT_VOICE,TC=null;
+let MINE=DEFAULT_VOICE;
 const voiceFor=(t,c)=>{
-  TC=TC||textCountries(FLAT);
   const cs=TC.get(t);if(!cs)return MINE;
   const[uc,sx]=MINE.split('-');
   return(c&&cs.includes(c)?c:cs.includes(uc)?uc:cs[0])+'-'+sx;
 };
 /* tell the service worker, so it keeps this voice's recordings for offline use */
 const tellSW=()=>{try{navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage({q:'voice',v:MINE})).catch(()=>{})}catch(e){}};
-const setVoice=v=>{v=okVoice(v);if(v===MINE&&TC)return;MINE=v;tellSW()};
+let told=false;
+const setVoice=v=>{v=okVoice(v);if(v===MINE&&told)return;MINE=v;told=true;tellSW()};
 const myVoice=()=>MINE;
 
 const ttsSay=(t,my)=>{

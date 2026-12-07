@@ -3,6 +3,7 @@ import {cloudSave} from '../account/session.js';
 import {setVoice} from './audio.js';
 import {dv} from './util.js';
 import {BASE,okDial} from '../data/dialects.js';
+import {applyDialect} from '../data/variants.js';
 
 const KEY='hala-khaleeji-v1',GOAL=30;
 let LKEY=KEY;
@@ -38,7 +39,7 @@ const rec=u=>{
   if(!S.dial||S.dial===BASE||(u&&u.shared)){S.done=S.done||{};S.tests=S.tests||{};S.rv=S.rv||{};return S}
   S.dl=S.dl||{};const r=S.dl[S.dial]=S.dl[S.dial]||{};r.done=r.done||{};r.tests=r.tests||{};r.rv=r.rv||{};return r};
 const save=()=>{try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}cloudSave()};
-const setS=v=>{S=v;S.dial=okDial(S.dial);S.dl=S.dl||{};setVoice(S.vc)};
+const setS=v=>{S=v;S.dial=okDial(S.dial);S.dl=S.dl||{};setVoice(S.vc);applyDialect(S.dial)};
 const setLKey=k=>{LKEY=k};
 
 export {GOAL,KEY,LKEY,S,blank,merge,readLocal,rec,save,setLKey,setS};

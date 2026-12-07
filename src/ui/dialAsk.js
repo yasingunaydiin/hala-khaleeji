@@ -9,12 +9,13 @@ import {S,save} from '../core/store.js';
 import {FLAG} from '../data/art.js';
 import {DIALECTS,pickable} from '../data/dialects.js';
 import {FLAT} from '../data/units.js';
+import {applyDialect} from '../data/variants.js';
 import {closeSheet,openSheet,shbg,sheet} from './sheet.js';
 
 /* switch dialect; the voice moves to that country, keeping man or woman */
 function setDial(d){
   const sx=myVoice().split('-')[1];
-  S.dial=d;S.dlt=Date.now();S.vc=d+'-'+sx;S.vct=Date.now();setVoice(S.vc);save();track('dialect_set',{dialect:d});
+  S.dial=d;S.dlt=Date.now();S.vc=d+'-'+sx;S.vct=Date.now();setVoice(S.vc);applyDialect(d);save();track('dialect_set',{dialect:d});
 }
 const unasked=()=>!!ME&&!S.dlt;
 const isNew=()=>!(+S.xp)&&!FLAT.some(isDone);
