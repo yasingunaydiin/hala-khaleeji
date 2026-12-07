@@ -346,12 +346,12 @@ B;إن شاء الله، تعالوا يمي;inshallah, taʿaalaw yammi;I’ll t
 يمي;yammi;next to me;`)}]},
 
 {t:'Same sentence, six countries',ar:'جملة وحدة',c:'#3d3a80',sc:'om',tip:'In A2 you compared single words. Whole sentences change too: the question word, the verb for “want”, even “very”. You will be understood with any of them, but using the local one always gets a smile.',st:[
- {n:'Questions',m:'six',g:'شتبي',six:X(`What do you want?|kw:شتبي؟:shtabi?|bh:شتبي؟:shtabi?|qa:شتبي؟:shtabi?|ae:شو تبا؟:shu tiba?|om:شو تبا؟:shu tiba?|sa:وش تبغى؟:wesh tibgha?
-What are you doing?|kw:شقاعد تسوي؟:shgaaʿid tsawwi?|bh:شقاعد تسوي؟:shgaaʿid tsawwi?|qa:شقاعد تسوي؟:shgaaʿid tsawwi?|ae:شو تسوي؟:shu tsawwi?|om:شو تسوي؟:shu tsawwi?|sa:وش تسوي؟:wesh tsawwi?
-There’s no problem|kw:ماكو مشكلة:maaku mushkila|bh:ما في مشكلة:ma fee mushkila|qa:ما في مشكلة:ma fee mushkila|ae:ما في مشكلة:ma fee mushkila|om:ما في مشكلة:ma fee mushkila|sa:ما فيه مشكلة:ma feeh mushkila`)},
- {n:'Everyday sentences',m:'six',g:'وايد',six:X(`I want to go home|kw:أبي أروح البيت:abi arooḥ il-bait|bh:أبي أروح البيت:abi arooḥ il-bait|qa:أبي أروح البيت:abi arooḥ il-bait|ae:أبا أروح البيت:aba arooḥ il-bait|om:أبا أروح البيت:aba arooḥ il-bait|sa:أبغى أروح البيت:abgha arooḥ il-bait
-It’s really nice|kw:وايد حلو:waayid ḥilu|bh:حيل حلو:ḥail ḥilu|qa:واجد حلو:waajid ḥilu|ae:وايد حلو:waayid ḥilu|om:وايد حلو:waayid ḥilu|sa:مرة حلو:marra ḥilu
-I’m busy right now|kw:هالحزة مشغول:hal-ḥazza mashghool|bh:الحين مشغول:il-ḥeen mashghool|qa:الحين مشغول:il-ḥeen mashghool|ae:الحين مشغول:il-ḥeen mashghool|om:الحين مشغول:il-ḥeen mashghool|sa:الحين مشغول:il-ḥeen mashghool`)}]}
+ {n:'Questions',m:'six',g:'شتبي',six:X(`What do you want?|kw:شتبي؟:shtabi?|bh:شتبي؟:shtabi?|qa:شتبي؟:shtabi?|ae:شو تبا؟:shu tiba?|om:مو باغي؟:mu baaghi?|sa:وش تبغى؟:wesh tibgha?
+What are you doing?|kw:شقاعد تسوي؟:shgaaʿid tsawwi?|bh:شقاعد تسوي؟:shgaaʿid tsawwi?|qa:شقاعد تسوي؟:shgaaʿid tsawwi?|ae:شو تسوي؟:shu tsawwi?|om:مو تسوي؟:mu tsawwi?|sa:وش تسوي؟:wesh tsawwi?
+There’s no problem|kw:ماكو مشكلة:maaku mushkila|bh:ما في مشكلة:ma fee mushkila|qa:ما في مشكلة:ma fee mushkila|ae:ما في مشكلة:ma fee mushkila|om:ما شي مشكلة:ma shi mushkila|sa:ما فيه مشكلة:ma feeh mushkila`)},
+ {n:'Everyday sentences',m:'six',g:'وايد',six:X(`I want to go home|kw:أبي أروح البيت:abi arooḥ il-bait|bh:أبي أروح البيت:abi arooḥ il-bait|qa:أبي أروح البيت:abi arooḥ il-bait|ae:أبا أروح البيت:aba arooḥ il-bait|om:باغي أروح البيت:baaghi arooḥ il-bait|sa:أبغى أروح البيت:abgha arooḥ il-bait
+It’s really nice|kw:وايد حلو:waayid ḥilu|bh:حيل حلو:ḥail ḥilu|qa:واجد حلو:waajid ḥilu|ae:وايد حلو:waayid ḥilu|om:واجد حلو:waajid ḥilu|sa:مرة حلو:marra ḥilu
+I’m busy right now|kw:هالحزة مشغول:hal-ḥazza mashghool|bh:الحين مشغول:il-ḥeen mashghool|qa:الحين مشغول:il-ḥeen mashghool|ae:الحين مشغول:il-ḥeen mashghool|om:تو مشغول:tu mashghool|sa:الحين مشغول:il-ḥeen mashghool`)}]}
 ];
 B1.forEach(u=>{u.lv='B1'});
 

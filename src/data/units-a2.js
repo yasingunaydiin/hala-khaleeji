@@ -133,11 +133,11 @@ ma3leh 7abibi, 5alas;How is your friend feeling?;It’s fine, they’ve let it g
 
 {t:'Same word, six countries',ar:'كلمة وحدة',c:'#3d3a80',sc:'om',tip:'You have learned the Khaleeji that every Gulf country understands. On top of it, each country has its own favourite words. Here you compare them side by side. Do not worry about mixing them: Gulf people understand each other perfectly, and enjoy spotting where someone is from.',st:[
  {n:'Greetings and yes',m:'six',g:'شلون',six:X(`how are you?|kw:شلونك؟:shlonak?|bh:شخبارك؟:shakhbaarak?|qa:شلونك؟:shlonak?|ae:شحالك؟:shḥaalak?|om:كيف حالك؟:kaif ḥaalak?|sa:كيفك؟:kaifak?
-what?|kw:شنو؟:shino?|bh:ويش؟:waish?|qa:شنو؟:shino?|ae:شو؟:shu?|om:شو؟:shu?|sa:وش؟:wesh?
+what?|kw:شنو؟:shino?|bh:ويش؟:waish?|qa:شنو؟:shino?|ae:شو؟:shu?|om:مو؟:mu?|sa:وش؟:wesh?
 yes|kw:إي:ee|bh:إي:ee|qa:هيه:hee|ae:هيه:hee|om:إي:ee|sa:إيه:eeh`)},
- {n:'Little words',m:'six',g:'وايد',six:X(`very|kw:وايد:waayid|bh:حيل:ḥail|qa:واجد:waajid|ae:وايد:waayid|om:وايد:waayid|sa:مرة:marra
-I want|kw:أبي:abi|bh:أبي:abi|qa:أبي:abi|ae:أبا:aba|om:أبا:aba|sa:أبغى:abgha
-there isn’t|kw:ماكو:maaku|bh:ما في:ma fee|qa:ما في:ma fee|ae:ما في:ma fee|om:ما في:ma fee|sa:ما فيه:ma feeh`)}]}
+ {n:'Little words',m:'six',g:'وايد',six:X(`very|kw:وايد:waayid|bh:حيل:ḥail|qa:واجد:waajid|ae:وايد:waayid|om:واجد:waajid|sa:مرة:marra
+I want|kw:أبي:abi|bh:أبي:abi|qa:أبي:abi|ae:أبا:aba|om:باغي:baaghi|sa:أبغى:abgha
+there isn’t|kw:ماكو:maaku|bh:ما في:ma fee|qa:ما في:ma fee|ae:ما في:ma fee|om:ما شي:ma shi|sa:ما فيه:ma feeh`)}]}
 ];
 A2.forEach(u=>{u.lv='A2'});
 

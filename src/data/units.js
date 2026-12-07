@@ -149,15 +149,15 @@ const UNITS=[
 عيل;ʿayal;so / then;
 الله يعافيك;allah yiʿaafeek;thank you (God keep you well);;-`)},
  {n:'UAE',arn:'الإمارات',mot:'ae',items:V(`شحالك؟;shḥaalak?;how are you?;the Emirati greeting
-شو؟;shu?;what?;;ae,om
+شو؟;shu?;what?;;ae
 مب;mub;not;mub zain means not good;qa,ae
 سير;seer;go;
 هالحين;hal-ḥeen;now;
 مرحبا الساع;marḥaba s-saaʿ;a warm hello;`)},
  {n:'Oman',arn:'عُمان',mot:'om',items:V(`كيف حالك؟;kaif ḥaalak?;how are you?;;-
 بخير;bikhair;fine / well;;-
-شو تبا؟;shu tiba?;what do you want?;
-أبا;aba;I want;the Omani form of abi
+مو باغي؟;mu baaghi?;what do you want?;
+باغي;baaghi;I want;the Omani form of abi, a woman says baaya
 زين;zain;good;;-`)},
  {n:'Saudi Arabia',arn:'السعودية',mot:'sa',items:V(`وش؟;wesh?;what? (Riyadh);Najdi, central Saudi
 إيش؟;eesh?;what? (Jeddah);Hejazi, west coast
