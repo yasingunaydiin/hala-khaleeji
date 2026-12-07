@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hala · answer sounds</title>
+<!-- A dev-only page to compare sounds for a right and a wrong answer. Open /sounds.html on the dev server.
+     The build only includes index.html, so this page never reaches the live site. -->
+<style>
+  main{max-width:760px;margin:0 auto;padding:30px 20px 60px}
+  h1{font-size:24px;margin:0 0 6px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+  @media(max-width:600px){.cols{grid-template-columns:1fr}}
+  h2{font-size:18px;margin:0 0 10px}
+  .snd{display:flex;width:100%;text-align:left;gap:12px;align-items:center;font:inherit;padding:12px 14px;margin:0 0 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+  .snd b{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:14px}
+  .snd small{display:block;color:var(--mut,#888);font-size:13px}
+  .snd.on{border-color:var(--ink)}
+  .ok .snd.on{background:color-mix(in srgb,#2e9e5b 14%,var(--card))}
+  .no .snd.on{background:color-mix(in srgb,#d0473c 14%,var(--card))}
+</style>
+</head>
+<body>
+<main>
+  <h1>Answer sounds</h1>
+  <p class="meta">Tap to hear each one. Tell Claude a number from each list, for example “right 3, wrong 2”.</p>
+  <div class="cols">
+    <section class="ok"><h2>Right answer</h2><div id="ok"></div></section>
+    <section class="no"><h2>Wrong answer</h2><div id="no"></div></section>
+  </div>
+</main>
+<script type="module" src="/src/dev/sounds.js"></script>
+</body>
+</html>

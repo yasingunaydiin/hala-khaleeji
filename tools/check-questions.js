@@ -5,6 +5,8 @@ import fs from 'fs';
 import T from './load-app.js';
 import {VOICES} from '../src/data/voices.js';
 import {VARS, applyDialect, scoped} from '../src/data/variants.js';
+import {EX} from '../src/data/explain.js';
+import {FLAT} from '../src/data/units.js';
 
 const list = JSON.parse(fs.readFileSync(new URL('./say.json', import.meta.url)));
 const said = new Set(list.map(x => x.t));
@@ -34,6 +36,17 @@ const check = (q, tag) => {
   scoped.forEach(st => { if (st.g) lines.add(st.g); (st.items || []).forEach(i => lines.add(i.ar)); (st.chat || []).forEach(c => { lines.add(c.them.ar); lines.add(c.you.ar); });
     (st.talk || []).forEach(t => lines.add(t.ar)); (st.read || []).forEach(r => lines.add(r[0])); (st.fill || []).forEach(f => lines.add(f.full)); });
   for (const [d, m] of Object.entries(VARS)) for (const k of m.keys()) if (!lines.has(k)) bad.push(`${d}: "${k}" isn't a line in the course (changed or misspelt?)`);}
+/* lesson explanations (src/data/explain.js): each belongs to a real band, its links are https, and in a band a dialect
+   changes it quotes no Arabic word or phrase that a dialect replaces (the explanation would then disagree with the lesson) */
+{const ids = new Set(FLAT.map(s => s.id)), inScope = new Set(scoped.map(s => s.id));
+  for (const [id, [t, ...lk]] of Object.entries(EX)) {
+    if (!ids.has(id)) bad.push(`explain: "${id}" isn't a band`);
+    for (const l of lk) { const [nm, u] = l.split('|'); if (!nm || !/^https:\/\/\S+$/.test(u || '')) bad.push(`explain ${id}: bad link "${l}"`); }
+    if (!inScope.has(id)) continue;
+    const runs = t.match(/[\u0621-\u065F\u0670-\u06D3]+(?: [\u0621-\u065F\u0670-\u06D3]+)*/g) || [];
+    const bits = new Set(runs.flatMap(r => [r, ...r.split(' ')]));
+    for (const [d, m] of Object.entries(VARS)) for (const b of bits) { const v = m.get(b) || m.get(b + '؟'); if (v && !v.full && v.ar !== b) bad.push(`explain ${id}: quotes ${b}, which ${d} replaces with ${v.ar}`); }
+  }}
 /* the course as written, then each dialect with its own lines */
 for (const d of ['kw', ...Object.keys(VARS)]) {
 applyDialect(d);

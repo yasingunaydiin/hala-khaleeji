@@ -213,3 +213,10 @@
 @keyframes rwdone{to{border-color:var(--gold)}}
 @media(prefers-reduced-motion:reduce){.rwr,.rwr *{animation:none!important}.rwr.ok .rwt path{stroke:var(--gold)}.rwr.ok{border-color:var(--gold)}}
 @media(max-width:420px){.rwr{grid-template-columns:minmax(0,7.5em) 1fr 2.4em;gap:8px}}
+
+/* a lesson's explanation (src/data/explain.js): first card of a new lesson, and in the band's sheet */
+.exp p{margin:0 0 10px;line-height:1.5;font-size:16px}
+.exp .exl{font-size:14px;color:var(--mut)}
+.exp a{color:var(--ink);text-underline-offset:3px}
+.card.excard{text-align:left;padding:34px 22px 16px}
+.card.excard h2{font-size:24px;margin-bottom:12px}

@@ -15,12 +15,12 @@ const UNITS=[
 تَ;ta;t + fatha;
 سِ;si;s + kasra;
 مُ;mu;m + damma;`)},
- {n:'Long vowels',m:'tr',g:'بو',items:V(`با;baa;b + alif;alif stretches the “a”
-بي;bee;b + yaa;yaa stretches the “i” into “ee”
-بو;boo;b + waaw;waaw stretches the “u” into “oo”
-نا;naa;n + alif;
-سي;see;s + yaa;
-لو;loo;l + waaw;`)},
+ {n:'Long vowels',m:'tr',g:'بو',items:V(`با;baa;b + alif;alif has no sound of its own here: after a letter it makes a long “aa”, like in “bar”
+بي;bee;b + yaa;yaa is a “y” at the start of a word, but after a letter it makes a long “ee”, like in “bee”
+بو;boo;b + waaw;waaw is a “w” at the start of a word, but after a letter it makes a long “oo”, like in “boot”
+نا;naa;n + alif;the alif makes the long “aa” again
+سي;see;s + yaa;after a letter, yaa makes a long “ee”
+لو;loo;l + waaw;after a letter, waaw makes a long “oo”`)},
  {n:'First words',g:'باب',items:V(`باب;baab;door;
 تمر;tamr;dates;the Gulf’s favourite fruit
 بيت;bait;house;

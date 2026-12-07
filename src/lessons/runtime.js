@@ -1,5 +1,5 @@
 /* Runs a lesson: shows each question, checks answers, lives, the end screen. */
-import {livesOut,weave} from '../core/sfx.js';
+import {livesOut,right as rightSfx,weave,wrong as wrongSfx} from '../core/sfx.js';
 import {lvl,track} from '../core/analytics.js';
 import {say,sayList,spk,stopSay} from '../core/audio.js';
 import {$} from '../core/dom.js';
@@ -17,7 +17,7 @@ import {playRewoven,rewovenHtml} from './rewoven.js';
 import {LVL,drillQs} from './letterDrill.js';
 import {CN,GULF,azQs,buildLesson,vq} from './questions.js';
 import {vowelQs} from './vowelDrill.js';
-import {harCard,letterCard,lmBar} from '../ui/cards.js';
+import {exHtml,harCard,letterCard,lmBar} from '../ui/cards.js';
 import {confetti} from '../ui/confetti.js';
 import {IC} from '../ui/icons.js';
 import {cpat,pat} from '../ui/patterns.js';
@@ -111,7 +111,8 @@ function show(){
 function draw(){
   const q=L.qs[L.n];let h='<div class="qw">';
   if(q.y==='intro'){
-    if(q.har)h+=`<p class="qp">Short vowel</p>`+harCard(q.it);
+    if(q.ex)h+=`<p class="qp">Before you start</p><div class="card excard"><h2>${L.st.n}</h2>${exHtml(q.ex)}</div>`;
+    else if(q.har)h+=`<p class="qp">Short vowel</p>`+harCard(q.it);
     else if(q.isL)h+=`<p class="qp">New letter</p>`+letterCard(q.it);
     else if(q.pass)h+=passCard(q);
     else if(q.talk)h+=talkCard(q);
@@ -161,6 +162,7 @@ function check(){
     lb.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(q.opts[i].k===q.ans)b.classList.add('right');else if(i===L.sel)b.classList.add('wrong')})}
   else if(q.y==='build'){const a=L.built.map(b=>q.bank[b]).join(' ').toLowerCase(),c=q.ans.join(' ').toLowerCase();right=a===c;lb.querySelectorAll('.tile').forEach(b=>b.disabled=true)}
   L.state='next';
+  if(right)rightSfx();else wrongSfx();
   if(right){L.ok++;if(!spoke(q))say(q.say||q.lis);setFoot('ok',`<b>${PRAISE[Math.floor(Math.random()*PRAISE.length)]}</b>`,'Continue')}
   else{L.mist++;if(q.rk&&!L.drill){miss(q.rk);if(L.review)L.rbad.add(q.rk)}if(!L.test){L.h--;top()}if(!L.test&&!q.again&&L.h>0)L.qs.push({...q,again:1,opts:q.opts&&sh(q.opts),bank:q.bank&&sh(q.bank)});
     setFoot('bad',`<b>Not quite</b>Correct answer: <span class="${/[؀-ۿ]/.test(q.show)?'ar':''}" style="font-size:${/[؀-ۿ]/.test(q.show)?'22px':'inherit'}">${q.show}</span>`,'Continue')}
@@ -276,8 +278,8 @@ lb.addEventListener('click',e=>{
     L.mt[side]=k;
     if(L.mt.l!=null&&L.mt.r!=null){
       if(L.mt.l===L.mt.r){L.mt.dn.add(k);L.mt.l=L.mt.r=null;draw();
-        if(L.mt.dn.size===q.pairs.length){if(!(L.test&&L.mt.err))L.ok++;L.state='next';setFoot('ok','<b>All pairs matched!</b>','Continue')}}
-      else{L.mist++;L.mt.err=1;const a=L.mt.l,b=L.mt.r;L.mt.l=L.mt.r=null;
+        if(L.mt.dn.size===q.pairs.length){rightSfx();if(!(L.test&&L.mt.err))L.ok++;L.state='next';setFoot('ok','<b>All pairs matched!</b>','Continue')}}
+      else{wrongSfx();L.mist++;L.mt.err=1;const a=L.mt.l,b=L.mt.r;L.mt.l=L.mt.r=null;
         lb.querySelectorAll('.mt').forEach(x=>{x.classList.remove('sel');if((x.dataset.side==='l'&&+x.dataset.k===a)||(x.dataset.side==='r'&&+x.dataset.k===b))x.classList.add('bad')});
         setTimeout(()=>lb.querySelectorAll('.mt.bad').forEach(x=>x.classList.remove('bad')),450)}
     }

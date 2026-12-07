@@ -3,7 +3,10 @@
    across from left to right and the beater packs the weft down with soft wooden knocks.
    Its timing matches the .woven animation in lesson.css (starts after 0.35s, lasts 1.1s).
    livesOut(): out of lives: a soft plucked thread for each life as it goes out, stepping down, gentle
-   rather than a buzzer, in time with the .end.out animation in lesson.css. */
+   rather than a buzzer, in time with the .end.out animation in lesson.css.
+   right(): a correct answer: two plucked oud-like strings stepping up.
+   wrong(): a wrong answer: two low plucked strings stepping down, a nudge rather than a buzzer.
+   (sounds.html on the dev server compares other options.) */
 let AC=null;
 const ctx=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}};
 
@@ -60,4 +63,24 @@ function livesOut(){
   knock(a,out,t+1.35+.45,.35);   /* a soft settle once the last one has gone */
 }
 
-export {livesOut,weave};
+/* a plucked string (Karplus-Strong), like an oud: a burst of noise goes round a delay line one wavelength long
+   and is softened a little on every pass, so it rings and fades like a real string. damp sets how long it rings,
+   bright how much of the attack's edge it keeps. */
+function string(a,out,t,hz,v,damp,bright){
+  const sr=a.sampleRate,n=Math.round(sr/hz),len=Math.round(sr*1.2),buf=a.createBuffer(1,len,sr),d=buf.getChannelData(0);
+  const line=new Float32Array(n);for(let i=0;i<n;i++)line[i]=Math.random()*2-1;
+  let prev=0;for(let i=0;i<len;i++){const k=i%n,x=line[k];d[i]=x;line[k]=damp*(bright*x+(1-bright)*prev);prev=x}
+  const src=a.createBufferSource(),g=a.createGain();src.buffer=buf;
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+1.1);
+  src.connect(g).connect(out);src.start(t);
+}
+function twoStrings([h1,h2],gap,v,damp){
+  const a=ctx();if(!a)return;
+  const out=a.createGain();out.gain.value=.45;out.connect(a.destination);
+  const t=a.currentTime+.01;
+  string(a,out,t,h1,v,damp,.5);string(a,out,t+gap,h2,v,damp,.5);
+}
+const right=()=>twoStrings([392,523.3],.11,.6,.996);      /* G then C: up a fourth */
+const wrong=()=>twoStrings([196,164.8],.15,.7,.99);       /* low G then E: down, and it dies away sooner */
+
+export {livesOut,right,weave,wrong};

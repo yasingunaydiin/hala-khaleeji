@@ -2,6 +2,7 @@
 import {CANSAY} from '../core/audio.js';
 import {sh} from '../core/util.js';
 import {LBY,LET,sndLabel} from '../data/letters.js';
+import {exOf} from '../data/explain.js';
 
 const uniqOpts=(ans,pool,f)=>{const seen=new Set([f(ans).k]),o=[f(ans)];for(const x of sh(pool)){const v=f(x);if(!seen.has(v.k)&&o.length<4){seen.add(v.k);o.push(v)}}return sh(o)};
 const oName=l=>({k:l.nm,a:l.nm,b:sndLabel(l)}),oLet=l=>({k:l.ar,a:l.ar,ar:1});
@@ -66,7 +67,9 @@ function bandQs(st){
   if(st.six)return st.six.flatMap(c=>{const{how,where}=sixQs(st,c);return[...how,...where]});
   return[...st.items.flatMap(it=>st.m==='az'?azQs(it,st):vq(it,st)),...chatQs(st),...askQs(st),...readQs(st),...fillQs(st)];
 }
-function buildLesson(st,pr){
+/* every lesson starts with its explanation, practice too, so it can be read again */
+function buildLesson(st,pr){const q=lessonQs(st,pr),e=exOf(st);return e?[{y:'intro',ex:e},...q]:q}
+function lessonQs(st,pr){
   const isL=st.k==='L',out=[];let rest=[];
   if(st.six){
     for(const c of sh(st.six)){const{how,where}=sixQs(st,c);if(!pr)out.push({y:'intro',six:c});out.push(...sh([...sh(how).slice(0,2),...sh(where).slice(0,2)]))}
