@@ -132,3 +132,12 @@
 .loose.dial svg{width:27px;height:18px;border-radius:3px;box-shadow:0 0 0 1px var(--line)}
 .loose.dial b{display:inline;font-size:inherit;color:var(--ink)}
 .loose.dial a{color:var(--acc);font-weight:700}
+/* choosing a dialect: the one-time card for existing learners, and the sheet after signing up */
+.loose.dask{border-style:solid;border-color:var(--acc)}
+.loose.dask small{margin:4px 0 12px}
+.loose.dask .goals{grid-template-columns:repeat(3,1fr);margin-bottom:10px}
+.loose.dask .lnk{font-size:14px}
+.dask .goals button{cursor:pointer}
+.dask .goals button:hover{border-color:var(--acc)}
+.dask svg{width:30px;height:20px;margin:0 auto 4px;border-radius:3px;box-shadow:0 0 0 1px var(--line)}
+.dask h3+.meta{margin-bottom:14px}

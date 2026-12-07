@@ -26,6 +26,7 @@ import {BASE,DIALECTS,pickable} from '../data/dialects.js';
 import {IC,LOCK,PEN} from './icons.js';
 import {pat} from './patterns.js';
 import {wipe} from './reset.js';
+import {setDial} from './dialAsk.js';
 import {openSheet,sheet} from './sheet.js';
 
 const lmArt=c=>`<svg viewBox="0 -10 200 120" aria-hidden="true">${LM[c].replace(/fill="currentColor"/g,'style="fill:var(--lmb)"').replace(/"#fff"/g,'"currentColor"')}</svg>`;
@@ -85,9 +86,7 @@ const dialSec=()=>{const ds=pickable();if(ds.length<2)return'';
   </section>`};
 document.addEventListener('click',e=>{
   const b=e.target.closest('#v-profile [data-dial]');if(!b||b.dataset.dial===S.dial)return;
-  const d=b.dataset.dial,sx=myVoice().split('-')[1];
-  S.dial=d;S.dlt=Date.now();S.vc=d+'-'+sx;S.vct=Date.now();setVoice(S.vc);rugLv=null;
-  save();track('dialect_set',{dialect:d});renderProfile();
+  setDial(b.dataset.dial);rugLv=null;renderProfile();
   const f=document.querySelector('#v-profile [data-dial][aria-checked=true]');f&&f.focus({preventScroll:true});
 });
 /* the rug, one level at a time (all of it at once got too long): the learner's current level first */
@@ -258,6 +257,8 @@ $('#v-profile').addEventListener('click',async e=>{
   if(e.target.closest('#p-chmail')){mailSheet();return}
   if(e.target.closest('#p-del')){deleteSheet();return}
 });
+/* re-draw after choosing a dialect elsewhere */
+document.addEventListener('hala:dialect',()=>{if(!$('#v-profile').hidden)renderProfile()});
 /* re-draw when the cookie choice changes */
 document.addEventListener('hala:consent',()=>{if(!$('#v-profile').hidden)renderProfile()});
 document.addEventListener('hala:install',()=>{if(!$('#v-profile').hidden)renderProfile()});
