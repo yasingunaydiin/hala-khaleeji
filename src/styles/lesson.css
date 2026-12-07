@@ -189,3 +189,27 @@
 .locf svg{width:21px;height:14px;border-radius:2px;box-shadow:0 0 0 1px var(--line)}
 .skn{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;color:var(--ink)}
 .skn svg{width:20px;height:20px}
+/* loose threads re-woven: each word is a thread that pulls straight and turns gold; missed ones stay loose */
+.rwloom{display:grid;gap:8px;margin:22px auto 6px;max-width:520px;text-align:start}
+.rwr{display:grid;grid-template-columns:minmax(0,9.5em) 1fr 2.6em;align-items:center;gap:12px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);animation:endrise .4s calc(var(--d) - 250ms) ease-out both}
+.rww{display:grid;min-width:0}
+.rww b{font-size:20px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rww small{color:var(--mut);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rwt{width:100%;height:24px;overflow:visible}
+.rwt path{fill:none;stroke:var(--mut);stroke-width:3;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.rwr.ok .rwt path{animation:rwgold .5s calc(var(--d) + 250ms) ease-out forwards}
+.rwr.miss .rwt path{stroke:var(--bad)}
+.rwr.miss .rwt{animation:nudge .45s calc(var(--d) + 150ms) both}
+.rwm{justify-self:end;display:flex}
+.rwm svg{width:24px;height:24px}
+.rwr.ok .rwm svg{animation:diadrop .5s calc(var(--d) + 550ms) cubic-bezier(.3,1.7,.5,1) both}
+.rwr.miss .rwm{color:var(--mut);font-size:12px;white-space:nowrap;animation:endrise .4s calc(var(--d) + 300ms) both}
+.rwr.ok{animation:endrise .4s calc(var(--d) - 250ms) ease-out both,rwdone .5s calc(var(--d) + 550ms) ease-out forwards}
+.end.anim.rwv .tiles div:nth-child(1){animation-delay:var(--rwend)}
+.end.anim.rwv .tiles div:nth-child(2){animation-delay:calc(var(--rwend) + 100ms)}
+.end.anim.rwv .tiles div:nth-child(3){animation-delay:calc(var(--rwend) + 200ms)}
+.end.anim.rwv>.qs:not(.qp+.qs){animation-delay:calc(var(--rwend) + 400ms)}
+@keyframes rwgold{to{stroke:var(--gold)}}
+@keyframes rwdone{to{border-color:var(--gold)}}
+@media(prefers-reduced-motion:reduce){.rwr,.rwr *{animation:none!important}.rwr.ok .rwt path{stroke:var(--gold)}.rwr.ok{border-color:var(--gold)}}
+@media(max-width:420px){.rwr{grid-template-columns:minmax(0,7.5em) 1fr 2.4em;gap:8px}}

@@ -13,6 +13,7 @@ import {LBY} from '../data/letters.js';
 import {FLAT,UNITS} from '../data/units.js';
 import {VOICES} from '../data/voices.js';
 import {buildTest} from './tests.js';
+import {playRewoven,rewovenHtml} from './rewoven.js';
 import {LVL,drillQs} from './letterDrill.js';
 import {CN,GULF,azQs,buildLesson,vq} from './questions.js';
 import {vowelQs} from './vowelDrill.js';
@@ -84,8 +85,10 @@ function finishReview(){
   if(S.day!==t){S.day=t;S.dx=0}S.dx+=gain;
   save();track('review_end',{words:L.review.length,rewoven:fixed.length});
   $('#pbar').style.width='100%';
-  lb.innerHTML=`<div class="qw end"><p class="qp">Threads re-woven</p><p class="qs">${fixed.length} of ${L.review.length} word${L.review.length>1?'s':''} woven back in.${L.rbad.size?` The ${L.rbad.size} you missed will come back in a couple of days.`:''}</p>
-  <div class="tiles"><div><b>+${gain}</b><small>XP earned</small></div><div><b>${fixed.length}/${L.review.length}</b><small>Re-woven</small></div><div><b>${S.streak}</b><small>Day streak</small></div></div>${skNote(sk)}</div>`;
+  const rows=L.review.map(k=>({f:findRv(k),ok:!L.rbad.has(k)})).filter(r=>r.f).map(r=>({ar:r.f.it.ar,en:r.f.it.en||r.f.it.tr||'',ok:r.ok}));
+  lb.innerHTML=rewovenHtml(rows,{fixed:fixed.length,of:L.review.length,missed:L.rbad.size,gain,streak:S.streak,extra:skNote(sk)});
+  const endAt=playRewoven(lb,rows,MOTION_OFF());
+  countUp(lb,endAt+150);
   L.state='end';setFoot('ok','<b>Zain!</b>','Continue');
 }
 /* what the streak savers did, for end screens */
@@ -171,10 +174,10 @@ function next(){
 /* the end screen's animation (styles in lesson.css, .end.anim): the band weaves in, the diamonds drop in one
    by one, then the numbers count up. Nothing moves when the device asks for reduced motion. */
 const MOTION_OFF=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function countUp(root){
+function countUp(root,start=1500){
   if(MOTION_OFF())return;
   root.querySelectorAll('[data-up]').forEach((b,i)=>{
-    const n=+b.dataset.up,pre=b.dataset.pre||'',post=b.dataset.post||'',t0=performance.now()+1500+i*150,dur=700;
+    const n=+b.dataset.up,pre=b.dataset.pre||'',post=b.dataset.post||'',t0=performance.now()+start+i*150,dur=700;
     b.textContent=pre+0+post;
     const step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/dur)),e=1-Math.pow(1-k,3);b.textContent=pre+Math.round(n*e)+post;if(k<1)requestAnimationFrame(step)};
     requestAnimationFrame(step);
