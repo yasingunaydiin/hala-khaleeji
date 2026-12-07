@@ -27,6 +27,7 @@ What a check of the course found (5 December 2026):
 - **The main course content stays as it is** and becomes the Kuwaiti version.
 - **Shared across dialects:** XP, diamonds, streak and daily goal. A lesson in any dialect counts toward the streak, so a second dialect never feels like starting over.
 - **Per dialect:** finished bands with their diamonds (`done`), unit test scores (`tests`), loose threads to review (`rv`), and earned landmarks (`lm`). Each dialect has its own rug.
+- **Shared units (added 7 December 2026):** units that are the same in every dialect keep one progress for all dialects. These are A0 "The alphabet" and "First reading", since letters and vowel marks don't change by country. Mark them in `src/data/units.js` (for example `shared:1`) rather than guessing from whether a unit has variants. Their bands, test score and loose threads are saved once, outside the per-dialect records, and show as done in every dialect. "Numbers" may qualify too, but only after checking that no country says any number differently.
 - **Profile shows each dialect started**, for example "🇰🇼 Kuwaiti: 24 of 101 bands · 🇦🇪 Emirati: 6 of 101 bands", with a way to switch.
 
 ## How it would work
@@ -53,7 +54,7 @@ What a check of the course found (5 December 2026):
 About 100 learners have saved progress (see the memory rule "Keep learner progress"). The rules:
 
 - **Band IDs and unit keys must not change.** Progress is keyed by band id (`u.key + '-' + si`) and tests by `u.key`. Dialect variants change the words *inside* a band, never its id.
-- **Existing progress becomes the learner's Kuwaiti progress.** The migration **copies** `done`, `tests`, `rv` and `lm` into the Kuwaiti record and **never moves, resets or deletes** the old fields. Leave the old fields in place until the new version has been live long enough to be sure nothing was lost.
+- **Existing progress becomes the learner's Kuwaiti progress.** The migration **copies** `done`, `tests`, `rv` and `lm` into the Kuwaiti record (bands and tests of shared units go to the shared record instead) and **never moves, resets or deletes** the old fields. Leave the old fields in place until the new version has been live long enough to be sure nothing was lost.
 - **Cloud sync must save and merge each dialect's progress.** Today `merge()` in `src/core/store.js` takes the best of two copies (for example the highest diamonds per band). It must do the same for every dialect, so a phone and a laptop don't overwrite each other.
 - **The database rules must accept the new shape.** `firestore.rules` checks `progress/{uid}` (`state` must be a map; only `state` and `updatedAt` keys). A new field inside `state` is fine. Check it anyway.
 - **Saved fields today** (`src/core/store.js`): `xp, streak, last, day, dx, done, hdr, lm, tests, goal, sav, svd, rv, vc, vct`. The new fields would be the chosen dialect and per-dialect progress.
