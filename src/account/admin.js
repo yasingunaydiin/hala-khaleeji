@@ -3,12 +3,14 @@
    firestore.rules allows these reads for the admin's user id only. */
 import {db} from './firebase.js';
 import CFG from '../config.js';
+import {withDial} from '../core/merge.js';
 
 /* everyone's progress, votes and home screen asks, leaving out the admin's own (src/core/stats.js turns them into totals) */
 async function adminData(){
-  const[p,w,a,j]=await Promise.all([db.collection('progress').get(),db.collection('wants').get(),db.collection('asks').get(),db.collection('joined').get().catch(()=>[])]);   /* the joined dates are extra: if they can't be read, the rest still shows */
+  const[p,w,a,j,dd]=await Promise.all([db.collection('progress').get(),db.collection('wants').get(),db.collection('asks').get(),db.collection('joined').get().catch(()=>[]),db.collection('dialects').get().catch(()=>[])]);   /* the joined dates are extra: if they can't be read, the rest still shows */
   const states=[],votes=[],asks=[],made=[];
-  p.forEach(d=>{const x=d.data();if(d.id!==CFG.admin&&x&&x.state)states.push(x.state)});
+  const dia=new Map();dd.forEach(d=>dia.set(d.id,d.data()));   /* each learner's dialect copy (see session.js), added to their progress */
+  p.forEach(d=>{const x=d.data();if(d.id!==CFG.admin&&x&&x.state)states.push(withDial(x.state,dia.get(d.id)))});
   w.forEach(d=>{if(d.id!==CFG.admin)votes.push(d.data().lv||[])});
   a.forEach(d=>{if(d.id!==CFG.admin)asks.push(d.data())});
   j.forEach(d=>{if(d.id!==CFG.admin&&+d.data().made)made.push(+d.data().made)});

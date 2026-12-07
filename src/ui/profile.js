@@ -234,7 +234,7 @@ async function adminBox(fresh){
       <div><span>Asked for either</span>${bar(A.either,T.n)}<b>${A.either}</b></div>
     </div>
     <h3>Settings</h3>
-    <p class="meta">Voice: ${T.voices.map(([k,n])=>`${k} ${n}`).join(', ')}<br>Daily goal: ${T.goals.map(([k,n])=>`${k} ${n}`).join(', ')}<br>Streaks of 3+ days: ${T.streak3} · Loose threads waiting, median: ${T.looseMed}</p>`;
+    <p class="meta">Dialect: ${T.dialects.map(([k,n])=>`${(DIALECTS[k]||{nm:k}).nm} ${n}`).join(', ')||'nobody yet'}, not chosen yet ${T.noDialect} · learning a second dialect: ${T.twoDialects}<br>Voice: ${T.voices.map(([k,n])=>`${k} ${n}`).join(', ')}<br>Daily goal: ${T.goals.map(([k,n])=>`${k} ${n}`).join(', ')}<br>Streaks of 3+ days: ${T.streak3} · Loose threads waiting, median: ${T.looseMed}</p>`;
 }
 $('#v-profile').addEventListener('submit',async e=>{
   if(e.target.id!=='p-nform')return;e.preventDefault();

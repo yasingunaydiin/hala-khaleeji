@@ -7,7 +7,7 @@ import {forgetJoined,noteJoined} from './joined.js';
 import {forgetFixed} from './fixed.js';
 import {checkThanks,dropThanks} from '../ui/thanks.js';
 import {auth,db,firebase} from './firebase.js';
-import {KEY,LKEY,S,blank,merge,readLocal,save,setLKey,setS} from '../core/store.js';
+import {KEY,LKEY,S,blank,dialPart,merge,readLocal,save,setLKey,setS,withDial} from '../core/store.js';
 import {doneView} from '../core/progress.js';
 import {render} from '../ui/router.js';
 
@@ -21,12 +21,17 @@ const needAuth=()=>!!auth&&!ME;
 const friendName=()=>((ME&&ME.displayName)||'Weaver').trim();
 const myName=()=>((ME&&ME.displayName)||(ME&&ME.email||'').split('@')[0]||'Learner').trim();
 const progDoc=()=>db.collection('progress').doc(ME.uid);
+/* the dialect choice and each dialect's progress are also kept in dialects/{uid}: an older copy of the app,
+   still open somewhere, saves progress/{uid} without them, but never touches this one */
+const dialDoc=()=>db.collection('dialects').doc(ME.uid);
 function cloudSave(){
   if(!db||!ME||deleting)return;
   clearTimeout(cloudT);syncState='saving';
   cloudT=setTimeout(async()=>{
     try{await progDoc().set({state:JSON.parse(JSON.stringify(S)),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});syncState='saved'}
     catch(e){syncState='error'}
+    try{if(ME&&!deleting&&(S.dlt||Object.keys(S.dl||{}).length))await dialDoc().set({...JSON.parse(JSON.stringify(dialPart(S))),updatedAt:firebase.firestore.FieldValue.serverTimestamp()})}
+    catch(e){}
     /* the card friends in your circle see */
     try{if(ME&&!deleting)await publish(ME.uid,friendName(),{...S,done:doneView()})}
     catch(e){}
@@ -42,6 +47,7 @@ async function onUser(u){
     if(snap.exists){const d=snap.data();if(d&&d.state)st=merge(st,d.state)}
     syncState='saved';
   }catch(e){syncState='error'}
+  try{const ds=await dialDoc().get();if(ds.exists)st=withDial(st,ds.data())}catch(e){}
   if(!ME||ME.uid!==u.uid)return;
   setS(st);
   if(guest){try{localStorage.removeItem(KEY)}catch(e){}}
@@ -65,6 +71,7 @@ async function deleteAccount(){
     try{await forgetAsks(u.uid)}catch(e){}
     try{await forgetJoined(u.uid)}catch(e){}
     try{await forgetFixed(u.uid)}catch(e){}   /* a missing vote, or rules not yet published, must not block deleting the account */
+    try{await db.collection('dialects').doc(u.uid).delete()}catch(e){}
     await db.collection('progress').doc(u.uid).delete();
     await u.delete();
     try{localStorage.removeItem(KEY+':'+u.uid)}catch(e){}

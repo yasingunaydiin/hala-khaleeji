@@ -10,6 +10,16 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['state', 'updatedAt'])
         && request.resource.data.state is map;
     }
+    // The dialect a learner chose and each dialect's progress (a copy of those fields of progress/{uid},
+    // kept apart so an older copy of the app saving progress/{uid} can't remove them). Same access as progress.
+    match /dialects/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || request.auth.uid == 'IsOW7gxWOzbLwftw9asEIxqu5h22');
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['dial', 'dlt', 'dl', 'updatedAt'])
+        && request.resource.data.dial is string && request.resource.data.dial.size() <= 4
+        && request.resource.data.dl is map;
+    }
     // Anyone can send a problem report from a lesson. Only the admin can read or delete them;
     // nobody can change them.
     match /reports/{id} {

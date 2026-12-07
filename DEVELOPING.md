@@ -126,6 +126,18 @@ The course is split into levels, A0 (Beginner), then A1 to C2, listed in `src/da
 - **Jump here?:** a locked unit offers a 20-question test on everything before it in its level (or the whole previous level, for a level's first unit). Passing it opens the unit and counts the skipped bands as woven.
 - Progress saved before tests existed keeps working: any unit a learner had already started stays open.
 
+## Dialects
+
+There is no standard dialect: every learner learns Hala in one of six Gulf dialects (Kuwaiti, Bahraini, Qatari, Emirati, Omani, Saudi Najdi), listed in `src/data/dialects.js`.
+
+- **Choosing:** a popup that can't be skipped asks every learner once: new learners right after signing up, existing learners the next time they open Hala (`src/ui/dialAsk.js`). After that, the flag in the top bar shows their dialect; tapping it switches dialect, with how many bands they have done in each. The Profile has the same switcher. The voice's country follows the dialect; under **Profile > Voice** learners only pick a man or a woman.
+- **Each dialect's own words:** `src/data/dialects/<code>.js` lists only the lines that differ, written with `D` (see `src/data/fmt.js`), each keyed by the line exactly as the course files have it. `src/data/variants.js` swaps them in while a learner learns that dialect, and puts the course's line back for any line a dialect doesn't list. Words, chat turns, situations, conversations, readings and fill-the-gap sentences can all be swapped, and so can a band's little sign (`g`). Conversations are read in the dialect's own voices. The course files themselves never change.
+- **Not swapped:** shared units (`shared: 1`: the alphabet, First reading and Numbers, the same in every dialect), the country side trips, "six countries" bands and WhatsApp Arabic.
+- **After adding a dialect's lines,** run `npm run audio` (they are recorded only in that country's voices), then `npm run check`, which builds lessons and tests in every dialect and reports any dialect line that no longer matches a line in the course.
+- **Progress per dialect:** each dialect has its own rug: bands, test scores and loose threads. Shared units, XP, streak, daily goal and letter levels count in every dialect. The progress fields at the top of the saved state (`done`, `tests`, `rv`) hold the Kuwaiti progress and the shared units, where everyone's progress was saved before dialects existed, so nothing had to move. Other dialects are saved under `dl`, with the choice in `dial` and when it was made in `dlt`.
+- **Cloud copy:** `dial`, `dlt` and `dl` are also saved to `dialects/{uid}`, because an older copy of the app still open on another device saves `progress/{uid}` without them. Signing in adds the copy back. Publish the rules (`npm run deploy` does) so it can be saved. Deleting an account deletes it.
+- **Admin:** the totals count a band as done in any dialect, and show which dialect learners chose.
+
 ## Review, daily goal and streaks
 
 - **Loose threads (review):** any word a learner gets wrong in a lesson or test is saved as a loose thread (`src/core/review.js`). It comes back 2 days later; when the learner gets it right it comes back after 5 days, then 12, and after that it counts as woven back in. A wrong answer sends it back to 2 days. When threads are due, the Learn page shows a "Re-weave" card that opens a short review lesson of up to 8 words.
@@ -187,8 +199,8 @@ Every Arabic letter, word and phrase has a recording in `public/audio/`, so audi
 
 The recordings are made with [Azure AI Speech](https://learn.microsoft.com/azure/ai-services/speech-service/) using its Gulf voices: a man and a woman for each of Kuwait, Bahrain, Qatar, the UAE, Oman and Saudi Arabia (listed in `src/data/voices.js`). Each voice has its own folder, like `public/audio/kw-m/` for the Kuwaiti man. Single letters are read out by name (ب is read as "baa").
 
-- **Default voice:** the Kuwaiti man. Learners can pick another country and a man or a woman under **Profile > Voice**. The choice is saved with their progress.
-- **Country words:** words tagged with countries, and the forms in "six countries" bands, are only recorded in those countries' voices, and always play in one of them: the learner's own country if it is one, otherwise the first. The learner's choice of man or woman still applies.
+- **Voice:** a man or a woman from the country of the learner's dialect (see Dialects). Learners pick man or woman under **Profile > Voice**; the choice is saved with their progress. Before choosing a dialect, the Kuwaiti man.
+- **Country words:** words tagged with countries, the forms in "six countries" bands and each dialect's own lines are only recorded in those countries' voices, and always play in one of them: the learner's own country if it is one, otherwise the first. The learner's choice of man or woman still applies.
 - **Offline:** the service worker saves only the learner's voice (about 5 MB), and switches when they change it.
 
 **After adding or changing words**, record the new ones (it skips text that already has a recording and deletes unused files), then check everything:

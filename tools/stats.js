@@ -6,6 +6,8 @@
 import { createRequire } from 'module';
 import './load-app.js';
 import { askTally, learnerStats, wantTally } from '../src/core/stats.js';
+import { withDial } from '../src/core/merge.js';
+import { DIALECTS } from '../src/data/dialects.js';
 import { LEVELS } from '../src/data/levels.js';
 import { UNITS } from '../src/data/units.js';
 import CFG from '../src/config.js';
@@ -31,13 +33,15 @@ async function all(col) {
     if (!r.ok) { console.error('Firestore said', r.status, await r.text()); process.exit(1); }
     const j = await r.json();
     (j.documents || []).filter(d => d.name.split('/').pop() !== CFG.admin)   /* the admin's own progress isn't a learner's */
-      .forEach(d => out.push(Object.fromEntries(Object.entries(d.fields || {}).map(([k, x]) => [k, val(x)]))));
+      .forEach(d => out.push({ ...Object.fromEntries(Object.entries(d.fields || {}).map(([k, x]) => [k, val(x)])), _id: d.name.split('/').pop() }));
     if (!j.nextPageToken) return out;
     page = j.nextPageToken;
   }
 }
 
-const S = learnerStats((await all('progress')).map(d => d.state || {}));
+/* each learner's dialect copy (dialects/{uid}, see src/account/session.js) is added to their progress */
+const DIA = new Map((await all('dialects')).map(d => [d._id, d]));
+const S = learnerStats((await all('progress')).map(d => withDial(d.state || {}, DIA.get(d._id))));
 const W = wantTally((await all('wants')).map(d => d.lv));
 const A = askTally(await all('asks'));
 const pct = n => S.n ? Math.round(n / S.n * 100) + '%' : '-';
@@ -64,6 +68,7 @@ console.log('\nSide trips (Around the Gulf):');
 S.side.forEach(b => console.log(`  ${pad(b.done)}  ${b.n}`));
 
 console.log('\nDaily goal:   ' + S.goals.map(([k, n]) => `${k} ${n}`).join(', '));
+console.log('Dialect:      ' + (S.dialects.map(([k, n]) => `${(DIALECTS[k] || { nm: k }).nm} ${n}`).join(', ') || 'nobody yet') + `, not chosen yet ${S.noDialect}, learning a second dialect ${S.twoDialects}`);
 console.log('Voice:        ' + S.voices.map(([k, n]) => `${k} ${n}`).join(', '));
 console.log('Loose threads waiting, median: ' + S.looseMed);
 const soon = LEVELS.filter(l => !UNITS.some(u => u.lv === l.id));

@@ -9,7 +9,10 @@ const daysAgo=x=>x?Math.floor((Date.now()-dv(x))/864e5):Infinity;
 const tally=xs=>{const m={};xs.forEach(k=>{m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
 
 function learnerStats(L){
-  const did=(s,b)=>!!(s.done&&s.done[b.id]>0);
+  /* a band or test counts if it is done in any dialect: the fields at the top, or one of dl (see store.js) */
+  const recs=s=>[s,...Object.values(s.dl||{})];
+  const did=(s,b)=>recs(s).some(r=>r.done&&r.done[b.id]>0);
+  const passed=(s,u)=>recs(s).some(r=>r.tests&&+r.tests[u.key]>=PASS);
   const nDone=s=>FLAT.filter(b=>did(s,b)).length;
   const started=L.filter(s=>nDone(s)>0);
   const main=FLAT.filter(b=>!b.u.free),mainU=UNITS.filter(u=>!u.free);
@@ -31,13 +34,17 @@ function learnerStats(L){
     units:mainU.map(u=>({lv:u.lv,t:u.t,
       started:L.filter(s=>u.st.some(b=>did(s,b))).length,
       woven:L.filter(s=>u.st.every(b=>did(s,b))).length,
-      test:L.filter(s=>s.tests&&+s.tests[u.key]>=PASS).length,
+      test:L.filter(s=>passed(s,u)).length,
       bands:u.st.map(b=>({n:b.n,done:L.filter(s=>did(s,b)).length}))})),
     side:FLAT.filter(b=>b.u.free).map(b=>({n:b.n,done:L.filter(s=>did(s,b)).length})),
     sideStarted:L.filter(s=>FLAT.some(b=>b.u.free&&did(s,b))).length,
     goals:tally(L.map(s=>(+s.goal||30)+' XP')),
     voices:tally(L.map(s=>s.vc||'kw-m')),
-    looseMed:median(L.map(s=>Object.keys(s.rv||{}).length)),
+    /* the dialect each learner chose, and how many haven't chosen yet */
+    dialects:tally(L.filter(s=>+s.dlt).map(s=>s.dial||'kw')),
+    noDialect:L.filter(s=>!+s.dlt).length,
+    twoDialects:L.filter(s=>Object.values(s.dl||{}).some(r=>Object.keys(r.done||{}).length)).length,
+    looseMed:median(L.map(s=>recs(s).reduce((a,r)=>a+Object.keys(r.rv||{}).length,0))),
   };
 }
 /* votes: the lv lists from wants/{uid}, counted by level */

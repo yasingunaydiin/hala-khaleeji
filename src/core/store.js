@@ -2,6 +2,7 @@
 import {cloudSave} from '../account/session.js';
 import {setVoice} from './audio.js';
 import {dv} from './util.js';
+import {dialPart,maxMap,recMerge,rvMerge,withDial} from './merge.js';
 import {BASE,okDial} from '../data/dialects.js';
 import {applyDialect} from '../data/variants.js';
 
@@ -16,11 +17,6 @@ let LKEY=KEY;
 const blank=()=>({xp:0,streak:0,last:'',day:'',dx:0,done:{},hdr:'',lm:{},tests:{},goal:0,sav:1,svd:'',rv:{},vc:'',vct:0,dial:BASE,dlt:0,dl:{}});
 let S=blank();
 const readLocal=k=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&v.done?v:null}catch(e){return null}};
-/* best of two copies: the most diamonds per band, the best test score, every loose thread */
-const maxMap=(a,b)=>{const o={...(a||{})};for(const k in b||{})o[k]=Math.max(+o[k]||0,+b[k]||0);return o};
-/* loose threads: keep every one; if both copies have it, the one further from being re-woven */
-const rvMerge=(a,b)=>{const o={...(a||{})};for(const k in b||{}){const x=o[k],y=b[k];o[k]=!x||y.s<x.s||(y.s===x.s&&dv(y.d)<dv(x.d))?y:x}return o};
-const recMerge=(a,b)=>({done:maxMap(a&&a.done,b&&b.done),tests:maxMap(a&&a.tests,b&&b.tests),rv:rvMerge(a&&a.rv,b&&b.rv)});
 const merge=(a,b)=>{a=Object.assign(blank(),a||{});b=Object.assign(blank(),b||{});
   const o={done:maxMap(a.done,b.done)};
   o.xp=Math.max(+a.xp||0,+b.xp||0);
@@ -44,4 +40,4 @@ const dialVoice=()=>{if(S.dlt){const sx=String(S.vc||'').split('-')[1]==='f'?'f'
 const setS=v=>{S=v;S.dial=okDial(S.dial);S.dl=S.dl||{};dialVoice();setVoice(S.vc);applyDialect(S.dial)};
 const setLKey=k=>{LKEY=k};
 
-export {GOAL,KEY,LKEY,S,blank,merge,readLocal,rec,save,setLKey,setS};
+export {GOAL,KEY,LKEY,S,blank,dialPart,merge,withDial,readLocal,rec,save,setLKey,setS};
