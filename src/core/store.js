@@ -39,7 +39,9 @@ const rec=u=>{
   if(!S.dial||S.dial===BASE||(u&&u.shared)){S.done=S.done||{};S.tests=S.tests||{};S.rv=S.rv||{};return S}
   S.dl=S.dl||{};const r=S.dl[S.dial]=S.dl[S.dial]||{};r.done=r.done||{};r.tests=r.tests||{};r.rv=r.rv||{};return r};
 const save=()=>{try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}cloudSave()};
-const setS=v=>{S=v;S.dial=okDial(S.dial);S.dl=S.dl||{};setVoice(S.vc);applyDialect(S.dial)};
+/* once a dialect is chosen, the voice is always from its country (only man or woman is the learner's choice) */
+const dialVoice=()=>{if(S.dlt){const sx=String(S.vc||'').split('-')[1]==='f'?'f':'m';S.vc=S.dial+'-'+sx}};
+const setS=v=>{S=v;S.dial=okDial(S.dial);S.dl=S.dl||{};dialVoice();setVoice(S.vc);applyDialect(S.dial)};
 const setLKey=k=>{LKEY=k};
 
 export {GOAL,KEY,LKEY,S,blank,merge,readLocal,rec,save,setLKey,setS};

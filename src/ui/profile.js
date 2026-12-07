@@ -63,19 +63,17 @@ const AIN='<svg viewBox="0 0 24 24"><text x="11.2" y="13.75" text-anchor="middle
 const statTile=(k,ic,n,of,label)=>`<div class="stt st-${k}"><span class="sic">${ic}</span><span class="stx"><b>${n}${of?`<small> / ${of}</small>`:''}</b><small>${label}</small></span>${of?`<span class="sbar"><i style="width:${Math.min(100,n/of*100)}%"></i></span>`:''}</div>`;
 const GOALS=[[15,'Casual'],[30,'Regular'],[50,'Serious'],[80,'Intense']];
 document.addEventListener('click',e=>{const g=e.target.closest('#v-profile [data-goal]');if(!g)return;S.goal=+g.dataset.goal;save();track('goal_set',{xp:S.goal});renderProfile()});
-/* the voice that reads Arabic: a country and a man or a woman. Words typical of a country keep that country's voice. */
-const ACCENTS=[['kw','Kuwait'],['bh','Bahrain'],['qa','Qatar'],['ae','UAE'],['om','Oman'],['sa','Saudi']];
+/* the voice that reads Arabic: a man or a woman from the country of the dialect being learned (dialAsk.js sets the country) */
 const PREVIEW='أهلاً وسهلاً';
 const voiceSec=()=>{const[c,sx]=myVoice().split('-');
-  return`<section class="psec"><h2>Voice</h2><p class="sub2">Who reads the Arabic to you. Words typical of one country are always read in that country’s voice.</p>
-    <div class="goals vcs" role="radiogroup" aria-label="Accent">${ACCENTS.map(([k,n])=>`<button type="button" role="radio" aria-checked="${c===k}" data-vc="${k}"><svg viewBox="0 0 30 20" aria-hidden="true">${FLAG[k]}</svg><b>${n}</b></button>`).join('')}</div>
+  return`<section class="psec"><h2>Voice</h2><p class="sub2">Who reads the Arabic to you, in the voice of your dialect’s country. Words typical of another country are read in that country’s voice.</p>
     <div class="goals vsx" role="radiogroup" aria-label="Man or woman">${[['m','Man'],['f','Woman']].map(([k,n])=>`<button type="button" role="radio" aria-checked="${sx===k}" data-vs="${k}"><b>${n}</b><small>${VOICES[c][k]}</small></button>`).join('')}</div>
   </section>`};
 document.addEventListener('click',e=>{
-  const b=e.target.closest('#v-profile [data-vc],#v-profile [data-vs]');if(!b)return;
-  const[c,sx]=myVoice().split('-'),v=(b.dataset.vc||c)+'-'+(b.dataset.vs||sx);
+  const b=e.target.closest('#v-profile [data-vs]');if(!b)return;
+  const v=myVoice().split('-')[0]+'-'+b.dataset.vs;
   S.vc=v;S.vct=Date.now();setVoice(v);save();track('voice_set',{voice:v});renderProfile();say(PREVIEW,'',v);
-  const f=document.querySelector(`#v-profile [data-${b.dataset.vc?'vc':'vs'}][aria-checked=true]`);f&&f.focus({preventScroll:true});
+  const f=document.querySelector('#v-profile [data-vs][aria-checked=true]');f&&f.focus({preventScroll:true});
 });
 /* the dialect being learned. Each one keeps its own rug; the alphabet and reading count in all of them.
    Switching also moves the voice to that country, keeping man or woman. */
