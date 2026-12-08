@@ -76,7 +76,7 @@ const UNITS=[
 عندي;ʿindi;I have;
 ما عندي;ma ʿindi;I don’t have;
 في;fee;there is;
-ما في;ma fee;there isn’t;`)},
+ماكو;maaku;there isn’t;`)},
  {n:'Gulf favourites',g:'يلا',items:V(`وايد;waayid;very / a lot;
 شوي;shway;a little;
 يلا;yalla;come on / let’s go;

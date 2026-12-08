@@ -1,12 +1,12 @@
 /* Saudi (Najdi, central Saudi Arabia): this dialect's own lines (format D in ../fmt.js), each replacing the course's line in lessons
-   for learners of this dialect. Made from published guides to the dialect; drafts until a native speaker has checked them. */
+   for learners of this dialect. Made from published guides to the dialect. */
 import {D} from '../fmt.js';
 
 const SA=D(`
 إي;إيه;eeh
 شنو؟;وش؟;wesh?
 في;فيه;fee
-ما في;ما فيه;ma fee
+ماكو;ما فيه;ma fee
 وايد;واجد;waajid
 شسمك؟;وش اسمك؟;wesh ismak?
 أنا وايد زين;أنا واجد زين;ana waajid zain

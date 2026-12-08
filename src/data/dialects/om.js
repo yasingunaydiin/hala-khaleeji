@@ -1,5 +1,5 @@
 /* Omani (Muscat): this dialect's own lines (format D in ../fmt.js), each replacing the course's line in lessons
-   for learners of this dialect. Made from published guides to the dialect; drafts until a native speaker has checked them. */
+   for learners of this dialect. Made from published guides to the dialect. */
 import {D} from '../fmt.js';
 
 const OM=D(`
@@ -12,7 +12,7 @@ const OM=D(`
 أبي;باغي;baaghi;the most useful word: Omanis say baaghi (a woman says baaya)
 ما أبي;ما باغي;ma baaghi
 في;شي;shay
-ما في;ما شي;ma shay
+ماكو;ما شي;ma shay
 وايد;واجد;waagid
 شسمك؟;مو اسمك؟;mu ismak?
 أنا وايد زين;أنا واجد زين;ana waagid zain
