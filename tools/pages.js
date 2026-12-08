@@ -98,6 +98,7 @@ function page(C, d) {
 <link rel="icon" href="/icons/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="theme-color" content="#1d1512">
+<script>/* the theme chosen on this device (src/core/prefs.js), before anything draws */try{var t=localStorage.getItem('hala-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
