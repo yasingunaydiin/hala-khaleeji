@@ -37,7 +37,11 @@ const rec=u=>{
 const save=()=>{try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}cloudSave()};
 /* once a dialect is chosen, the voice is always from its country (only man or woman is the learner's choice) */
 const dialVoice=()=>{if(S.dlt){const sx=String(S.vc||'').split('-')[1]==='f'?'f':'m';S.vc=S.dial+'-'+sx}};
-const setS=v=>{S=v;S.dial=okDial(S.dial);S.dl=S.dl||{};dialVoice();setVoice(S.vc);applyDialect(S.dial)};
+/* course lines that were rewritten: loose threads saved under the old words move to the new ones.
+   Only the progress at the top (Kuwaiti and shared units); the other dialects show their own words for these lines */
+const RENAMED={'ما في':'ماكو'};
+const renameRv=rv=>{for(const k of Object.keys(rv||{})){const i=k.indexOf('~'),n=RENAMED[k.slice(i+1)];if(!n)continue;const nk=k.slice(0,i+1)+n;if(!rv[nk])rv[nk]=rv[k];delete rv[k]}};
+const setS=v=>{S=v;S.dial=okDial(S.dial);S.dl=S.dl||{};renameRv(S.rv);dialVoice();setVoice(S.vc);applyDialect(S.dial)};
 const setLKey=k=>{LKEY=k};
 
 export {GOAL,KEY,LKEY,S,blank,dialPart,merge,withDial,readLocal,rec,save,setLKey,setS};

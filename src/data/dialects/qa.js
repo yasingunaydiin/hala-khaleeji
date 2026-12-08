@@ -1,5 +1,5 @@
 /* Qatari: this dialect's own lines (format D in ../fmt.js), each replacing the course's line in lessons
-   for learners of this dialect. Made from published guides to the dialect; drafts until a native speaker has checked them. */
+   for learners of this dialect. Made from published guides to the dialect. */
 import {D} from '../fmt.js';
 
 const QA=D(`
@@ -30,6 +30,7 @@ const QA=D(`
 أحسن وايد، العملية كانت سهلة;أحسن واجد، العملية كانت سهلة;aḥsan waajid, il-ʿamaliyya kaanat sahla
 أم الدويس امرأة حلوة وايد;أم الدويس امرأة حلوة واجد;umm id-duwais imraa ḥilwa waajid
 في الصيف الظهر وايد حار;في الصيف الظهر واجد حار;fiṣ-ṣaif iḍ-ḍuhur waajid ḥaarr
+ماكو;ما في;ma fee
 `);
 
 export {QA};
