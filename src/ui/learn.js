@@ -7,7 +7,7 @@ import {goalOf,curIdx,stars as dias,curLevel,isDone,jumpUnits,lvDone,lvSteps,lvU
 import {LEVELS,LVBY,PASS} from '../data/levels.js';
 import {S} from '../core/store.js';
 import {installCard} from './install.js';
-import {askNew} from './dialAsk.js';
+import {askNew,takeSug} from './dialAsk.js';
 import {dueKeys,looseKeys} from '../core/review.js';
 import {today} from '../core/util.js';
 import {SCC} from '../data/art.js';
@@ -51,6 +51,7 @@ function savedNote(){
   return`<p class="loose quiet saved">${IC.fire}<span>${+n>1?`${n} streak savers`:'A streak saver'} kept your ${S.streak}-day streak going.</span></p>`;
 }
 function renderPath(){
+  if(takeSug()){document.dispatchEvent(new Event('hala:dialect'));return}   /* came from a dialect page: switched, and everything redraws */
   const nx=nextStep(),ci=curIdx(),dx=S.day===today()?S.dx:0;
   const doneN=FLAT.filter(isDone).length;
   const lv=viewLv||curLevel(),LV=LVBY[lv],units=lvUnits(lv);
