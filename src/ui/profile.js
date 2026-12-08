@@ -17,7 +17,8 @@ import {myVoice,say,setVoice} from '../core/audio.js';
 import {$} from '../core/dom.js';
 import {SAVMAX,bandsIn,stars,curLevel,goalOf,hdrStage,isDone,lvUnits,learned,streakNow,unitDone} from '../core/progress.js';
 import {S,save} from '../core/store.js';
-import {FLAG,LM,LMS,SCC} from '../data/art.js';
+import {FLAG,SCC} from '../data/art.js';
+import {lmOf} from '../data/scenes.js';
 import {LEVELS} from '../data/levels.js';
 import {RK} from '../data/reports.js';
 import {FLAT,UNITS} from '../data/units.js';
@@ -29,7 +30,7 @@ import {wipe} from './reset.js';
 import {setDial} from './dialAsk.js';
 import {openSheet,sheet} from './sheet.js';
 
-const lmArt=c=>`<svg viewBox="0 -10 200 120" aria-hidden="true">${LM[c].replace(/fill="currentColor"/g,'style="fill:var(--lmb)"').replace(/"#fff"/g,'"currentColor"')}</svg>`;
+const lmArt=s=>`<svg viewBox="0 -10 200 120" aria-hidden="true">${s.replace(/fill="currentColor"/g,'style="fill:var(--lmb)"').replace(/"#fff"/g,'"currentColor"')}</svg>`;
 function avatarInto(el){
   el.textContent='';
   const ini=()=>{el.textContent=myName().charAt(0).toUpperCase()};
@@ -106,7 +107,7 @@ function renderProfile(){
   const prov=(ME.providerData||[]).map(p=>p.providerId);
   const google=prov.includes('google.com'),pw=prov.includes('password');
   let since='';try{if(ME.metadata&&ME.metadata.creationTime)since=new Date(ME.metadata.creationTime).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}catch(e){}
-  const unitsWithLm=UNITS.map((u,ui)=>({u,ui})).filter(x=>x.u.sc&&x.u.lv==='A0');   /* one landmark per country, earned in A0 */
+  const unitsWithLm=UNITS.map((u,ui)=>({u,ui})).filter(x=>x.u.sc&&x.u.lv==='A0');   /* the six landmarks of the dialect being learned, earned in A0 */
   const lmDone=unitsWithLm.filter(x=>x.u.st.every(isDone)).length;
   $('#v-profile').innerHTML=`
   <section class="phero"><div class="pb${last?'':' bare'}" style="${last?`--pat:${pat(last)}`:''}"><button class="pedit" id="p-hdr" type="button">${PEN}Header</button></div><div class="sadu"></div>
@@ -123,7 +124,7 @@ function renderProfile(){
     <div class="rlvs" role="radiogroup" aria-label="Level">${rugTabs()}</div><div id="p-rug">${rugHtml()}</div>
   </section>
   <section class="psec"><h2>Landmarks</h2><p class="sub2">${lmDone} of ${unitsWithLm.length} coloured in. Finish a unit to bring its landmark to life.</p>
-    <div class="lms">${unitsWithLm.map(({u,ui})=>{const d=u.st.every(isDone),c=u.sc;return `<div class="lmt${d?' dn':''}" style="--sc:${SCC[c]}"><div class="art">${lmArt(c)}</div><p><b>${LMS[c][1]}</b>${d?LMS[c][0]:`Finish unit ${ui+1}`}</p></div>`}).join('')}</div>
+    <div class="lms">${unitsWithLm.map(({u,ui})=>{const d=u.st.every(isDone),lm=lmOf(u),cn=DIALECTS[S.dial]||DIALECTS.kw;return `<div class="lmt${d?' dn':''}" style="--sc:${SCC[S.dial]||SCC.kw}"><div class="art">${lmArt(lm.s)}</div><p><b>${lm.t}</b>${d?cn.land:`Finish unit ${ui+1}`}</p></div>`}).join('')}</div>
   </section>
   ${isAdmin(ME.uid)?`<section class="psec adm" id="p-admin"><h2>Admin <button class="btn ghost" type="button" id="p-adre">Refresh</button></h2><p class="sub2">How far learners get, live from everyone’s saved progress, and the problems they report. Only you see this.</p><div id="p-adm"><p class="meta">Loading…</p></div><div id="p-rep"></div></section>`:''}
   </div><div class="pside">

@@ -10,7 +10,8 @@ import {installCard} from './install.js';
 import {askNew} from './dialAsk.js';
 import {dueKeys,looseKeys} from '../core/review.js';
 import {today} from '../core/util.js';
-import {LM,LMN,SCC} from '../data/art.js';
+import {SCC} from '../data/art.js';
+import {lmOf} from '../data/scenes.js';
 import {LBY} from '../data/letters.js';
 import {FLAT,UNITS} from '../data/units.js';
 import {startLesson} from '../lessons/runtime.js';
@@ -20,8 +21,9 @@ import {pat,stars} from './patterns.js';
 import {closeSheet,openSheet,sheet} from './sheet.js';
 
 const inv=t=>t.replace(/fill="currentColor"/g,'fill="@B"').replace(/"#fff"/g,'"currentColor"').replace(/@B/g,'var(--bg)');
-const scene=(c,d)=>{const l=inv(LM[c]);
-  return `<svg class="${d?'dn':''}" data-sc="${c}" viewBox="0 0 1200 300" style="--sc:${SCC[c]}"><g opacity="${d?1:.55}"><g transform="translate(-40 124) scale(1.6)" opacity=".75">${l}</g><g transform="translate(1240 124) scale(-1.6 1.6)" opacity=".75">${l}</g><g transform="translate(292 58) scale(2.2)">${l}</g></g></svg>`};
+/* k: which unit it stands behind; the drawing and colour follow the dialect being learned */
+const scene=(k,lm,d)=>{const l=inv(lm.s);
+  return `<svg class="${d?'dn':''}" data-sc="${k}" viewBox="0 0 1200 300" style="--sc:${SCC[S.dial]||SCC.kw}"><g opacity="${d?1:.55}"><g transform="translate(-40 124) scale(1.6)" opacity=".75">${l}</g><g transform="translate(1240 124) scale(-1.6 1.6)" opacity=".75">${l}</g><g transform="translate(292 58) scale(2.2)">${l}</g></g></svg>`};
 function pickScene(){
   const bd=$('#bd'),gs=[...document.querySelectorAll('.gap[data-sc]')];if(!gs.length||bd.hidden)return;
   let a=gs[0].dataset.sc,best=1e9;
@@ -72,10 +74,10 @@ function renderPath(){
     });
     const tb=testBest(u),ok=testOk(u),to=testOpen(u),tcur=nx&&nx.test===u;
     h+=`<button class="rw tst${ok?' dn':to?'':' lk'}${tcur?' cur':''}" data-test="${u.key}" aria-label="Unit test${ok?', passed':to?'':', locked'}"><span class="sw">${to||ok?TEST_IC:IC.lock}</span><span class="rt"><b>Unit test</b><small>${ok?`Passed · best ${tb}%`:tb!=null?`Best ${tb}% · ${PASS}% to pass`:to?`Score ${PASS}% to open the next unit`:'Weave every band above first'}</small></span><span class="re">${ok?'<span class="pass">Passed</span>':tcur?'<em>Take test</em>':''}</span></button>`;
-    h+=`<div class="sadu"></div></div><div class="fringe"></div>${u.sc?`<div class="gap" data-sc="${u.sc}"><p>${all?`<b>Unit ${ui+1} complete.</b> ${LMN[u.sc][0].toUpperCase()+LMN[u.sc].slice(1)}, now in full colour.`:`Finish unit ${ui+1} to colour in ${LMN[u.sc]}.`}</p></div>`:''}</div>`;
+    h+=`<div class="sadu"></div></div><div class="fringe"></div>${u.sc?(lm=>`<div class="gap" data-sc="${u.key}"><p>${all?`<b>Unit ${ui+1} complete.</b> ${lm.n[0].toUpperCase()+lm.n.slice(1)}, now in full colour.`:`Finish unit ${ui+1} to colour in ${lm.n}.`}</p></div>`)(lmOf(u)):''}</div>`;
   });
   $('#v-learn').innerHTML=h+'</div></div>';
-  $('#bd').innerHTML=units.filter(u=>u.sc).map(u=>scene(u.sc,u.st.every(isDone))).join('');
+  $('#bd').innerHTML=units.filter(u=>u.sc).map(u=>scene(u.key,lmOf(u),u.st.every(isDone))).join('');
   pickScene();
   askNew();
 }
