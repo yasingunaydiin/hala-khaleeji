@@ -10,6 +10,8 @@ import {cookieLink} from './cookies.js';
 import {pat} from './patterns.js';
 
 const GULF=['kw','bh','qa','ae','om','sa'];
+/* each country's dialect page (tools/pages.js) */
+const PAGE={kw:'kuwaiti-arabic',bh:'bahraini-arabic',qa:'qatari-arabic',ae:'emirati-arabic',om:'omani-arabic',sa:'saudi-arabic'};
 /* the landmark drawings are wide scenery made for the Learn page; frame each one on its landmark */
 const VBX={kw:40,bh:40,qa:30,ae:40,om:20,sa:32};
 const tile=c=>`<svg class="hl-lm" viewBox="${VBX[c]} -6 160 116" preserveAspectRatio="xMidYMax meet" style="background:${SCC[c]};color:${SCC[c]}" role="img" aria-label="${LMS[c][1]}, ${LMS[c][0]}">${LM[c]}</svg>`;
@@ -45,7 +47,7 @@ function renderHome(){
     ${cta('hero')}
   </div>
 </section>
-<div class="hl-strip"><ul aria-label="Spoken in">${GULF.map(c=>`<li>${flag(c)}<span>${LMS[c][0]}</span></li>`).join('')}</ul></div>
+<div class="hl-strip"><ul aria-label="Spoken in">${GULF.map(c=>`<li><a href="/${PAGE[c]}/">${flag(c)}<span>${LMS[c][0]}</span></a></li>`).join('')}</ul></div>
 ${feature(0,'Weave your way to fluency','Learning with Hala is free. Every lesson you finish weaves a new band into your own sadu rug. Earn diamonds, keep your streak going and watch your rug grow, one short lesson at a time.',
   `<div class="hl-loom" aria-hidden="true"><span class="hl-beam"></span><div class="hl-bands">${bands}<i class="hl-next"></i></div><span class="hl-beam"></span></div>`)}
 ${feature(1,'Real Gulf Arabic','Hala teaches the Arabic people actually speak in the Gulf, not textbook Arabic. Every word and phrase comes with a recording. Tap one to hear it.',

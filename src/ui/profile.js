@@ -122,7 +122,7 @@ function renderProfile(){
     <div class="rlvs" role="radiogroup" aria-label="Level">${rugTabs()}</div><div id="p-rug">${rugHtml()}</div>
   </section>
   <section class="psec"><h2>Landmarks</h2><p class="sub2">${lmDone} of ${unitsWithLm.length} coloured in. Finish a unit to bring its landmark to life.</p>
-    <div class="lms">${unitsWithLm.map(({u,ui})=>{const d=u.st.every(isDone),lm=lmOf(u),cn=DIALECTS[S.dial]||DIALECTS.kw;return `<div class="lmt${d?' dn':''}" style="--sc:${SCC[S.dial]||SCC.kw}"><div class="art">${lmArt(lm.s)}</div><p><b>${lm.t}</b>${d?cn.land:`Finish unit ${ui+1}`}</p></div>`}).join('')}</div>
+    <div class="lms">${unitsWithLm.map(({u,ui})=>{const d=u.st.every(isDone),lm=lmOf(u,S.dial),cn=DIALECTS[S.dial]||DIALECTS.kw;return `<div class="lmt${d?' dn':''}" style="--sc:${SCC[S.dial]||SCC.kw}"><div class="art">${lmArt(lm.s)}</div><p><b>${lm.t}</b>${d?cn.land:`Finish unit ${ui+1}`}</p></div>`}).join('')}</div>
   </section>
   ${isAdmin(ME.uid)?`<section class="psec adm" id="p-admin"><h2>Admin <button class="btn ghost" type="button" id="p-adre">Refresh</button></h2><p class="sub2">How far learners get, live from everyone’s saved progress, and the problems they report. Only you see this.</p><div id="p-adm"><p class="meta">Loading…</p></div><div id="p-rep"></div></section>`:''}
   </div><div class="pside">

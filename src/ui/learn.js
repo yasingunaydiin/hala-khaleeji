@@ -7,7 +7,7 @@ import {goalOf,curIdx,stars as dias,curLevel,isDone,jumpUnits,lvDone,lvSteps,lvU
 import {LEVELS,LVBY,PASS} from '../data/levels.js';
 import {S} from '../core/store.js';
 import {installCard} from './install.js';
-import {askNew} from './dialAsk.js';
+import {askNew,takeSug} from './dialAsk.js';
 import {dueKeys,looseKeys} from '../core/review.js';
 import {today} from '../core/util.js';
 import {SCC} from '../data/art.js';
@@ -51,6 +51,7 @@ function savedNote(){
   return`<p class="loose quiet saved">${IC.fire}<span>${+n>1?`${n} streak savers`:'A streak saver'} kept your ${S.streak}-day streak going.</span></p>`;
 }
 function renderPath(){
+  if(takeSug()){document.dispatchEvent(new Event('hala:dialect'));return}   /* came from a dialect page: switched, and everything redraws */
   const nx=nextStep(),ci=curIdx(),dx=S.day===today()?S.dx:0;
   const doneN=FLAT.filter(isDone).length;
   const lv=viewLv||curLevel(),LV=LVBY[lv],units=lvUnits(lv);
@@ -74,10 +75,10 @@ function renderPath(){
     });
     const tb=testBest(u),ok=testOk(u),to=testOpen(u),tcur=nx&&nx.test===u;
     h+=`<button class="rw tst${ok?' dn':to?'':' lk'}${tcur?' cur':''}" data-test="${u.key}" aria-label="Unit test${ok?', passed':to?'':', locked'}"><span class="sw">${to||ok?TEST_IC:IC.lock}</span><span class="rt"><b>Unit test</b><small>${ok?`Passed · best ${tb}%`:tb!=null?`Best ${tb}% · ${PASS}% to pass`:to?`Score ${PASS}% to open the next unit`:'Weave every band above first'}</small></span><span class="re">${ok?'<span class="pass">Passed</span>':tcur?'<em>Take test</em>':''}</span></button>`;
-    h+=`<div class="sadu"></div></div><div class="fringe"></div>${u.sc?(lm=>`<div class="gap" data-sc="${u.key}"><p>${all?`<b>Unit ${ui+1} complete.</b> ${lm.n[0].toUpperCase()+lm.n.slice(1)}, now in full colour.`:`Finish unit ${ui+1} to colour in ${lm.n}.`}</p></div>`)(lmOf(u)):''}</div>`;
+    h+=`<div class="sadu"></div></div><div class="fringe"></div>${u.sc?(lm=>`<div class="gap" data-sc="${u.key}"><p>${all?`<b>Unit ${ui+1} complete.</b> ${lm.n[0].toUpperCase()+lm.n.slice(1)}, now in full colour.`:`Finish unit ${ui+1} to colour in ${lm.n}.`}</p></div>`)(lmOf(u,S.dial)):''}</div>`;
   });
   $('#v-learn').innerHTML=h+'</div></div>';
-  $('#bd').innerHTML=units.filter(u=>u.sc).map(u=>scene(u.key,lmOf(u),u.st.every(isDone))).join('');
+  $('#bd').innerHTML=units.filter(u=>u.sc).map(u=>scene(u.key,lmOf(u,S.dial),u.st.every(isDone))).join('');
   pickScene();
   askNew();
 }

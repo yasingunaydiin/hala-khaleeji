@@ -62,8 +62,9 @@ self.addEventListener('fetch',e=>{
   /* only this site's own files; Firebase's /__/ pages always go to the network */
   if(u.origin!==location.origin||u.pathname.startsWith('/__/'))return;
   if(req.mode==='navigate'){
-    /* the page: the saved copy straight away, so it opens offline too */
-    e.respondWith(caches.match('/index.html',{cacheName:CACHE}).then(r=>r||fetch(req)));
+    /* the page: the saved copy straight away, so it opens offline too. A dialect page (/emirati-arabic/) is its own page, not the app */
+    const page=/^\/[a-z]+-arabic\/?$/.test(u.pathname)?u.pathname.replace(/\/?$/,'/index.html'):'/index.html';
+    e.respondWith(caches.match(page,{cacheName:CACHE}).then(r=>r||fetch(req)));
     return;
   }
   e.respondWith((async()=>{

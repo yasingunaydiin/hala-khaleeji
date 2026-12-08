@@ -5,7 +5,6 @@
 import {LM} from './art.js';
 import {LEVELS} from './levels.js';
 import {UNITS} from './units.js';
-import {S} from '../core/store.js';
 
 const SEA='<path d="M0 107q10-4 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#fff" stroke-width="2" fill="none" opacity=".35"/>';
 const GND='<rect x="0" y="106" width="200" height="4" fill="#fff" opacity=".3"/>';
@@ -145,7 +144,7 @@ ${tris(124,6,86,6)}${tris(129,4,66,6.5)}<path d="M136 44V36Q140 30 144 36V44Z" f
 const SCN=Object.fromEntries(Object.entries(N).map(([k,v])=>[k,v.map(([n,t,s])=>({n,t,s}))]));
 /* the landmark behind a unit, in the dialect being learned: units with scenery take the six in turn,
    each level starting one further along so the levels don't all open on the same one */
-function lmOf(u,d=S.dial){
+function lmOf(u,d){
   const set=SCN[d]||SCN.kw,lu=UNITS.filter(x=>x.lv===u.lv&&x.sc),li=LEVELS.findIndex(l=>l.id===u.lv);
   return set[(lu.indexOf(u)+Math.max(li,0))%set.length];
 }
