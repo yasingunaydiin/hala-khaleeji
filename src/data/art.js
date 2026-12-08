@@ -47,8 +47,7 @@ const FLAG={
  om:`<rect width="30" height="6.67" fill="#fff"/><rect y="6.67" width="30" height="6.66" fill="#db161b"/><rect y="13.33" width="30" height="6.67" fill="#008000"/><rect width="8" height="20" fill="#db161b"/><g stroke="#fff" stroke-width=".7" stroke-linecap="round" fill="none"><path d="M1.6 1.6L6.4 6.2M6.4 1.6L1.6 6.2"/><path d="M4 1.4V5.6Q4 6.8 5 6.6" stroke-width=".9"/></g>`,
  sa:`<rect width="30" height="20" fill="#006c35"/><text x="15" y="10" fill="#fff" font-family="'Noto Naskh Arabic',serif" font-weight="700" font-size="5" text-anchor="middle" direction="rtl" textLength="21" lengthAdjust="spacingAndGlyphs">لا إله إلا الله محمد رسول الله</text><path d="M5 13.6H22.6V14.4H6.2Q5.3 14.4 5 13.6Z" fill="#fff"/><rect x="22.6" y="12.9" width=".9" height="2.2" rx=".3" fill="#fff"/><rect x="23.5" y="13.65" width="2.8" height=".7" rx=".3" fill="#fff"/>`,
 };
-const LMN={kw:'Kuwait Towers',bh:'the Bahrain World Trade Center',qa:'the Museum of Islamic Art in Doha',ae:'Burj Khalifa and Burj Al Arab',om:'an Omani fort below the Hajar mountains',sa:'Kingdom Centre in Riyadh'};
 const SCC={kw:'#0f7c8c',bh:'#ce1126',qa:'#8a1538',ae:'#12355b',om:'#9c2b17',sa:'#006c35'};
 const LMS={kw:['Kuwait','Kuwait Towers'],bh:['Bahrain','World Trade Center'],qa:['Qatar','Museum of Islamic Art'],ae:['UAE','Burj Khalifa'],om:['Oman','Fort and Hajar mountains'],sa:['Saudi Arabia','Kingdom Centre']};
 
-export {CM,FLAG,LM,LMN,LMS,MOT,SCC};
+export {CM,FLAG,LM,LMS,MOT,SCC};
