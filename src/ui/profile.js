@@ -16,6 +16,7 @@ import {track} from '../core/analytics.js';
 import {myVoice,say,setVoice} from '../core/audio.js';
 import {$} from '../core/dom.js';
 import {SAVMAX,bandsIn,stars,curLevel,goalOf,hdrStage,isDone,lvUnits,learned,streakNow,unitDone} from '../core/progress.js';
+import {setSfx,setTheme,sfxOn,theme} from '../core/prefs.js';
 import {S,save} from '../core/store.js';
 import {FLAG,SCC} from '../data/art.js';
 import {lmOf} from '../data/scenes.js';
@@ -66,6 +67,19 @@ const GOALS=[[15,'Casual'],[30,'Regular'],[50,'Serious'],[80,'Intense']];
 document.addEventListener('click',e=>{const g=e.target.closest('#v-profile [data-goal]');if(!g)return;S.goal=+g.dataset.goal;save();track('goal_set',{xp:S.goal});renderProfile()});
 /* the voice that reads Arabic: a man or a woman from the country of the dialect being learned (dialAsk.js sets the country) */
 const PREVIEW='أهلاً وسهلاً';
+/* this device's look and sound (src/core/prefs.js) */
+const lookSec=()=>`<section class="psec"><h2>Appearance</h2><p class="sub2">Light or dark, on this device.</p>
+    <div class="goals vcs" role="radiogroup" aria-label="Appearance">${[['auto','Automatic','Like your device'],['light','Light','Always light'],['dark','Dark','Always dark']].map(([k,n,d])=>`<button type="button" role="radio" aria-checked="${theme()===k}" data-theme-pick="${k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+  </section>`;
+const soundSec=()=>`<section class="psec"><h2>Sound effects</h2><p class="sub2">The oud for right and wrong answers and the loom when a band is woven, on this device. The Arabic recordings always play.</p>
+    <div class="goals vsx" role="radiogroup" aria-label="Sound effects">${[[1,'On'],[0,'Off']].map(([k,n])=>`<button type="button" role="radio" aria-checked="${sfxOn()===!!k}" data-sfx="${k}"><b>${n}</b></button>`).join('')}</div>
+  </section>`;
+document.addEventListener('click',e=>{
+  const t=e.target.closest('#v-profile [data-theme-pick]'),f=e.target.closest('#v-profile [data-sfx]');if(!t&&!f)return;
+  const b=t||f;
+  if(t){setTheme(t.dataset.themePick);track('theme_set',{theme:theme()})}else{setSfx(f.dataset.sfx==='1');track('sfx_set',{on:sfxOn()})}
+  b.parentNode.querySelectorAll('[role=radio]').forEach(x=>x.setAttribute('aria-checked',x===b));
+});
 const voiceSec=()=>{const[c,sx]=myVoice().split('-');
   return`<section class="psec"><h2>Voice</h2><p class="sub2">Who reads the Arabic to you, in the voice of your dialect’s country. Words typical of another country are read in that country’s voice.</p>
     <div class="goals vsx" role="radiogroup" aria-label="Man or woman">${[['m','Man'],['f','Woman']].map(([k,n])=>`<button type="button" role="radio" aria-checked="${sx===k}" data-vs="${k}"><b>${n}</b><small>${VOICES[c][k]}</small></button>`).join('')}</div>
@@ -99,7 +113,18 @@ document.addEventListener('click',e=>{
   b.parentNode.querySelectorAll('[data-rlv]').forEach(x=>x.setAttribute('aria-checked',x===b));
   $('#p-rug').innerHTML=rugHtml();
 });
+/* the profile's tabs: your progress, your settings, your account, and (for the admin only) the admin numbers, loaded when that tab is opened */
+const PTABS=[['prog','Progress'],['set','Settings'],['acc','Account'],['adm','Admin']];
+let ptab='prog';
+function showTab(k){
+  if(k==='adm'&&!isAdmin(ME.uid))k='prog';
+  ptab=k;
+  for(const[t]of PTABS){const b=document.getElementById('pt-'+t),p=document.getElementById('pp-'+t);if(b)b.setAttribute('aria-selected',t===k);if(p)p.hidden=t!==k}
+  if(k==='adm'){adminBox();reportsBox()}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('#v-profile [data-ptab]');if(b&&b.dataset.ptab!==ptab)showTab(b.dataset.ptab)});
 function renderProfile(){
+  if(ptab==='adm'&&!isAdmin(ME.uid))ptab='prog';   /* another account signed in on this device */
   const doneN=FLAT.filter(isDone).length,dia=FLAT.reduce((a,s)=>a+stars(s),0),ln=learned().size;
   const last=hdrStage();
   const prov=(ME.providerData||[]).map(p=>p.providerId);
@@ -110,7 +135,8 @@ function renderProfile(){
   $('#v-profile').innerHTML=`
   <section class="phero"><div class="pb${last?'':' bare'}" style="${last?`--pat:${pat(last)}`:''}"><button class="pedit" id="p-hdr" type="button">${PEN}Header</button></div><div class="sadu"></div>
     <div class="pin"><div class="pav" id="p-av"></div><div class="pid"><span class="hey" lang="ar">هلا والله</span><h1 id="p-name"></h1><p id="p-sub"></p></div></div></section>
-  <div class="pgrid"><div class="pside1">
+  <nav class="ptabs" role="tablist" aria-label="Profile">${PTABS.filter(([k])=>k!=='adm'||isAdmin(ME.uid)).map(([k,n])=>`<button type="button" role="tab" id="pt-${k}" aria-controls="pp-${k}" aria-selected="${ptab===k}" data-ptab="${k}">${n}</button>`).join('')}</nav>
+  <div class="pgrid" id="pp-prog" role="tabpanel" aria-labelledby="pt-prog"${ptab==='prog'?'':' hidden'}><div class="pside1">
   <div class="ptiles">
     ${statTile('xp',IC.star(1),S.xp,0,'Total XP')}
     ${statTile('fire',IC.fire,streakNow(),0,streakNow()===1?'Day streak':'Days in a row')}
@@ -124,15 +150,20 @@ function renderProfile(){
   <section class="psec"><h2>Landmarks</h2><p class="sub2">${lmDone} of ${unitsWithLm.length} coloured in. Finish a unit to bring its landmark to life.</p>
     <div class="lms">${unitsWithLm.map(({u,ui})=>{const d=u.st.every(isDone),lm=lmOf(u,S.dial),cn=DIALECTS[S.dial]||DIALECTS.kw;return `<div class="lmt${d?' dn':''}" style="--sc:${SCC[S.dial]||SCC.kw}"><div class="art">${lmArt(lm.s)}</div><p><b>${lm.t}</b>${d?cn.land:`Finish unit ${ui+1}`}</p></div>`}).join('')}</div>
   </section>
-  ${isAdmin(ME.uid)?`<section class="psec adm" id="p-admin"><h2>Admin <button class="btn ghost" type="button" id="p-adre">Refresh</button></h2><p class="sub2">How far learners get, live from everyone’s saved progress, and the problems they report. Only you see this.</p><div id="p-adm"><p class="meta">Loading…</p></div><div id="p-rep"></div></section>`:''}
   </div><div class="pside">
   <section class="psec" id="p-circle" aria-live="polite"></section>
+  </div></div>
+  <div class="pset" id="pp-set" role="tabpanel" aria-labelledby="pt-set"${ptab==='set'?'':' hidden'}>
   <section class="psec"><h2>Daily goal</h2><p class="sub2">How much XP you aim for each day. A new band gives about 25 XP, practice about 15.</p>
     <div class="goals" role="radiogroup" aria-label="Daily goal">${GOALS.map(([v,n])=>`<button type="button" role="radio" aria-checked="${goalOf()===v}" data-goal="${v}"><b>${n}</b><small>${v} XP a day</small></button>`).join('')}</div>
     <div class="savers">${IC.fire}<div><b>${S.sav??0} of ${SAVMAX} streak savers</b><small>A streak saver keeps your streak going if you miss a day. You earn one for every 7 days in a row.</small></div></div>
   </section>
   ${dialSec()}
   ${voiceSec()}
+  ${lookSec()}
+  ${soundSec()}
+  </div>
+  <div class="pacc" id="pp-acc" role="tabpanel" aria-labelledby="pt-acc"${ptab==='acc'?'':' hidden'}>
   <section class="psec"><h2>Account</h2>
     <div class="pcard">
       <div class="prow"><label for="p-nin">Name</label><form id="p-nform"><input id="p-nin" maxlength="60" autocomplete="name"><button class="btn ghost" type="submit">Save</button></form></div>
@@ -147,14 +178,17 @@ function renderProfile(){
     <div class="pout"><small>Signing out keeps your progress safe in your account.</small><button class="btn" id="p-out" type="button">Sign out</button></div>
     <p class="pdel"><button type="button" class="lnk" id="p-del">Delete my account</button></p>
   </section>
-  </div></div>`;
+  </div>
+  ${isAdmin(ME.uid)?`<div class="padm" id="pp-adm" role="tabpanel" aria-labelledby="pt-adm"${ptab==='adm'?'':' hidden'}>
+  <section class="psec adm" id="p-admin"><h2>Admin <button class="btn ghost" type="button" id="p-adre">Refresh</button></h2><p class="sub2">How far learners get, live from everyone’s saved progress, and the problems they report. Only you see this.</p><div id="p-adm"><p class="meta">Loading…</p></div><div id="p-rep"></div></section>
+  </div>`:''}`;
   avatarInto($('#p-av'));
   $('#p-name').textContent=myName();
   $('#p-sub').textContent=[ME.email,since&&'Weaving since '+since].filter(Boolean).join(' · ');
   $('#p-mail').textContent=ME.email||'';
   $('#p-nin').value=(ME.displayName||'');
   renderCircle();offlineStatus();appState();
-  if(isAdmin(ME.uid)){adminBox();reportsBox()}
+  if(isAdmin(ME.uid)&&ptab==='adm'){adminBox();reportsBox()}
 }
 /* admin: problem reports from lessons, newest first. Learners type the notes, so everything is shown as text, never as HTML. */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
