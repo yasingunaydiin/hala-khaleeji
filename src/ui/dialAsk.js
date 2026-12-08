@@ -17,16 +17,20 @@ function setDial(d){
   const sx=myVoice().split('-')[1];
   S.dial=d;S.dlt=Date.now();S.vc=d+'-'+sx;S.vct=Date.now();setVoice(S.vc);applyDialect(d);save();track('dialect_set',{dialect:d});
 }
+/* arriving from a dialect page (/emirati-arabic/ opens /?d=ae): that dialect is offered first when the question comes.
+   It never chooses for the learner, and a dialect already chosen stays as it is */
+const SUG=(()=>{try{const q=new URLSearchParams(location.search).get('d');if(q&&DIALECTS[q]){sessionStorage.setItem('hala-sug',q);history.replaceState(null,'',location.pathname+location.hash)}return sessionStorage.getItem('hala-sug')}catch(e){return null}})();
+const offer=()=>{const k=pickable();return SUG&&k.includes(SUG)?[SUG,...k.filter(x=>x!==SUG)]:k};
 const unasked=()=>!!ME&&!S.dlt;
 const isNew=()=>!(+S.xp)&&!FLAT.some(isDone);
-const flags=()=>`<div class="goals vcs dls" role="group" aria-label="Dialect">${pickable().map(k=>`<button type="button" data-pickdial="${k}"><svg viewBox="0 0 30 20" aria-hidden="true">${FLAG[k]}</svg><b>${DIALECTS[k].land}</b></button>`).join('')}</div>`;
+const flags=()=>`<div class="goals vcs dls" role="group" aria-label="Dialect">${offer().map(k=>`<button type="button"${k===SUG?' class="sug"':''} data-pickdial="${k}"><svg viewBox="0 0 30 20" aria-hidden="true">${FLAG[k]}</svg><b>${DIALECTS[k].land}</b></button>`).join('')}</div>`;
 /* new learners: a page of its own right after signing up (the router shows it instead of the course) */
 const needsPage=()=>unasked()&&isNew();
 function renderDialPage(){
   const el=document.getElementById('v-dial');
   el.innerHTML=`<div class="dpage"><div class="sadu"></div><h1>Which Gulf Arabic do you want to learn?</h1>
     <p class="sub">Pick a country and every lesson follows its dialect, read by voices from there. You can learn the others too, and change it any time with the flag at the top.</p>
-    <div class="dcards">${pickable().map(k=>`<button type="button" data-pickdial="${k}"><svg viewBox="0 0 30 20" aria-hidden="true">${FLAG[k]}</svg><b>${DIALECTS[k].land}</b><small>${DIALECTS[k].nm}</small></button>`).join('')}</div></div>`;
+    <div class="dcards">${offer().map(k=>`<button type="button"${k===SUG?' class="sug"':''} data-pickdial="${k}"><svg viewBox="0 0 30 20" aria-hidden="true">${FLAG[k]}</svg><b>${DIALECTS[k].land}</b><small>${DIALECTS[k].nm}</small></button>`).join('')}</div></div>`;
 }
 /* learners who already had progress: once, in the middle of the screen, and it has to be answered */
 function askNew(){

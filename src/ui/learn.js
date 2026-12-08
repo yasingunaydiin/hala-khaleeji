@@ -74,10 +74,10 @@ function renderPath(){
     });
     const tb=testBest(u),ok=testOk(u),to=testOpen(u),tcur=nx&&nx.test===u;
     h+=`<button class="rw tst${ok?' dn':to?'':' lk'}${tcur?' cur':''}" data-test="${u.key}" aria-label="Unit test${ok?', passed':to?'':', locked'}"><span class="sw">${to||ok?TEST_IC:IC.lock}</span><span class="rt"><b>Unit test</b><small>${ok?`Passed · best ${tb}%`:tb!=null?`Best ${tb}% · ${PASS}% to pass`:to?`Score ${PASS}% to open the next unit`:'Weave every band above first'}</small></span><span class="re">${ok?'<span class="pass">Passed</span>':tcur?'<em>Take test</em>':''}</span></button>`;
-    h+=`<div class="sadu"></div></div><div class="fringe"></div>${u.sc?(lm=>`<div class="gap" data-sc="${u.key}"><p>${all?`<b>Unit ${ui+1} complete.</b> ${lm.n[0].toUpperCase()+lm.n.slice(1)}, now in full colour.`:`Finish unit ${ui+1} to colour in ${lm.n}.`}</p></div>`)(lmOf(u)):''}</div>`;
+    h+=`<div class="sadu"></div></div><div class="fringe"></div>${u.sc?(lm=>`<div class="gap" data-sc="${u.key}"><p>${all?`<b>Unit ${ui+1} complete.</b> ${lm.n[0].toUpperCase()+lm.n.slice(1)}, now in full colour.`:`Finish unit ${ui+1} to colour in ${lm.n}.`}</p></div>`)(lmOf(u,S.dial)):''}</div>`;
   });
   $('#v-learn').innerHTML=h+'</div></div>';
-  $('#bd').innerHTML=units.filter(u=>u.sc).map(u=>scene(u.key,lmOf(u),u.st.every(isDone))).join('');
+  $('#bd').innerHTML=units.filter(u=>u.sc).map(u=>scene(u.key,lmOf(u,S.dial),u.st.every(isDone))).join('');
   pickScene();
   askNew();
 }

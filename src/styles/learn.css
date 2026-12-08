@@ -144,5 +144,7 @@ body.dialv .tabs,body.dialv .stats{display:none}
 .dcards button:hover,.dcards button:focus-visible{border-color:var(--acc);transform:translateY(-2px);box-shadow:0 4px 0 var(--acc)}
 .dcards svg{width:72px;height:48px;border-radius:5px;box-shadow:0 0 0 1px var(--line);margin-bottom:10px}
 .dcards b{font-size:19px}
+/* the dialect of the page the learner came from (see dialAsk.js) */
+.dcards .sug,.dask .goals .sug{border-color:var(--acc);box-shadow:0 4px 0 var(--acc)}
 .dcards small{color:var(--mut);font-size:14px}
 @media(max-width:600px){.dpage{margin-top:28px}.dcards{grid-template-columns:repeat(2,1fr);gap:12px}.dcards svg{width:60px;height:40px}}
