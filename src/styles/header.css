@@ -45,3 +45,18 @@ body.authv .tabs,body.authv .stats,body.authv .acct{display:none}
 .dflag[hidden]{display:none}
 .dflag svg{width:27px;height:18px;border-radius:3px;box-shadow:0 0 0 1px var(--line)}
 .dflag:hover svg,.dflag:focus-visible svg{box-shadow:0 0 0 2px var(--acc)}
+/* the bubble under the flag where the dialect is chosen */
+.dpop{position:fixed;z-index:40;width:min(360px,calc(100vw - 16px));background:#fff;color:#22150f;border-radius:18px;padding:14px 14px 12px;
+  box-shadow:0 12px 32px rgb(0 0 0/.28),0 0 0 1px rgb(0 0 0/.06);animation:dpop .16s ease-out;transform-origin:var(--tail) 0}
+.dpop::before{content:"";position:absolute;top:-8px;left:calc(var(--tail) - 9px);width:18px;height:18px;background:#fff;border-radius:4px 0 0 0;transform:rotate(45deg)}
+@keyframes dpop{from{opacity:0;transform:translateY(-6px) scale(.96)}}
+@media(prefers-reduced-motion:reduce){.dpop{animation:none}}
+.dpt{margin:0 2px 10px;font-weight:700;font-size:16px}
+.dpg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dpg button{border:2px solid #e6d9c6;border-radius:12px;background:#fff;color:inherit;padding:9px 4px 8px;display:grid;justify-items:center;gap:1px;cursor:pointer;font:inherit}
+.dpg button:hover{border-color:#b3261e}
+.dpg button[aria-checked=true]{border-color:#b3261e;background:#f6efe3;box-shadow:0 3px 0 #b3261e}
+.dpg svg{width:30px;height:20px;margin-bottom:4px;border-radius:3px;box-shadow:0 0 0 1px #e6d9c6}
+.dpg b{font-size:14px;line-height:1.25}
+.dpg small{font-size:11.5px;color:#6f5e54}
+.dpn{margin:10px 2px 0;font-size:12.5px;color:#6f5e54}
