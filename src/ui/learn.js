@@ -10,7 +10,7 @@ import {installCard} from './install.js';
 import {askNew} from './dialAsk.js';
 import {dueKeys,looseKeys} from '../core/review.js';
 import {today} from '../core/util.js';
-import {CM,LM,LMN,SCC} from '../data/art.js';
+import {LM,LMN,SCC} from '../data/art.js';
 import {LBY} from '../data/letters.js';
 import {FLAT,UNITS} from '../data/units.js';
 import {startLesson} from '../lessons/runtime.js';
@@ -20,8 +20,8 @@ import {pat,stars} from './patterns.js';
 import {closeSheet,openSheet,sheet} from './sheet.js';
 
 const inv=t=>t.replace(/fill="currentColor"/g,'fill="@B"').replace(/"#fff"/g,'"currentColor"').replace(/@B/g,'var(--bg)');
-const scene=(c,d)=>{const l=inv(LM[c]),inner=CM[c].replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
-  return `<svg class="${d?'dn':''}" data-sc="${c}" viewBox="0 0 1200 300" style="--sc:${SCC[c]}"><defs><pattern id="gp-${c}" width="16" height="16" patternUnits="userSpaceOnUse"><g transform="scale(${16/34})">${inner}</g></pattern></defs><g opacity="${d?1:.55}"><g transform="translate(-40 124) scale(1.6)" opacity=".75">${l}</g><g transform="translate(1240 124) scale(-1.6 1.6)" opacity=".75">${l}</g><g transform="translate(292 58) scale(2.2)">${l}</g></g><rect y="284" width="1200" height="16" fill="${d?`url(#gp-${c})`:'currentColor'}" opacity="${d?1:.35}"/></svg>`};
+const scene=(c,d)=>{const l=inv(LM[c]);
+  return `<svg class="${d?'dn':''}" data-sc="${c}" viewBox="0 0 1200 300" style="--sc:${SCC[c]}"><g opacity="${d?1:.55}"><g transform="translate(-40 124) scale(1.6)" opacity=".75">${l}</g><g transform="translate(1240 124) scale(-1.6 1.6)" opacity=".75">${l}</g><g transform="translate(292 58) scale(2.2)">${l}</g></g></svg>`};
 function pickScene(){
   const bd=$('#bd'),gs=[...document.querySelectorAll('.gap[data-sc]')];if(!gs.length||bd.hidden)return;
   let a=gs[0].dataset.sc,best=1e9;
