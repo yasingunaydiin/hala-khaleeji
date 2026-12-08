@@ -80,10 +80,8 @@ document.addEventListener('click',e=>{
 const dialSec=()=>{const ds=pickable();
   return`<section class="psec"><h2>Dialect</h2><p class="sub2">Which Gulf Arabic you’re learning. Each dialect has its own rug, so switching never loses anything. The alphabet and reading count in every dialect.</p>
     <div class="goals vcs dls" role="radiogroup" aria-label="Dialect">${ds.map(k=>{const n=bandsIn(k);return`<button type="button" role="radio" aria-checked="${!!S.dlt&&S.dial===k}" data-dial="${k}"><svg viewBox="0 0 30 20" aria-hidden="true">${FLAG[k]}</svg><b>${DIALECTS[k].nm}</b><small>${n?`${n} of ${FLAT.length} bands`:'Not started'}</small></button>`}).join('')}</div>
-    ${import.meta.env.DEV?`<p class="meta dlnote"><button type="button" class="lnk" data-reask>Show the dialect question again</button> (dev server only: forgets that you answered it)</p>`:''}
   </section>`};
 document.addEventListener('click',e=>{
-  if(import.meta.env.DEV&&e.target.closest('#v-profile [data-reask]')){S.dlt=0;save();location.hash='#learn';return}
   const b=e.target.closest('#v-profile [data-dial]');if(!b||(S.dlt&&b.dataset.dial===S.dial))return;
   setDial(b.dataset.dial);rugLv=null;renderProfile();
   const f=document.querySelector('#v-profile [data-dial][aria-checked=true]');f&&f.focus({preventScroll:true});

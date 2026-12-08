@@ -48,8 +48,7 @@ function draw(msg,err){
   <div class="ccode"><div><small>Your invite code</small><b>${CODE?pretty(CODE):'…'}</b></div><button class="btn" type="button" data-cshare${CODE?'':' disabled'}>Invite a friend</button></div>
   <form class="cadd" id="c-add"><label class="vh" for="c-in">A friend's invite code</label><input id="c-in" placeholder="A friend's code, like ABCD-2345" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12"><button class="btn ghost" type="submit">Add</button></form>
   <p class="pmsg${err?' err':''}" id="c-msg" role="status">${msg?esc(msg):''}</p>
-  ${LIST.length?`<ul class="flist">${LIST.map(card).join('')}</ul>`:`<p class="fempty">No one in your circle yet. Send a friend your code, or add theirs above.</p>`}
-  ${CODE?'<p class="cnew"><button type="button" class="lnk" data-cnew>Get a new code</button> Your old code stops working; friends already in your circle stay.</p>':''}`;
+  ${LIST.length?`<ul class="flist">${LIST.map(card).join('')}</ul>`:`<p class="fempty">No one in your circle yet. Send a friend your code, or add theirs above.</p>`}`;
 }
 async function renderCircle(){
   const el=$('#p-circle');if(!el)return;
@@ -90,7 +89,6 @@ document.addEventListener('click',async e=>{
     try{await navigator.clipboard.writeText(`${text} ${url}`);draw('Invite copied. Paste it in a message to a friend.')}
     catch(x){draw(`Send a friend this link: ${url}`)}
     return}
-  if(e.target.closest('[data-cnew]')){try{CODE=await myCode(ME.uid,true);draw('Here\'s your new code. The old one no longer works.')}catch(x){draw('Couldn\'t make a new code. Try again.',true)}return}
   const fb=e.target.closest('[data-friend]');if(fb){const f=LIST.find(x=>x.uid===fb.dataset.friend);if(f)friendSheet(f)}
 });
 sheet.addEventListener('click',async e=>{
