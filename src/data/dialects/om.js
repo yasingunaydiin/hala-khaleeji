@@ -92,6 +92,10 @@ const OM=D(`
 وكل ياهل برا البيت تاخذه;وكل جاهل برا البيت تاخذه;w-kil gaahil barra il-bait taakhdhah
 تبون;باغين;baaghyeen
 أي حزاية تبون؟;أي حزاية باغين؟;ay ḥazzaaya baaghyeen?
+بشوفك;بشوفك;bashoofak;to a man, bashoofish to a woman
+عندك دقيقة؟;عندك دقيقة؟;ʿindak dageega?;ʿindish to a woman
+سلامتك;سلامتك;salaamtak;to a man, salaamtish to a woman
+الله يوفقك;الله يوفقك;allah ywaffgak;to a man, ywaffgish to a woman
 `);
 
 export {OM};
