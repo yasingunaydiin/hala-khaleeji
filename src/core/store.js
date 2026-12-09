@@ -40,8 +40,13 @@ const dialVoice=()=>{if(S.dlt){const sx=String(S.vc||'').split('-')[1]==='f'?'f'
 /* course lines that were rewritten: loose threads saved under the old words move to the new ones.
    Only the progress at the top (Kuwaiti and shared units); the other dialects show their own words for these lines */
 const RENAMED={'ما في':'ماكو'};
-const renameRv=rv=>{for(const k of Object.keys(rv||{})){const i=k.indexOf('~'),n=RENAMED[k.slice(i+1)];if(!n)continue;const nk=k.slice(0,i+1)+n;if(!rv[nk])rv[nk]=rv[k];delete rv[k]}};
-const setS=v=>{S=v;S.dial=okDial(S.dial);S.dl=S.dl||{};renameRv(S.rv);dialVoice();setVoice(S.vc);applyDialect(S.dial)};
+/* the same for a dialect's own lines (src/data/dialects/<code>.js) that were rewritten: threads in dl.<code>.rv move along */
+const RENAMED_DL={sa:{
+  'واجد':'مرة','أنا واجد زين':'أنا مرة زين','واجد حلو':'مرة حلو','واجد غالي':'مرة غالي','قريب واجد':'قريب مرة','لا، قريب واجد':'لا، قريب مرة',
+  'حر واجد!':'حر مرة!','الصيف هنا واجد حار':'الصيف هنا مرة حار','لا والله، أكله واجد حار':'لا والله، أكله مرة حار','في الصيف الظهر واجد حار':'في الصيف الظهر مرة حار',
+  'شلونك؟':'كيفَك؟','شلونچ؟':'كيفِك؟','وانت شلونك؟':'وانت كيفك؟','شلون الأهل؟':'كيف الأهل؟','شلون كانت الطلعة؟':'كيف كانت الطلعة؟','شلونك الحين؟':'كيفك الحين؟'}};
+const renameRv=(rv,map=RENAMED)=>{for(const k of Object.keys(rv||{})){const i=k.indexOf('~'),n=map[k.slice(i+1)];if(!n)continue;const nk=k.slice(0,i+1)+n;if(!rv[nk])rv[nk]=rv[k];delete rv[k]}};
+const setS=v=>{S=v;S.dial=okDial(S.dial);S.dl=S.dl||{};renameRv(S.rv);for(const d in RENAMED_DL)if(S.dl[d])renameRv(S.dl[d].rv,RENAMED_DL[d]);dialVoice();setVoice(S.vc);applyDialect(S.dial)};
 const setLKey=k=>{LKEY=k};
 
 export {GOAL,KEY,LKEY,S,blank,dialPart,merge,withDial,readLocal,rec,save,setLKey,setS};

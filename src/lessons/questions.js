@@ -25,7 +25,7 @@ function vq(it,st){
     q.push({y:'build',ar:1,p:`Write “${it.en}” in Arabic`,s:'Hint: '+it.tr,say:it.ar,bank:sh([...t,...ex]),ans:t,show:it.ar})}
   const ms=st.u&&st.u.shared?null:msaOf(it);
   q.forEach(x=>{x.rk=st.id+'~'+it.ar;if(ms)x.msa=ms});
-  if(it.c)q[0].loc=it.c;   /* only where the word itself is shown, so the label never hints at an answer */
+  if(it.c){q[0].loc=it.c;q[0].rg=it.rg}   /* only where the word itself is shown, so the label never hints at an answer */
   return q;
 }
 /* "Choose your reply": someone says something, you pick the right answer */

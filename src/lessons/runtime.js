@@ -119,12 +119,12 @@ function draw(){
     else if(q.talk)h+=talkCard(q);
     else if(q.six)h+=sixCard(q.six);
     else if(L.st.m==='az'){const it=q.it;h+=`<p class="qp">New message word</p><div class="card">${spk(it.ar)}<div class="big lat">${it.az}</div><div class="big ar ${it.ar.length>6?'ph':'w'} sm2" lang="ar">${it.ar}</div><h2>${it.en}</h2>${it.note?`<p class="note">${it.note}</p>`:''}</div>`}
-    else{const it=q.it,m=L.st.m;h+=`<p class="qp">${L.st.P?'New phrase':m==='tr'?'New sound':'New word'}</p><div class="card">${spk(it.ar)}<div class="big ar ${it.ar.length>6?'ph':'w'}" lang="ar">${it.ar}</div><div class="tr">${it.tr}</div><h2>${m==='tr'?it.en:it.en}</h2>${locTag(it.c)}${it.note?`<p class="note">${it.note}</p>`:''}</div>`}
+    else{const it=q.it,m=L.st.m;h+=`<p class="qp">${L.st.P?'New phrase':m==='tr'?'New sound':'New word'}</p><div class="card">${spk(it.ar)}<div class="big ar ${it.ar.length>6?'ph':'w'}" lang="ar">${it.ar}</div><div class="tr">${it.tr}</div><h2>${m==='tr'?it.en:it.en}</h2>${locTag(it.c,it.rg)}${it.note?`<p class="note">${it.note}</p>`:''}</div>`}
   }else if(q.y==='mcq'){
     if(q.talk)h+=`<div class="again talkq"><button type="button" class="btn ghost tplay" data-talkplay>${IC.spk}<span>Play the conversation again</span></button></div>`;
     if(q.pass)h+=`<details class="again"><summary>Read the text again</summary>${q.pass.map(l=>`<p><span class="ar" lang="ar" dir="rtl">${l[0]}</span><small>${l[1]}</small></p>`).join('')}</details>`;
     if(q.ctx)h+=`<div class="chat">${q.ctx.map(b=>`<div class="bub">${spk(b.ar)}<div><span class="ar" lang="ar" dir="rtl">${b.ar}</span><small>${b.tr} · ${b.en}</small></div></div>`).join('')}</div>`;
-    h+=`<p class="qp">${q.p}</p>${q.s?`<p class="qs">${q.s}</p>`:''}${locTag(q.loc)}`;
+    h+=`<p class="qp">${q.p}</p>${q.s?`<p class="qs">${q.s}</p>`:''}${locTag(q.loc,q.rg)}`;
     if(q.lis)h+=spk(q.lis,'huge');
     if(q.big&&q.lat)h+=`<div class="big lat msg">${q.big}</div>`;
     else if(q.big)h+=`<div class="big ar${q.bw?(q.ph?' ph':' w'):''}" lang="ar">${q.big}</div>`;

@@ -28,7 +28,7 @@ It started with a learner's feedback: a dialogue that mixes Kuwaiti شنو with 
 - Other dialects live in `dl: {ae: {done, tests, rv}, …}`. `dial` is the dialect being learned and `dlt` when it was chosen.
 - `rec(u)` says where a unit's progress goes. Everything that reads or writes progress goes through it: bands, tests, loose threads, lesson endings, the rug and friends' cards.
 - `merge()` takes the best of each dialect from both copies (phone and laptop), and the latest dialect choice.
-- Loose threads are keyed `bandId~arabic`. When a course line is rewritten, add the old and new words to `RENAMED` in `store.js` so saved threads follow the new words.
+- Loose threads are keyed `bandId~arabic`. When a course line is rewritten, add the old and new words to `RENAMED` in `store.js` so saved threads follow the new words. When a dialect's own line is rewritten, add it to `RENAMED_DL` under that dialect, since its threads live in `dl.<code>.rv`.
 
 ### Words (`src/data/variants.js`, `src/data/dialects/<code>.js`)
 - The course in `src/data/units*.js` is written in Kuwaiti. Each other dialect has a file listing only the lines that differ, keyed by the course's line. `applyDialect(d)` swaps them in and puts every line back first, so switching is exact.

@@ -86,6 +86,13 @@ const SA=D(`
 عندك دقيقة؟;عندك دقيقة؟;ʿindak dageega?;ʿindik to a woman
 سلامتك;سلامتك;salaamtak;to a man, salaamtik to a woman
 الله يوفقك;الله يوفقك;allah ywaffgak;to a man, ywaffgik to a woman
+شلون;كيف;كيف
+شلونك؟;كيفَك؟;kaifak?;to a man. Najd also says wesh akhbaarak? and ʿasaak bkhair?
+شلونچ؟;كيفِك؟;kaifik?;to a woman: the mark under ك (kasra) shows the -ik. Najdi has no ch sound here
+وانت شلونك؟;وانت كيفك؟;w-inta kaifak?
+شلون الأهل؟;كيف الأهل؟;kaif il-ahal?
+شلون كانت الطلعة؟;كيف كانت الطلعة؟;kaif kaanat iṭ-ṭalʿa?
+شلونك الحين؟;كيفك الحين؟;kaifak il-ḥeen?
 `);
 
 export {SA};

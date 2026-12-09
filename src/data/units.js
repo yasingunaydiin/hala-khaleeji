@@ -137,7 +137,7 @@ const UNITS=[
 ريّال;rayyaal;man;ج said as “y”: rajjaal becomes rayyaal;kw,bh,qa,ae
 يمّه;yumma;mum;;-`)},
  {n:'Bahrain',arn:'البحرين',mot:'bh',items:V(`شخبارك؟;shakhbaarak?;how are you? (what’s your news?);
-ويش؟;waish?;what?;heard across Bahrain and the eastern Gulf;bh,sa
+ويش؟;waish?;what?;heard across Bahrain and the eastern Gulf;bh,sa:the Eastern Province
 حيل;ḥail;very;ḥail zain means very good
 شفيك؟;shfeek?;what’s wrong?;
 هني;hni;here;;-
@@ -159,12 +159,14 @@ const UNITS=[
 مو باغي؟;mu baaghi?;what do you want?;
 باغي;baaghi;I want;the Omani form of abi, a woman says baaya
 زين;zain;good;;-`)},
- {n:'Saudi Arabia',arn:'السعودية',mot:'sa',items:V(`وش؟;wesh?;what? (Riyadh);Najdi, central Saudi
-إيش؟;eesh?;what? (Jeddah);Hejazi, west coast
-أبغى;abgha;I want;the Saudi form of abi
+ {n:'Saudi Arabia',arn:'السعودية',mot:'sa',items:V(`وش؟;wesh?;what?;central Saudi Arabia, around Riyadh;sa:Najd
+إيش؟;eesh?;what? (Jeddah);the west coast, around Jeddah and Mecca;sa:Hejaz
+أبغى;abgha;I want;in Najd people say abi or aba;sa:Hejaz
 مرة;marra;very;marra zain means very good
 طيب;ṭayyib;okay;;-
-كيفك؟;kaifak?;how are you?;`)}]}
+كيفك؟;kaifak?;how are you?;;sa:Najd and Hejaz
+وش أخبارك؟;wesh akhbaarak?;how are you? (what’s your news?);;sa:Najd
+عساك بخير؟;ʿasaak bkhair?;are you well? (I hope you’re well);a warm way to ask;sa:Najd`)}]}
 ];
 UNITS.push(...A1,...A2,...B1);
 /* six-country bands: each different form of a word becomes an item (for audio, matching and tests) */
