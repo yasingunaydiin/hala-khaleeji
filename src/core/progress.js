@@ -3,7 +3,7 @@ import {GOAL,S,rec} from './store.js';
 import {BASE} from '../data/dialects.js';
 import {daysBetween,today} from './util.js';
 import {FLAT,UNITS} from '../data/units.js';
-import {LEVELS,PASS} from '../data/levels.js';
+import {LEVELS,LMAX,PASS} from '../data/levels.js';
 
 /* progress in the dialect being learned (shared units keep one progress for every dialect, see store.js) */
 const stars=s=>+rec(s.u).done[s.id]||0;
@@ -59,7 +59,7 @@ function bumpStreak(){
   return out;
 }
 const goalOf=()=>+S.goal||GOAL;
-const LMAX=5,lmOf=c=>Math.min(LMAX,+((S.lm||{})[c])||0);
+const lmOf=c=>Math.min(LMAX,+((S.lm||{})[c])||0);
 const unitDone=u=>u.st.every(isDone);
 const hdrStage=()=>{const h=FLAT.find(s=>s.id===S.hdr);return h&&unitDone(h.u)?h:[...FLAT].reverse().find(isDone)};
 

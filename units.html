@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hala · unit preview</title>
+<!-- A dev-only preview of a band's lesson screens (or a unit test), all at once, in any dialect. Open /units.html on the dev server.
+     Nothing is saved. The build only includes index.html, so this page never reaches the live site. -->
+<style>
+  .bar{position:sticky;top:0;z-index:70;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:12px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .bar button{font:inherit;font-size:14px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+  .bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .bar select{font:inherit;font-size:14px;padding:7px 10px;border-radius:8px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);max-width:280px}
+  #count{font-size:13px;color:var(--mut)}
+  #stage{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:24px 12px 80px}
+  .shot{display:flex;flex-direction:column;gap:6px}
+  .shot h3{margin:0;font-size:12px;font-weight:500;color:var(--mut)}
+  .shot .lesson{position:relative;inset:auto;z-index:0;height:700px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+  #stage.phone .shot .lesson{width:390px}
+  #stage.wide .shot .lesson{width:min(960px,94vw)}
+</style>
+</head>
+<body>
+<div class="bar">
+  <select id="dial" aria-label="Dialect"></select>
+  <select id="unit" aria-label="Unit"></select>
+  <select id="band" aria-label="Band"></select>
+  <button type="button" data-st="q" aria-pressed="true">Questions</button>
+  <button type="button" data-st="ok">Answered right</button>
+  <button type="button" data-st="bad">Answered wrong</button>
+  <button type="button" data-w="phone" aria-pressed="true">Phone</button>
+  <button type="button" data-w="wide">Wide</button>
+  <button type="button" id="again">Shuffle again</button>
+  <span id="count"></span>
+</div>
+<div id="stage" class="phone"></div>
+<script type="module" src="/src/dev/units.js"></script>
+</body>
+</html>
