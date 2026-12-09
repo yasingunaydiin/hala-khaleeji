@@ -7,16 +7,16 @@ const SA=D(`
 شنو؟;وش؟;wesh?
 في;فيه;fee
 ماكو;ما فيه;ma fee
-وايد;واجد;waajid
+وايد;مرة;marra;Saudis say marra for “very” and waajid for “a lot”
 شسمك؟;وش اسمك؟;wesh ismak?
-أنا وايد زين;أنا واجد زين;ana waajid zain
+أنا وايد زين;أنا مرة زين;ana marra zain
 أبي چاي لو سمحت;أبي شاي لو سمحت;abi shaay law samaḥt
-وايد حلو;واجد حلو;waajid ḥilu
+وايد حلو;مرة حلو;marra ḥilu
 شكراً وايد;شكراً واجد;shukran waajid
 سيدا;على طول;ʿala ṭool
 وقف هني;وقف هنا;wagif hina
 بكم هذا؟;بكم هذا؟;bkam haadha?;
-وايد غالي;واجد غالي;waajid ghaali
+وايد غالي;مرة غالي;marra ghaali
 في خصم؟;فيه خصم؟;fee khaṣim?
 اقعد هني;اقعد هنا;ugʿud hina
 شتشرب؟;وش تشرب؟;wesh tishrab?
@@ -32,13 +32,13 @@ const SA=D(`
 سيدا بعد الدوار;على طول بعد الدوار;ʿala ṭool baʿad id-dawwaar
 نزلني هني;نزلني هنا;nazzilni hina
 هني زين؟;هنا زين؟;hina zain?
-قريب وايد;قريب واجد;gareeb waajid
+قريب وايد;قريب مرة;gareeb marra
 امش سيدا;امش على طول;imshi ʿala ṭool
-لا، قريب وايد;لا، قريب واجد;laa, gareeb waajid
+لا، قريب وايد;لا، قريب مرة;laa, gareeb marra
 الرطوبة وايد;الرطوبة واجد;ir-ruṭooba waajid
 في غبار;فيه غبار;fee ghbaar
 شلون الجو برا؟;كيف الجو برا؟;kaif ij-jaw barra?
-حر وايد!;حر واجد!;ḥarr waajid!
+حر وايد!;حر مرة!;ḥarr marra!
 والليل في البر هادي ونجومه وايد;والليل في البر هادي ونجومه واجد;w-il-lail fil-barr haadi w-njoomah waajid
 شسويت أمس؟;وش سويت أمس؟;wesh sawwait ams?
 إي، كان زحمة;إيه، كان زحمة;eeh, kaan zaḥma
@@ -51,10 +51,10 @@ const SA=D(`
 شرايك؟;وش رايك؟;wesh raayik?
 شرايچ نطلع يوم الخميس؟;وش رايك نطلع يوم الخميس؟;wesh raayik niṭlaʿ yoom il-khamees?
 مو متأكد;موب متأكد;moob mitʾakkid
-الصيف هني وايد حار;الصيف هنا واجد حار;iṣ-ṣaif hina waajid ḥaarr
-هالسيارة تعجبني وايد;هالسيارة ___ واجد;تعجبني;يعجبني,تعجبه,يعجبك;has-sayyaara tiʿjibni waajid
+الصيف هني وايد حار;الصيف هنا مرة حار;iṣ-ṣaif hina marra ḥaarr
+هالسيارة تعجبني وايد;هالسيارة ___ مرة;تعجبني;يعجبني,تعجبه,يعجبك;has-sayyaara tiʿjibni marra
 شرايك في المطعم الهندي؟;وش رايك في المطعم الهندي؟;wesh raayik fil-maṭʿam il-hindi?
-لا والله، أكله وايد حار;لا والله، أكله واجد حار;la wallah, aklah waajid ḥaarr
+لا والله، أكله وايد حار;لا والله، أكله مرة حار;la wallah, aklah marra ḥaarr
 إي، هذا أحسن. الأكل هناك خفيف;إيه، هذا أحسن. الأكل هناك خفيف;eeh, haadha aḥsan. il-akil hnaak khafeef
 الماي ما ينزل;الموية ما تنزل;il-moya ma tinzil
 السلام عليكم، شنو المشكلة؟;السلام عليكم، وش المشكلة؟;as-salaamu ʿalaikum, wesh il-mushkila?
@@ -79,9 +79,13 @@ const SA=D(`
 أم الدويس امرأة حلوة وايد;أم الدويس امرأة حلوة واجد;umm id-duwais imraa ḥilwa waajid
 الفريج;الحارة;il-ḥaara
 ياهل;بزر;bizir
-في الصيف الظهر وايد حار;في الصيف الظهر واجد حار;fiṣ-ṣaif iḍ-ḍuhur waajid ḥaarr
+في الصيف الظهر وايد حار;في الصيف الظهر مرة حار;fiṣ-ṣaif iḍ-ḍuhur marra ḥaarr
 يقولون إنها تمشي في الفريج وقت القايلة;يقولون إنها تمشي في الحارة وقت القايلة;ygooloon innaha timshi fil-ḥaara wagt il-gaayla
 وكل ياهل برا البيت تاخذه;وكل بزر برا البيت تاخذه;w-kil bizir barra il-bait taakhdhah
+بشوفك;بشوفك;bashoofak;to a man, bashoofik to a woman
+عندك دقيقة؟;عندك دقيقة؟;ʿindak dageega?;ʿindik to a woman
+سلامتك;سلامتك;salaamtak;to a man, salaamtik to a woman
+الله يوفقك;الله يوفقك;allah ywaffgak;to a man, ywaffgik to a woman
 `);
 
 export {SA};

@@ -236,7 +236,7 @@ B;زين، خلاص. الله يتمم بخير;zain, khalaaṣ. allah ytammim b
 تقرير;taqreer;report;
 بس;bas;but;also “only” and “enough”`)}]},
 
-{t:'Big moments',ar:'المناسبات',c:'#14524f',sc:'sa',tip:'Weddings, births, illness and death all come with set phrases, and people notice when you use them. Each has a fixed reply, so learn them in pairs: mabrook, allah ybaarik feek, salaamtak, allah ysallmak. Many change for a man or a woman: salaamtak to a man, salaamtich to a woman.',st:[
+{t:'Big moments',ar:'المناسبات',c:'#14524f',sc:'sa',tip:'Weddings, births, illness and death all come with set phrases, and people notice when you use them. Each has a fixed reply, so learn them in pairs: mabrook, allah ybaarik feek, salaamtak, allah ysallmak. Exams, new jobs and journeys have their own wishes too. Many phrases change for a man or a woman, and the notes give both.',st:[
  {n:'Weddings and babies',P:1,g:'مبروك',items:V(`مبروك;mabrook;Congratulations;
 الله يبارك فيك;allah ybaarik feek;Thank you, God bless you;the reply to mabrook
 عرس;ʿiris;wedding;
@@ -283,7 +283,19 @@ B;ما قصرتي، الله يعطيچ العافية;ma gaṣṣarti, allah y�
 جبت;jibt;I brought;
 ما قصرت;ma gaṣṣart;you’re too kind;literally “you didn’t fall short”
 تفضلي;tfaḍḍali;come in (to a woman);
-العافية;il-ʿaafya;good health;`)}]},
+العافية;il-ʿaafya;good health;`)},
+ {n:'Good luck',P:1,g:'بالتوفيق',items:V(`بالتوفيق;bit-tawfeeg;Good luck;before an exam, an interview or anything new
+الله يوفقك;allah ywaffgak;May God give you success;to a man, ywaffgich to a woman
+آمين;aameen;Amen;the reply to a good wish
+في أمان الله;fi amaan illaah;Go safely;to a guest leaving your home
+توصل بالسلامة;tooṣal bis-salaama;Have a safe trip;to a man, tooṣleen to a woman
+إن شاء الله خير;in shaa allah khair;Hopefully it’s good news;to someone waiting for news`),
+  ask:S(`Your friend has a job interview tomorrow. You say…;بالتوفيق
+Your cousin is starting his own business. You wish him…;الله يوفقك
+Someone wishes you success. You answer…;آمين
+Your guest is leaving your house late at night. You say…;في أمان الله
+Your brother is driving to Dubai tonight. You say…;توصل بالسلامة
+Your friend is nervous about tomorrow’s exam results. You say…;إن شاء الله خير`)}]},
 
 {t:'Gulf stories',ar:'حزايات',c:'#1f6b3a',sc:'kw',tip:'Before television, grandmothers told ḥazzaayaat, folk tales, on summer nights on the roof. Many were meant to keep children safe: away from the sea at night, and indoors in the midday heat. Every Gulf country tells them, with small changes.',st:[
  {n:'Bu Darya',g:'بحر',read:P(`بو درية مخلوق يعيش في البحر;bu daryaa makhlooq yʿeesh fil-baḥar;Bu Darya is a creature that lives in the sea
