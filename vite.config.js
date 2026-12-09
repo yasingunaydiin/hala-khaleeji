@@ -46,10 +46,11 @@ function pages() {
   };
 }
 
-// index.html at the project root is the entry; public/ is copied as-is into dist/.
+// index.html at the project root is the entry, with units.html beside it; public/ is copied as-is into dist/.
 export default defineConfig({
   plugins: [pages(), serviceWorker()],
-  build: { outDir: 'dist', emptyOutDir: true },
+  /* units.html: the unit preview, live at /units.html so people can check lessons (not linked, not listed by search engines) */
+  build: { outDir: 'dist', emptyOutDir: true, rollupOptions: { input: { main: 'index.html', units: 'units.html' } } },
   server: { port: 8080 },
   preview: { port: 8080 },   // same port as dev, so the API key's website list covers both
 });

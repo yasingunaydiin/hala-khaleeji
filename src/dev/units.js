@@ -1,4 +1,4 @@
-/* The unit preview (units.html, dev server only): every screen of one band's lesson, or of a unit test, side by side,
+/* The unit preview (units.html, on the dev server and the live site): every screen of one band's lesson, or of a unit test, side by side,
    in the dialect chosen at the top. Screens are drawn by the lessons' own code (src/lessons/screens.js), with the same
    frame, answer bar and MSA line, so they look as they do in a lesson. Nothing is saved. */
 import '../styles/base.css';
