@@ -42,7 +42,7 @@ function applyDialect(d){
   const tx=t=>{const v=m.get(t);return v&&!v.full?v.ar:t};
   scoped.forEach(st=>{
     const O=ORIG.get(st);
-    (st.items||[]).forEach((it,i)=>{Object.assign(it,O.items[i]);if(swap(it,it.ar)){it.c='';const v=m.get(O.items[i].ar);if(v.note!=null)it.note=v.note}});
+    (st.items||[]).forEach((it,i)=>{Object.assign(it,O.items[i]);if(swap(it,it.ar)){it.c='';it.rg='';const v=m.get(O.items[i].ar);if(v.note!=null)it.note=v.note}});
     (st.chat||[]).forEach((c,i)=>{Object.assign(c.them,O.chat[i].them);Object.assign(c.you,O.chat[i].you);swap(c.them,c.them.ar);swap(c.you,c.you.ar)});
     (st.talk||[]).forEach((t,i)=>{Object.assign(t,O.talk[i]);swap(t,t.ar)});
     (st.read||[]).forEach((r,i)=>{const o=O.read[i];r[0]=o[0];r[1]=o[1];r[2]=o[2];const v=m.get(o[0]);if(v&&!v.full){r[0]=v.ar;if(v.tr)r[1]=v.tr}});

@@ -20,14 +20,14 @@ function learnedWords(){
         ws.push({ar:l.w,tr:l.wt,en:l.we,let:l,c:'',loose:false})}continue}
       if(!st.items||st.m==='tr'||!isDone(st))continue;
       for(const it of st.items){const k=it.ar+'|'+it.en;if(seen.has(k))continue;seen.add(k);
-        ws.push({ar:it.ar,tr:st.m==='az'?it.az:it.tr,en:st.six?`${it.en} (${it.cs.length} of 6 countries)`:it.en,c:st.six?it.cs.join(','):it.c,loose:loose.has(it.ar)})}
+        ws.push({ar:it.ar,tr:st.m==='az'?it.az:it.tr,en:st.six?`${it.en} (${it.cs.length} of 6 countries)`:it.en,c:st.six?it.cs.join(','):it.c,rg:st.six?'':it.rg,loose:loose.has(it.ar)})}
     }
     if(ws.length)groups.push({u,ws});
   }
   return groups;
 }
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ًͯ-ْʿ’'-]/g,'');
-const row=w=>`<li class="wd${w.loose?' lz':''}">${spk(w.ar)}<span class="wa ar" lang="ar" dir="rtl">${w.ar}</span><span class="wt"><b>${w.en}${w.let?` <span class="wlet">· ${w.let.nm} <span lang="ar">${w.let.ar}</span></span>`:''}</b><small>${w.tr}</small>${w.loose?'<em>Loose thread</em>':''}</span>${locTag(w.c)}</li>`;
+const row=w=>`<li class="wd${w.loose?' lz':''}">${spk(w.ar)}<span class="wa ar" lang="ar" dir="rtl">${w.ar}</span><span class="wt"><b>${w.en}${w.let?` <span class="wlet">· ${w.let.nm} <span lang="ar">${w.let.ar}</span></span>`:''}</b><small>${w.tr}</small>${w.loose?'<em>Loose thread</em>':''}</span>${locTag(w.c,w.rg)}</li>`;
 /* tidy as the course grows: a level filter, then one folding card per unit; the newest unit starts open */
 let LV='',OPEN=null;
 function draw(){
