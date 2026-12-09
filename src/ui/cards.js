@@ -1,6 +1,6 @@
 /* Reusable cards: letter, short vowel, mastery bar and stage summary. */
 import {spk} from '../core/audio.js';
-import {LMAX} from '../core/progress.js';
+import {LMAX} from '../data/levels.js';
 import {HEX} from '../data/harakat.js';
 import {forms,sndLabel} from '../data/letters.js';
 

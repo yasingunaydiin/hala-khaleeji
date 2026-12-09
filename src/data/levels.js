@@ -12,4 +12,7 @@ const LEVELS=[
 const LVBY=Object.fromEntries(LEVELS.map(l=>[l.id,l]));
 const PASS=80;   /* percent needed to pass a unit test or a jump test */
 
-export {LEVELS,LVBY,PASS};
+/* letter practice: the highest level a letter can reach */
+const LMAX=5;
+
+export {LEVELS,LMAX,LVBY,PASS};
