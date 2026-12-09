@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hala · MSA under the answer</title>
+<!-- A dev-only preview of the MSA line under a lesson's answer, for every word, in every dialect. Open /msa.html on the dev server.
+     The build only includes index.html, so this page never reaches the live site. -->
+<style>
+  .bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:12px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .bar button{font:inherit;font-size:14px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+  .bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .bar select,.bar input{font:inherit;font-size:14px;padding:7px 10px;border-radius:8px;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+  #count{font-size:13px;color:var(--mut)}
+  #stage{max-width:760px;margin:0 auto;padding:20px 0 60px}
+  .ex{margin:0 0 22px}
+  .ex h3{font-size:13px;font-weight:500;color:var(--mut);margin:0 16px 6px}
+  .ex h3 .ar{font-size:18px;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="bar">
+  <select id="dial" aria-label="Dialect"></select>
+  <button type="button" data-k="ok" aria-pressed="true">Right answer</button>
+  <button type="button" data-k="bad">Wrong answer</button>
+  <input id="q" type="search" placeholder="Filter words" aria-label="Filter words">
+  <span id="count"></span>
+</div>
+<main id="stage"></main>
+<script type="module" src="/src/dev/msa.js"></script>
+</body>
+</html>

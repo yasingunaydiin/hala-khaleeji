@@ -68,6 +68,9 @@
 .fb{flex:1 1 220px;font-size:15px}
 .fb b{display:block;font-size:22px;font-weight:600}
 .foot.ok .fb{color:var(--ok)}
+.fb .msa{display:block;margin-top:6px;font-size:14px;color:var(--ink);opacity:.85}
+.fb .msa .ar{font-size:18px;margin:0 2px}
+.fb .msa small{display:block;font-size:13px;color:var(--mut)}
 .foot.bad .fb{color:var(--bad)}
 .fin .btn{min-width:160px}
 .end{text-align:center;padding-top:16px}

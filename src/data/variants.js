@@ -15,6 +15,8 @@ import {SA} from './dialects/sa.js';
 const VARS={bh:BH,qa:QA,ae:AE,om:OM,sa:SA};
 const scoped=FLAT.filter(s=>!s.u.shared&&!s.mot&&!s.six&&s.m!=='az');
 
+/* each word remembers the course's own Arabic (o), so its MSA can be found in every dialect (src/data/msa.js) */
+scoped.forEach(st=>(st.items||[]).forEach(it=>{it.o=it.ar}));
 /* the course as written, kept once, before any dialect is applied */
 const keep=o=>Object.assign({},o);
 const ORIG=new Map();

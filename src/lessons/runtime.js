@@ -23,6 +23,7 @@ import {IC} from '../ui/icons.js';
 import {cpat,pat} from '../ui/patterns.js';
 import {locTag} from '../ui/loc.js';
 import {unitSheet} from '../ui/profile.js';
+import {msaLine} from '../data/msa.js';
 import {render} from '../ui/router.js';
 import {closeSheet,openSheet,shbg,sheet} from '../ui/sheet.js';
 
@@ -163,9 +164,9 @@ function check(){
   else if(q.y==='build'){const a=L.built.map(b=>q.bank[b]).join(' ').toLowerCase(),c=q.ans.join(' ').toLowerCase();right=a===c;lb.querySelectorAll('.tile').forEach(b=>b.disabled=true)}
   L.state='next';
   if(right)rightSfx();else wrongSfx();
-  if(right){L.ok++;if(!spoke(q))say(q.say||q.lis);setFoot('ok',`<b>${PRAISE[Math.floor(Math.random()*PRAISE.length)]}</b>`,'Continue')}
+  if(right){L.ok++;if(!spoke(q))say(q.say||q.lis);setFoot('ok',`<b>${PRAISE[Math.floor(Math.random()*PRAISE.length)]}</b>${msaLine(q)}`,'Continue')}
   else{L.mist++;if(q.rk&&!L.drill){miss(q.rk);if(L.review)L.rbad.add(q.rk)}if(!L.test){L.h--;top()}if(!L.test&&!q.again&&L.h>0)L.qs.push({...q,again:1,opts:q.opts&&sh(q.opts),bank:q.bank&&sh(q.bank)});
-    setFoot('bad',`<b>Not quite</b>Correct answer: <span class="${/[؀-ۿ]/.test(q.show)?'ar':''}" style="font-size:${/[؀-ۿ]/.test(q.show)?'22px':'inherit'}">${q.show}</span>`,'Continue')}
+    setFoot('bad',`<b>Not quite</b>Correct answer: <span class="${/[؀-ۿ]/.test(q.show)?'ar':''}" style="font-size:${/[؀-ۿ]/.test(q.show)?'22px':'inherit'}">${q.show}</span>${msaLine(q)}`,'Continue')}
 }
 function next(){
   if(L.h<=0)return fail();

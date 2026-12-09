@@ -3,6 +3,7 @@ import {CANSAY} from '../core/audio.js';
 import {sh} from '../core/util.js';
 import {LBY,LET,sndLabel} from '../data/letters.js';
 import {exOf} from '../data/explain.js';
+import {msaOf} from '../data/msa.js';
 
 const uniqOpts=(ans,pool,f)=>{const seen=new Set([f(ans).k]),o=[f(ans)];for(const x of sh(pool)){const v=f(x);if(!seen.has(v.k)&&o.length<4){seen.add(v.k);o.push(v)}}return sh(o)};
 const oName=l=>({k:l.nm,a:l.nm,b:sndLabel(l)}),oLet=l=>({k:l.ar,a:l.ar,ar:1});
@@ -22,7 +23,8 @@ function vq(it,st){
     q.push({y:'build',p:'Translate this sentence',big:it.ar,ph:1,s:it.tr,say:it.ar,bank:sh([...t,...ex]),ans:t,show:it.en})}
   if(st.P&&toks(it.ar).length>1){const t=toks(it.ar),ex=sh([...new Set(pool.flatMap(x=>toks(x.ar)))].filter(w=>!t.includes(w))).slice(0,3);
     q.push({y:'build',ar:1,p:`Write “${it.en}” in Arabic`,s:'Hint: '+it.tr,say:it.ar,bank:sh([...t,...ex]),ans:t,show:it.ar})}
-  q.forEach(x=>{x.rk=st.id+'~'+it.ar});
+  const ms=st.u&&st.u.shared?null:msaOf(it);
+  q.forEach(x=>{x.rk=st.id+'~'+it.ar;if(ms)x.msa=ms});
   if(it.c)q[0].loc=it.c;   /* only where the word itself is shown, so the label never hints at an answer */
   return q;
 }
@@ -31,7 +33,7 @@ const chatQs=st=>(st.chat||[]).map(c=>({y:'mcq',p:'Choose your reply',ctx:[c.the
   opts:uniqOpts(c,st.chat,x=>({k:x.you.ar,a:x.you.ar,ar:1,sm:x.you.ar.length>6,b:x.you.tr})),ans:c.you.ar,show:c.you.ar}));
 /* "What would you say?": a situation, answered with one of the band's words */
 const askQs=st=>(st.ask||[]).map(a=>{const it=st.items.find(x=>x.ar===a.ans);if(!it)throw new Error(`${st.n}: "${a.ans}" is not one of the band's items`);
-  return{y:'mcq',rk:st.id+'~'+a.ans,p:a.p,say:a.ans,opts:uniqOpts(it,st.items,x=>({k:x.ar,a:x.ar,ar:1,sm:x.ar.length>6,b:x.tr})),ans:a.ans,show:a.ans}});
+  return{y:'mcq',rk:st.id+'~'+a.ans,msa:msaOf(it)||undefined,p:a.p,say:a.ans,opts:uniqOpts(it,st.items,x=>({k:x.ar,a:x.ar,ar:1,sm:x.ar.length>6,b:x.tr})),ans:a.ans,show:a.ans}});
 /* questions about a reading passage, a conversation (talk) or a typed message, with English answers */
 const readQs=st=>(st.qs||[]).map(x=>({y:'mcq',p:x.p,big:x.msg||'',lat:!!x.msg,pass:st.read,talk:st.talk&&{lines:st.talk,who:st.who},opts:sh([x.ans,...x.wrong].map(t=>({k:t,a:t}))),ans:x.ans,show:x.ans}));
 /* fill the gap: pick the word (often a verb form) that completes the sentence; the whole sentence is spoken after */
