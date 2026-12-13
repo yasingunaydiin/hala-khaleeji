@@ -16,7 +16,7 @@ import {track} from '../core/analytics.js';
 import {myVoice,say,setVoice} from '../core/audio.js';
 import {$} from '../core/dom.js';
 import {SAVMAX,bandsIn,stars,curLevel,goalOf,hdrStage,isDone,lvUnits,learned,streakNow,unitDone} from '../core/progress.js';
-import {setSfx,setTheme,sfxOn,theme} from '../core/prefs.js';
+import {CANMIX,mixOn,muted,setMix,setMuted,setSfx,setTheme,sfxOn,theme} from '../core/prefs.js';
 import {S,save} from '../core/store.js';
 import {FLAG,SCC} from '../data/art.js';
 import {lmOf} from '../data/scenes.js';
@@ -71,14 +71,24 @@ const PREVIEW='أهلاً وسهلاً';
 const lookSec=()=>`<section class="psec"><h2>Appearance</h2><p class="sub2">Light or dark, on this device.</p>
     <div class="goals vcs" role="radiogroup" aria-label="Appearance">${[['auto','Automatic','Like your device'],['light','Light','Always light'],['dark','Dark','Always dark']].map(([k,n,d])=>`<button type="button" role="radio" aria-checked="${theme()===k}" data-theme-pick="${k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
   </section>`;
-const soundSec=()=>`<section class="psec"><h2>Sound effects</h2><p class="sub2">The oud for right and wrong answers and the loom when a band is woven, on this device. The Arabic recordings always play.</p>
-    <div class="goals vsx" role="radiogroup" aria-label="Sound effects">${[[1,'On'],[0,'Off']].map(([k,n])=>`<button type="button" role="radio" aria-checked="${sfxOn()===!!k}" data-sfx="${k}"><b>${n}</b></button>`).join('')}</div>
-  </section>`;
+const radios=(lbl,key,on,opts)=>`<div class="goals vsx" role="radiogroup" aria-label="${lbl}">${opts.map(([k,n,d])=>`<button type="button" role="radio" aria-checked="${on===!!k}" data-${key}="${k}"><b>${n}</b>${d?`<small>${d}</small>`:''}</button>`).join('')}</div>`;
+const soundSec=()=>`<section class="psec"><h2>Sound</h2><p class="sub2">All sound on this device: the Arabic recordings and the effects. The speaker at the top of a lesson does the same. With sound off, lessons leave out the listening questions.</p>
+    ${radios('All sound','mute',!muted(),[[1,'On'],[0,'Off']])}
+  </section>
+  <section class="psec"><h2>Sound effects</h2><p class="sub2">The oud for right and wrong answers and the loom when a band is woven, on this device.</p>
+    ${radios('Sound effects','sfx',sfxOn(),[[1,'On'],[0,'Off']])}
+  </section>
+  ${CANMIX?`<section class="psec"><h2>Your music</h2><p class="sub2">What happens to music or a podcast playing in another app when Hala speaks. To keep it playing, Hala follows your phone’s silent switch: in silent mode you won’t hear the lessons.</p>
+    ${radios('Your music','mix',mixOn(),[[1,'Keep playing','Hala plays over it'],[0,'Pause it','Hala plays alone']])}
+  </section>`:''}`;
 document.addEventListener('click',e=>{
-  const t=e.target.closest('#v-profile [data-theme-pick]'),f=e.target.closest('#v-profile [data-sfx]');if(!t&&!f)return;
-  const b=t||f;
-  if(t){setTheme(t.dataset.themePick);track('theme_set',{theme:theme()})}else{setSfx(f.dataset.sfx==='1');track('sfx_set',{on:sfxOn()})}
-  b.parentNode.querySelectorAll('[role=radio]').forEach(x=>x.setAttribute('aria-checked',x===b));
+  const t=e.target.closest('#v-profile [data-theme-pick]'),f=e.target.closest('#v-profile [data-sfx]'),m=e.target.closest('#v-profile [data-mute]'),x=e.target.closest('#v-profile [data-mix]');if(!t&&!f&&!m&&!x)return;
+  const b=t||f||m||x;
+  if(t){setTheme(t.dataset.themePick);track('theme_set',{theme:theme()})}
+  else if(f){setSfx(f.dataset.sfx==='1');track('sfx_set',{on:sfxOn()})}
+  else if(m){setMuted(m.dataset.mute!=='1');track('mute_set',{muted:muted(),where:'settings'})}
+  else{setMix(x.dataset.mix==='1');track('mix_set',{on:mixOn()})}
+  b.parentNode.querySelectorAll('[role=radio]').forEach(y=>y.setAttribute('aria-checked',y===b));
 });
 const voiceSec=()=>{const[c,sx]=myVoice().split('-');
   return`<section class="psec"><h2>Voice</h2><p class="sub2">Who reads the Arabic to you, in the voice of your dialect’s country. Words typical of another country are read in that country’s voice.</p>

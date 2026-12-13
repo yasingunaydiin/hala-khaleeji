@@ -2,6 +2,7 @@
    lesson's state L (its band st, the match state mt, the built tiles). Used by lessons (runtime.js) and by the preview page
    units.html, so the preview always looks like the real lesson. */
 import {spk} from '../core/audio.js';
+import {muted} from '../core/prefs.js';
 import {sh} from '../core/util.js';
 import {FLAG} from '../data/art.js';
 import {VOICES} from '../data/voices.js';
@@ -18,7 +19,7 @@ const vName=v=>{const[c,s]=v.split('-');return VOICES[c][s]};
 const talkCard=q=>{const w=talkWho(q.talk.who);
   return`<p class="qp">Listen</p><div class="card pass talk"><h2>${q.title}</h2><p class="note">Listen to the whole conversation, then answer the questions. Open the words if you need them.</p>
   <button type="button" class="btn tplay" data-talkplay>${IC.spk}<span>Play the conversation</span></button>
-  <details class="twords"><summary>Show the words</summary>${q.talk.lines.map((l,i)=>`<button type="button" class="pl tl tl-${l.sp}" data-say="${l.ar}" data-v="${w[l.sp]}" data-tl="${i}"><b>${vName(w[l.sp])}</b><span class="ar" lang="ar" dir="rtl">${l.ar}</span><small>${l.tr}</small><em>${l.en}</em></button>`).join('')}
+  <details class="twords"${muted()?' open':''}><summary>Show the words</summary>${q.talk.lines.map((l,i)=>`<button type="button" class="pl tl tl-${l.sp}" data-say="${l.ar}" data-v="${w[l.sp]}" data-tl="${i}"><b>${vName(w[l.sp])}</b><span class="ar" lang="ar" dir="rtl">${l.ar}</span><small>${l.tr}</small><em>${l.en}</em></button>`).join('')}
   <button type="button" class="linkb entog" data-entog>Show English</button></details></div>`};
 /* one word (or phrase) in all six countries */
 const sixCard=c=>`<p class="qp">One ${Object.values(c.forms).some(f=>/\s/.test(f.ar))?'phrase':'word'}, six countries</p><div class="card six"><h2>“${c.en}”</h2>${GULF.map(k=>`<button type="button" class="sx" data-say="${c.forms[k].ar}" data-c="${k}"><svg class="fl" viewBox="0 0 30 20" aria-hidden="true">${FLAG[k]}</svg><span class="cn">${CN[k]}</span><span class="ar" lang="ar" dir="rtl">${c.forms[k].ar}</span><small>${c.forms[k].tr}</small></button>`).join('')}</div>`;

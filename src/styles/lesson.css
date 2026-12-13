@@ -223,3 +223,7 @@
 .exp a{color:var(--ink);text-underline-offset:3px}
 .card.excard{text-align:left;padding:34px 22px 16px}
 .card.excard h2{font-size:24px;margin-bottom:12px}
+/* all sound off (the speaker in the lesson bar, src/core/prefs.js): the play buttons fade, since they stay quiet */
+#mute[aria-pressed=true]{color:var(--red)}
+body.muted .spk,body.muted .tplay{opacity:.45}
+@media(max-width:400px){.lt{gap:8px}}

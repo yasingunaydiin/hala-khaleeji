@@ -3,6 +3,7 @@ import {livesOut,right as rightSfx,weave,wrong as wrongSfx} from '../core/sfx.js
 import {lvl,track} from '../core/analytics.js';
 import {say,sayList,spk,stopSay} from '../core/audio.js';
 import {$} from '../core/dom.js';
+import {muted,setMuted} from '../core/prefs.js';
 import {LMAX,bumpStreak,isDone,jumpUnits,lmOf,testOk} from '../core/progress.js';
 import {dueKeys,findRv,miss,rewoven} from '../core/review.js';
 import {LVBY,PASS} from '../data/levels.js';
@@ -56,6 +57,15 @@ let L=null;
 if(import.meta.env&&import.meta.env.DEV)window.__hala={get L(){return L}};
 const lb=$('#lb'),foot=$('#foot'),go=$('#go'),fb=$('#fb');
 $('#quit').innerHTML=IC.x;
+/* the speaker in the lesson bar: all sound on or off (also in Settings). Muting mid-lesson drops the
+   listening questions still to come, since they can't be answered without sound. */
+const muteBtn=()=>{const b=$('#mute'),m=muted();b.innerHTML=m?IC.mute:IC.spk;b.setAttribute('aria-pressed',m);b.setAttribute('aria-label',m?'Sound is off: turn it on':'Turn all sound off');b.title=m?'Sound off':'Sound on';document.body.classList.toggle('muted',m)};
+muteBtn();
+$('#mute').addEventListener('click',()=>{setMuted(!muted());track('mute_set',{muted:muted(),where:'lesson'})});
+document.addEventListener('hala:mute',()=>{
+  muteBtn();
+  if(L&&muted()){const before=L.qs.length;L.qs=L.qs.filter((q,i)=>i<=L.n||!q.lis);if(L.qs.length!==before)top()}
+});
 function startLesson(i,pr){
   closeSheet();
   const st=FLAT[i];

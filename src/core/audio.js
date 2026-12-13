@@ -2,6 +2,7 @@
 import {IC} from '../ui/icons.js';
 import {TC} from '../data/variants.js';
 import {DEFAULT_VOICE,okVoice} from '../data/voices.js';
+import {muted} from './prefs.js';
 
 /* audio: recorded clips in audio/<voice>/ (made by tools/make_audio.py); the device voice is only a fallback */
 const audioId=t=>{let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
@@ -55,11 +56,12 @@ const play=(t,c,v,my,done=()=>{})=>{
 const stopTTS=()=>{try{if(TTS&&(UTT||speechSynthesis.speaking)){speechSynthesis.cancel();UTT=null}}catch(e){}};
 /* say(text) plays a clip; c picks a country for text typical of several (the flags in "six countries").
    v plays one voice exactly (the profile's voice preview, the speakers in a conversation). */
-const say=(t,c,v)=>{if(!t)return;const my=++SAYN;stopTTS();play(t,c,v,my)};
+const say=(t,c,v)=>{if(!t||muted())return;const my=++SAYN;stopTTS();play(t,c,v,my)};
 /* a conversation: each line in its own voice, one after the other, with a short pause between.
    onLine(i) is called as line i starts, and with -1 at the end, so the page can show who is speaking. */
 const sayList=(lines,onLine=()=>{})=>{
   const my=++SAYN;stopTTS();let i=0;
+  if(muted()){onLine(-1);return}
   const one=()=>{
     if(my!==SAYN)return;
     if(i>=lines.length){onLine(-1);return}
@@ -70,6 +72,10 @@ const sayList=(lines,onLine=()=>{})=>{
 };
 const stopSay=()=>{SAYN++;stopTTS();try{AU&&AU.pause()}catch(e){}};
 const CANSAY=!!AU||TTS;
+/* muting stops whatever is playing */
+if(typeof document!=='undefined')document.addEventListener('hala:mute',()=>{if(muted())stopSay()});
+/* whether listening questions can be asked: there is a way to play sound and it isn't muted */
+const canHear=()=>CANSAY&&!muted();
 const spk=(t,c='')=>CANSAY?`<button class="spk ${c}" data-say="${t}" aria-label="Listen">${IC.spk}</button>`:'';
 
-export {CANSAY,myVoice,say,sayList,setVoice,spk,stopSay};
+export {CANSAY,canHear,myVoice,say,sayList,setVoice,spk,stopSay};

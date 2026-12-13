@@ -7,7 +7,7 @@
    right(): a correct answer: two plucked oud-like strings stepping up.
    wrong(): a wrong answer: two low plucked strings stepping down, a nudge rather than a buzzer.
    (sounds.html on the dev server compares other options.) */
-import {sfxOn} from './prefs.js';
+import {muted,sfxOn} from './prefs.js';
 
 let AC=null;
 const ctx=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}};
@@ -85,7 +85,7 @@ function twoStrings([h1,h2],gap,v,damp){
 const right=()=>twoStrings([392,523.3],.11,.6,.996);      /* G then C: up a fourth */
 const wrong=()=>twoStrings([196,164.8],.15,.7,.99);       /* low G then E: down, and it dies away sooner */
 
-/* each plays only while sound effects are on (Settings, src/core/prefs.js) */
-const when=f=>(...a)=>sfxOn()?f(...a):undefined;
+/* each plays only while sound effects are on and sound isn't muted (Settings, src/core/prefs.js) */
+const when=f=>(...a)=>sfxOn()&&!muted()?f(...a):undefined;
 const livesOutOn=when(livesOut),rightOn=when(right),weaveOn=when(weave),wrongOn=when(wrong);
 export {livesOutOn as livesOut,rightOn as right,weaveOn as weave,wrongOn as wrong};
