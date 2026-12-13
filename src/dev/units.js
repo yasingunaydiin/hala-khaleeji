@@ -31,7 +31,7 @@ const PRAISE='Mumtaaz!';
 function foot(q){
   if(q.y==='intro')return['','','Continue'];
   if(q.y==='match')return state==='q'?['','Tap a pair that belongs together.','Check']:['ok','<b>All pairs matched!</b>','Continue'];
-  if(state==='q')return['','','Check'];
+  if(state==='q')return['',q.lis?'<button type="button" class="linkb nolis" data-nolis>Can\'t listen now</button>':'','Check'];
   if(state==='ok')return['ok',`<b>${PRAISE}</b>${msaLine(q)}`,'Continue'];
   const ar=/[؀-ۿ]/.test(q.show);
   return['bad',`<b>Not quite</b>Correct answer: <span class="${ar?'ar':''}" style="font-size:${ar?'22px':'inherit'}">${q.show}</span>${msaLine(q)}`,'Continue'];

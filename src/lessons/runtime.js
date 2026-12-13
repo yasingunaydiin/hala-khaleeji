@@ -1,7 +1,7 @@
 /* Runs a lesson: shows each question, checks answers, lives, the end screen. */
 import {livesOut,right as rightSfx,weave,wrong as wrongSfx} from '../core/sfx.js';
 import {lvl,track} from '../core/analytics.js';
-import {say,sayList,spk,stopSay} from '../core/audio.js';
+import {lisOff,say,sayList,spk,stopSay} from '../core/audio.js';
 import {$} from '../core/dom.js';
 import {muted,setMuted} from '../core/prefs.js';
 import {LMAX,bumpStreak,isDone,jumpUnits,lmOf,testOk} from '../core/progress.js';
@@ -64,8 +64,17 @@ muteBtn();
 $('#mute').addEventListener('click',()=>{setMuted(!muted());track('mute_set',{muted:muted(),where:'lesson'})});
 document.addEventListener('hala:mute',()=>{
   muteBtn();
-  if(L&&muted()){const before=L.qs.length;L.qs=L.qs.filter((q,i)=>i<=L.n||!q.lis);if(L.qs.length!==before)top()}
+  if(L&&muted())dropLis();
 });
+/* takes out the listening questions still to come, and the one on screen if it isn't answered yet; no life is lost */
+function dropLis(){
+  const cur=L.qs[L.n],skip=L.state==='q'&&cur&&!!cur.lis,before=L.qs.length;
+  L.qs=L.qs.filter((q,i)=>i<L.n||(i===L.n&&!skip)||!q.lis);
+  if(skip){stopSay();if(L.n>=L.qs.length)finish();else show()}
+  else if(L.qs.length!==before)top();
+}
+/* "Can't listen now" under a listening question: skip them for this lesson and the next hour */
+foot.addEventListener('click',e=>{if(!L||!e.target.closest('[data-nolis]'))return;lisOff();track('listen_off',Object.assign(lvl(L.st),{question:L.n+1}));dropLis()});
 function startLesson(i,pr){
   closeSheet();
   const st=FLAT[i];
@@ -115,7 +124,7 @@ function show(){
   document.dispatchEvent(new Event('hala:question'));   /* report.js: shows "Reported ✓" on a question already reported */
   if(q.y==='intro'){L.state='next';setFoot('','',"Continue");if(q.it)say(q.it.ar)}
   else if(q.y==='match'){setFoot('','Tap a pair that belongs together.','Check',1)}
-  else{setFoot('','','Check',1);if(q.lis)setTimeout(()=>say(q.lis),250)}
+  else{setFoot('',q.lis?'<button type="button" class="linkb nolis" data-nolis>Can\'t listen now</button>':'','Check',1);if(q.lis)setTimeout(()=>say(q.lis),250)}
 }
 function draw(){lb.innerHTML=qHtml(L.qs[L.n],L)}
 const playTalk=t=>{const w=talkWho(t.who);
@@ -259,7 +268,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){$('#quit').click();return}
   const q=L.qs[L.n];
   if(L.state==='q'&&q&&q.y==='mcq'&&/^[1-4]$/.test(e.key)){const b=lb.querySelectorAll('.opt')[+e.key-1];b&&b.click();return}
-  if(e.key==='Enter'&&!go.disabled&&!e.target.closest('.lb button')){e.preventDefault();go.click()}
+  if(e.key==='Enter'&&!go.disabled&&!e.target.closest('.lb button,[data-nolis]')){e.preventDefault();go.click()}
 });
 
 export {L,closeLesson,finish,show,startDrill,startLesson,startTest};
