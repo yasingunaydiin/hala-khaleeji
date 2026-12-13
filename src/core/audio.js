@@ -74,8 +74,11 @@ const stopSay=()=>{SAYN++;stopTTS();try{AU&&AU.pause()}catch(e){}};
 const CANSAY=!!AU||TTS;
 /* muting stops whatever is playing */
 if(typeof document!=='undefined')document.addEventListener('hala:mute',()=>{if(muted())stopSay()});
-/* whether listening questions can be asked: there is a way to play sound and it isn't muted */
-const canHear=()=>CANSAY&&!muted();
+/* "Can't listen now" in a lesson: no listening questions for the next hour (kept in memory only) */
+let LISOFF=0;
+const lisOff=()=>{LISOFF=Date.now()+3600e3};
+/* whether listening questions can be asked: there is a way to play sound, it isn't muted and listening isn't paused */
+const canHear=()=>CANSAY&&!muted()&&Date.now()>LISOFF;
 const spk=(t,c='')=>CANSAY?`<button class="spk ${c}" data-say="${t}" aria-label="Listen">${IC.spk}</button>`:'';
 
-export {CANSAY,canHear,myVoice,say,sayList,setVoice,spk,stopSay};
+export {CANSAY,canHear,lisOff,myVoice,say,sayList,setVoice,spk,stopSay};

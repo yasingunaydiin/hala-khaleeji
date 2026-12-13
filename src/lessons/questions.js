@@ -20,7 +20,7 @@ function vq(it,st){
     {y:'mcq',p:m==='tr'?`Which one reads “${it.tr}”?`:`How do you say “${it.en}”?`,say:it.ar,opts:uniqOpts(it,pool,oA),ans:it.ar,show:it.ar}];
   if(canHear())q.push({y:'mcq',p:'Tap what you hear',lis:it.ar,opts:uniqOpts(it,pool,oA),ans:it.ar,show:it.ar});
   if(st.P&&toks(it.en).length>1){const t=toks(it.en),ex=sh([...new Set(pool.flatMap(x=>toks(x.en)))].filter(w=>!t.some(v=>v.toLowerCase()===w.toLowerCase()))).slice(0,3);
-    q.push({y:'build',p:'Translate this sentence',big:it.ar,ph:1,s:it.tr,say:it.ar,bank:sh([...t,...ex]),ans:t,show:it.en})}
+    q.push({y:'build',p:'Translate this sentence',big:it.ar,hint:'part',ph:1,s:it.tr,say:it.ar,bank:sh([...t,...ex]),ans:t,show:it.en})}
   if(st.P&&toks(it.ar).length>1){const t=toks(it.ar),ex=sh([...new Set(pool.flatMap(x=>toks(x.ar)))].filter(w=>!t.includes(w))).slice(0,3);
     q.push({y:'build',ar:1,p:`Write “${it.en}” in Arabic`,s:'Hint: '+it.tr,say:it.ar,bank:sh([...t,...ex]),ans:t,show:it.ar})}
   const ms=st.u&&st.u.shared?null:msaOf(it);
@@ -38,7 +38,7 @@ const askQs=st=>(st.ask||[]).map(a=>{const it=st.items.find(x=>x.ar===a.ans);if(
 const readQs=st=>(st.qs||[]).map(x=>({y:'mcq',p:x.p,big:x.msg||'',lat:!!x.msg,pass:st.read,talk:st.talk&&{lines:st.talk,who:st.who},opts:sh([x.ans,...x.wrong].map(t=>({k:t,a:t}))),ans:x.ans,show:x.ans}));
 /* fill the gap: pick the word (often a verb form) that completes the sentence; the whole sentence is spoken after */
 const gapHtml=s=>s.replace('___','<span class="gap" aria-label="blank">\u2003\u2003</span>');
-const fillQs=st=>(st.fill||[]).map(f=>({y:'mcq',p:'Fill the gap',big:gapHtml(f.s),bw:1,ph:1,s:`“${f.en}”`,say:f.full,
+const fillQs=st=>(st.fill||[]).map(f=>({y:'mcq',p:'Fill the gap',big:gapHtml(f.s),hint:1,bw:1,ph:1,s:`“${f.en}”`,say:f.full,
   opts:sh([f.ans,...f.wrong].map(a=>({k:a,a,ar:1,sm:a.length>6}))),ans:f.ans,show:f.full}));
 /* WhatsApp Arabic: the same word in Arabic script and typed in Latin letters (it.az) */
 function azQs(it,st){
