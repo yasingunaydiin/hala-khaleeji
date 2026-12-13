@@ -1,5 +1,5 @@
 /* Short vowel practice, harder at each of 5 levels. */
-import {CANSAY} from '../core/audio.js';
+import {canHear} from '../core/audio.js';
 import {sh} from '../core/util.js';
 import {HAR,HBY,HC,HW} from '../data/harakat.js';
 import {LBY} from '../data/letters.js';
@@ -21,11 +21,11 @@ function vowelQs(lv=0){
   const wlisQ=()=>{const ws=sh(HW);return{y:'mcq',p:'Tap the word you hear',lis:ws[0][0],opts:sh(ws.slice(0,C.opts)).map(w=>({k:w[0],a:w[0],ar:1,mute:1})),ans:ws[0][0],show:ws[0][0]}};
   if(C.intro)HAR.forEach(v=>qs.push({y:'intro',har:1,it:v}));
   let mid=[soundQ(),soundQ(),nameQ(),pickQ()];
-  if(CANSAY)mid.push(lisQ(),lisQ());
+  if(canHear())mid.push(lisQ(),lisQ());
   mid.push(nameQ(),soundQ(),pickQ());
   if(lv>=1)mid.push(wordQ(),soundQ());
-  if(lv>=2){mid.push(wordQ(),pickQ());if(CANSAY)mid.push(lisQ(),wlisQ())}
-  if(lv>=3){mid.push(wordQ(),wordQ());if(CANSAY)mid.push(wlisQ())}
+  if(lv>=2){mid.push(wordQ(),pickQ());if(canHear())mid.push(lisQ(),wlisQ())}
+  if(lv>=3){mid.push(wordQ(),wordQ());if(canHear())mid.push(wlisQ())}
   if(lv>=4){mid.push(soundQ(),wordQ(),pickQ())}
   if(lv>=2)mid=sh(mid);
   qs.push(...mid);

@@ -1,5 +1,5 @@
 /* Builds the questions for a course lesson. */
-import {CANSAY} from '../core/audio.js';
+import {canHear} from '../core/audio.js';
 import {sh} from '../core/util.js';
 import {LBY,LET,sndLabel} from '../data/letters.js';
 import {exOf} from '../data/explain.js';
@@ -18,7 +18,7 @@ function vq(it,st){
   const q=[
     {y:'mcq',p:m==='tr'?'How do you read this?':'What does this mean?',big:it.ar,bw:1,ph:long,say:it.ar,opts:uniqOpts(it,pool,oM),ans:it[m],show:it[m]},
     {y:'mcq',p:m==='tr'?`Which one reads “${it.tr}”?`:`How do you say “${it.en}”?`,say:it.ar,opts:uniqOpts(it,pool,oA),ans:it.ar,show:it.ar}];
-  if(CANSAY)q.push({y:'mcq',p:'Tap what you hear',lis:it.ar,opts:uniqOpts(it,pool,oA),ans:it.ar,show:it.ar});
+  if(canHear())q.push({y:'mcq',p:'Tap what you hear',lis:it.ar,opts:uniqOpts(it,pool,oA),ans:it.ar,show:it.ar});
   if(st.P&&toks(it.en).length>1){const t=toks(it.en),ex=sh([...new Set(pool.flatMap(x=>toks(x.en)))].filter(w=>!t.some(v=>v.toLowerCase()===w.toLowerCase()))).slice(0,3);
     q.push({y:'build',p:'Translate this sentence',big:it.ar,ph:1,s:it.tr,say:it.ar,bank:sh([...t,...ex]),ans:t,show:it.en})}
   if(st.P&&toks(it.ar).length>1){const t=toks(it.ar),ex=sh([...new Set(pool.flatMap(x=>toks(x.ar)))].filter(w=>!t.includes(w))).slice(0,3);
@@ -47,7 +47,7 @@ function azQs(it,st){
     {y:'mcq',p:'What does this message say?',big:it.az,lat:1,opts:uniqOpts(it,pool,x=>({k:x.en,a:x.en})),ans:it.en,show:it.en},
     {y:'mcq',p:'Which Arabic matches this message?',big:it.az,lat:1,say:it.ar,opts:uniqOpts(it,pool,x=>({k:x.ar,a:x.ar,ar:1,sm:x.ar.length>6})),ans:it.ar,show:it.ar},
     {y:'mcq',p:'How would you type this in a message?',big:it.ar,bw:1,ph:it.ar.length>6,say:it.ar,opts:uniqOpts(it,pool,oZ),ans:it.az,show:it.az}];
-  if(CANSAY)q.push({y:'mcq',p:'Which message says what you hear?',lis:it.ar,opts:uniqOpts(it,pool,oZ),ans:it.az,show:it.az});
+  if(canHear())q.push({y:'mcq',p:'Which message says what you hear?',lis:it.ar,opts:uniqOpts(it,pool,oZ),ans:it.az,show:it.az});
   q.forEach(x=>{x.rk=st.id+'~'+it.ar});
   return q;
 }
@@ -78,7 +78,7 @@ function lessonQs(st,pr){
     out.push({y:'match',pairs:sixPairs(st)});
     return out;
   }
-  const qf=isL?l=>[qName(l),qSound(l),qWord(l),...(CANSAY?[qLisL(l)]:[])]:it=>st.m==='az'?azQs(it,st):vq(it,st);
+  const qf=isL?l=>[qName(l),qSound(l),qWord(l),...(canHear()?[qLisL(l)]:[])]:it=>st.m==='az'?azQs(it,st):vq(it,st);
   if(st.rev){const ls=sh(LET);return[...ls.slice(0,12).map(l=>sh(qf(l))[0]),{y:'match',pairs:ls.slice(12,17).map(l=>[l.ar,l.nm])}]}
   /* a reading band starts with the passage and the questions about it; a listening band with the conversation */
   if(st.read){out.push({y:'intro',pass:st.read,title:st.n},...readQs(st))}

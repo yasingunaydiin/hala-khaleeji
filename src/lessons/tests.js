@@ -1,12 +1,12 @@
 /* Unit tests and "Jump here?" tests: a mix of questions from every band in the units covered,
    with no new-word cards, no hints and no second tries. */
-import {CANSAY} from '../core/audio.js';
+import {canHear} from '../core/audio.js';
 import {sh} from '../core/util.js';
 import {LBY,LET} from '../data/letters.js';
 import {bandQs as allQs,qLisL,qName,qSound,qWord} from './questions.js';
 
 const bandQs=st=>{
-  if(st.k==='L'){const ls=st.rev?sh(LET).slice(0,8):[...st.L].map(c=>LBY[c]);return ls.flatMap(l=>[qName(l),qSound(l),qWord(l),...(CANSAY?[qLisL(l)]:[])])}
+  if(st.k==='L'){const ls=st.rev?sh(LET).slice(0,8):[...st.L].map(c=>LBY[c]);return ls.flatMap(l=>[qName(l),qSound(l),qWord(l),...(canHear()?[qLisL(l)]:[])])}
   return allQs(st);
 };
 /* n questions spread evenly over the bands, then one matching round */

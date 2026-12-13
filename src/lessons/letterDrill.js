@@ -1,5 +1,5 @@
 /* Letter practice: one letter against its look-alikes, harder at each of 5 levels. */
-import {CANSAY} from '../core/audio.js';
+import {canHear} from '../core/audio.js';
 import {sh} from '../core/util.js';
 import {LBY,LET,NJ,forms} from '../data/letters.js';
 import {FLAT} from '../data/units.js';
@@ -36,7 +36,7 @@ function drillQs(c,lv=0){
   const fin=[nj?3:1,...(nj?[]:[2,3])];          /* the shapes this letter has besides "alone" */
   let mid=[];
   mid.push(find(`Find ${l.nm}`,'Look closely at the dots and the shape.'),name());
-  if(CANSAY)mid.push(lis());
+  if(canHear())mid.push(lis());
   mid.push(formQ(fin[0]));
   if(lv>=1)fin.slice(1).forEach(i=>mid.push(formQ(i)));
   mid.push(whichQ(nj?3:2));
@@ -45,7 +45,7 @@ function drillQs(c,lv=0){
   mid.push(startQ());
   const nh=lv>=3?3:2;for(let i=0;i<nh;i++)if(yes[i])mid.push(hasQ(yes[i]));
   mid.push(find(`Find ${l.nm} again`,'Same letter, new neighbours.'));
-  if(CANSAY){mid.push(lis());if(lv>=2)mid.push(lis())}
+  if(canHear()){mid.push(lis());if(lv>=2)mid.push(lis())}
   if(lv>=4){mid.push(name());if(yes[3])mid.push(hasQ(yes[3]))}
   /* from level 3 the order is mixed, so you cannot predict what comes next */
   if(lv>=2)mid=sh(mid);
