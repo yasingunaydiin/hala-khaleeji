@@ -215,7 +215,50 @@ Your karak has been sitting for an hour. Now it is…;بارد`)}]},
   ask:S(`It is 48°C in August. The sun is…;يحرق
 You walked to the shop in July. Now you are…;عرقان
 A desert night in January. You are…;بردان
-A pleasant winter afternoon. The weather is…;دافي`)}]}
+A pleasant winter afternoon. The weather is…;دافي`)}]},
+
+/* a side trip (free): added after learners had progress in A1, so it opens at any time and never blocks the next unit or level */
+{t:'Small talk',ar:'سوالف',c:'#2f6f4f',sc:'qa',free:1,tip:'Gulf conversations take their time. Before getting to the point, people ask after your news, your family and your health, often more than once, and a goodbye can take a few rounds too. These short phrases keep a chat going; you can open these bands any time, in any order.',st:[
+ {n:'Catching up',P:1,g:'أخبار',items:V(`شخبارك؟;sh-akhbaarak?;What is your news;the everyday “how’s it going?”
+ماكو شي جديد;maaku shay jideed;Nothing new;
+كل شي تمام;kil shay tamaam;Everything is fine;
+من زمان ما شفتك;min zamaan ma shiftak;Long time no see;
+اشتقنا لك;ishtagnaa lak;We missed you;
+الحمد لله على السلامة;il-ḥamdu lillaah ʿala s-salaama;Welcome back;to someone back from a trip or from being ill`),
+  chat:C(`من زمان ما شفتك;min zamaan ma shiftak;Long time no see!;اشتقنا لك;ishtagnaa lak
+شخبارك؟;sh-akhbaarak?;What’s your news?;كل شي تمام;kil shay tamaam
+شنو الجديد؟;shino il-jideed?;What’s new?;ماكو شي جديد;maaku shay jideed
+رجعت من السفر أمس;rjaʿt min is-safar ams;I got back from my trip yesterday;الحمد لله على السلامة;il-ḥamdu lillaah ʿala s-salaama`)},
+ {n:'About you',P:1,g:'انت',items:V(`انت من هني؟;inta min hini?;Are you from here;
+وين تشتغل؟;wain tishtighil?;Where do you work;
+ساكن قريب؟;saakin gareeb?;Do you live nearby;
+متزوج؟;mitzawwij?;Are you married;to a woman: mitzawwja?
+عندك عيال؟;ʿindak ʿyaal?;Do you have children;
+من متى انت هني؟;min mita inta hini?;How long have you been here;`),
+  ask:S(`You meet someone at a wedding and wonder if they are local. You ask…;انت من هني؟
+Your new neighbour mentions their office. You ask…;وين تشتغل؟
+You keep seeing the same man at your local bakery. You ask…;ساكن قريب؟
+Your colleague just moved to the Gulf. You ask how long ago:;من متى انت هني؟`)},
+ {n:'Keeping it going',P:1,g:'صج',items:V(`صج؟;ṣij?;Really;
+لا تقول!;la tgool!;No way;literally “don’t say!”
+زين سويت;zain sawwait;Good for you;literally “you did well”
+يا حليلك;ya ḥaleelak;Aww, how sweet;said warmly to someone, often a child
+الله كريم;allah kareem;It will work out;literally “God is generous”, when things are hard
+أكيد;akeed;Of course;`),
+  ask:S(`Your friend says they met a famous footballer at the mall. You say…;لا تقول!
+Your friend says they finally quit smoking. You say…;زين سويت
+A little boy proudly shows you his drawing. You say…;يا حليلك
+Your friend is worried because business is slow this month. You say…;الله كريم
+Someone asks if you would like to join them for dinner. You say…;أكيد`)},
+ {n:'Wrapping up',P:1,g:'يلا',items:V(`يلا، أخليك;yalla, akhalleek;Okay, I will let you go;a polite way to end a chat
+نشوفك على خير;nshoofak ʿala khair;See you soon;
+سلم لي على الأهل;sallim li ʿala l-ahal;Say hi to the family;
+يوصل;yooṣal;I will pass it on;the reply to sallim li, literally “it will arrive”
+لا تطول علينا;la tṭawwil ʿalaina;Don’t be a stranger;literally “don’t stay away from us long”
+الله وياك;allah wiyyaak;Take care;literally “God be with you”`),
+  chat:C(`سلم لي على الأهل;sallim li ʿala l-ahal;Say hi to the family;يوصل;yooṣal
+يلا، أخليك;yalla, akhalleek;Okay, I’ll let you go;الله وياك;allah wiyyaak
+لا تطول علينا;la tṭawwil ʿalaina;Don’t be a stranger;نشوفك على خير;nshoofak ʿala khair`)}]}
 ];
 A1.forEach(u=>{u.lv='A1'});
 

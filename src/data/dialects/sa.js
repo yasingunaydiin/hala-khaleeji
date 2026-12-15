@@ -93,6 +93,13 @@ const SA=D(`
 شلون الأهل؟;كيف الأهل؟;kaif il-ahal?
 شلون كانت الطلعة؟;كيف كانت الطلعة؟;kaif kaanat iṭ-ṭalʿa?
 شلونك الحين؟;كيفك الحين؟;kaifak il-ḥeen?
+شخبارك؟;وش أخبارك؟;wesh akhbaarak?
+ماكو شي جديد;ما فيه شي جديد;ma fee shay jideed
+شنو الجديد؟;وش الجديد؟;wesh il-jideed?
+انت من هني؟;انت من هنا؟;inta min hina?
+من متى انت هني؟;من متى انت هنا؟;min mita inta hina?
+صج؟;صدق؟;ṣidg?
+الله وياك;الله معك;allah maʿak
 `);
 
 export {SA};

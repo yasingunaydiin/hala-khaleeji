@@ -57,7 +57,7 @@ ${feature(2,'From your very first letter','Start with the 28 letters and the sha
 ${feature(3,'Your level, your pace',`Climb from A0 to C2 at your own speed. Every unit ends with a short test, and if you already know some Arabic, jump ahead to where you belong.`,
   `<div class="hl-steps" aria-hidden="true">${LEVELS.map((l,i)=>`<div class="hl-st${i?'':' on'}" style="--h:${28+i*(72/(lv-1))}%"><b>${l.id}</b></div>`).join('')}<span class="hl-here">You start here</span></div>`)}
 <section class="hl-end"><div class="sadu"></div><div class="hl-endin"><p class="ar" lang="ar" dir="rtl">يلا!</p><h2>Your first lesson takes five minutes</h2>${cta('end')}</div></section>
-<footer class="hl-foot">© Hala · Khaleeji Arabic${cookieLink()}</footer>`;
+<footer class="hl-foot">© Hala · Khaleeji Arabic · <a class="hl-ig" href="https://www.instagram.com/learnkhaleeji/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a>${cookieLink()}</footer>`;
 }
 
 /* Get started: everyone makes an account before the first lesson */

@@ -1,0 +1,10 @@
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;overflow:hidden}
+body{background:#1d1512;color:#f3eae0;font-family:"Readex Pro",sans-serif;position:relative}
+.ar{font-family:"Noto Naskh Arabic",serif;direction:rtl}
+.sadu{position:fixed;z-index:5;left:0;width:1080px;height:44px}
+.sadu.t{top:0}.sadu.b{bottom:0}
+.wrap{position:absolute;inset:44px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 90px;text-align:center}
+.url{font-weight:700;color:#e9a21b;font-size:36px}
+.foot{position:absolute;bottom:84px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:18px}
+.foot img{width:64px;height:64px;border-radius:16px}

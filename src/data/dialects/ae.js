@@ -51,6 +51,10 @@ const AE=D(`
 عشان چذي;عشان چي;ʿashaan chee
 عشان چذي البحارة ما يردون على أحد في الليل;عشان چي البحارة ما يردون على أحد في الليل;ʿashaan chee il-baḥḥaara ma yraddoon ʿala aḥad fil-lail
 ماكو;ما في;ma fee
+شخبارك؟;شو أخبارك؟;shu akhbaarak?
+ماكو شي جديد;ما في شي جديد;ma fee shay jideed
+شنو الجديد؟;شو الجديد؟;shu il-jideed?
+صج؟;صدق؟;ṣidg?
 `);
 
 export {AE};

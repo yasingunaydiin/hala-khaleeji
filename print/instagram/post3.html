@@ -1,0 +1,53 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Amiri:wght@700&display=swap">
+<style>
+/* Festival red look, matching print/business-cards/festival/festival-red */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;overflow:hidden}
+body{background:#e5362b;color:#fff7ef;font-family:"Readex Pro",sans-serif;position:relative}
+#art{position:absolute;left:0;top:0}
+.wrap{position:absolute;top:300px;left:90px;right:90px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.title{display:flex;align-items:center;gap:30px}
+.dot{width:26px;height:26px;border-radius:50%;background:#fff7ef}
+h1{font-family:"Fraunces",serif;font-weight:800;font-size:70px;line-height:1.08}
+.sub{font-size:30px;color:#ffd9cf;margin-top:14px;font-weight:600;letter-spacing:4px;text-transform:uppercase}
+ol{list-style:none;width:100%;margin-top:40px;display:flex;flex-direction:column;gap:16px}
+li{display:flex;align-items:center;background:#fff7ef;color:#2b1a12;border-radius:26px;padding:10px 40px}
+li .ar{font-family:"Amiri",serif;font-weight:700;font-size:64px;line-height:1.45;color:#c4271e;min-width:320px;text-align:right;direction:rtl}
+li .t{flex:1;text-align:left}
+li .tr{font-family:"Fraunces",serif;font-size:42px;font-weight:800;color:#2b1a12}
+li .en{font-size:28px;color:#7d7873;margin-top:2px}
+.url{font-family:"Fraunces",serif;font-size:44px;font-weight:700;margin-top:38px}
+</style></head><body>
+<svg id="art" width="1080" height="290" viewBox="0 0 1080 290"></svg>
+<div class="wrap">
+<div class="title"><span class="dot"></span><h1>5 words you’ll hear<br>every day in the Gulf</h1><span class="dot"></span></div>
+<div class="sub">Save this</div>
+<ol>
+<li><div class="t"><div class="tr">hala</div><div class="en">hi, welcome</div></div><div class="ar">هلا</div></li>
+<li><div class="t"><div class="tr">zain</div><div class="en">good, okay</div></div><div class="ar">زين</div></li>
+<li><div class="t"><div class="tr">waayid</div><div class="en">very, a lot</div></div><div class="ar">وايد</div></li>
+<li><div class="t"><div class="tr">mashkoor</div><div class="en">thanks</div></div><div class="ar">مشكور</div></li>
+<li><div class="t"><div class="tr">inshallah</div><div class="en">God willing</div></div><div class="ar">إن شاء الله</div></li>
+</ol>
+<div class="url">learnkhaleeji.com</div>
+</div>
+<script>
+// the festival card's shape grid (triangles, squares, stars, hexagons, dots, arches) in cream and greys
+const cols=['#f4efe8','#cfc8bf','#a39d96','#e8e2da','#7d7873'];
+const P=(pts,f)=>`<polygon points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="${f}"/>`;
+const ng=(x,y,r,n,f,a0=0)=>P([...Array(n)].map((_,k)=>[x+r*Math.cos(a0+2*Math.PI*k/n),y+r*Math.sin(a0+2*Math.PI*k/n)]),f);
+const sh={tri:(x,y,r,f)=>P([[x,y-r],[x+r,y+r*.8],[x-r,y+r*.8]],f),
+ tri2:(x,y,r,f)=>P([[x,y+r],[x+r,y-r*.8],[x-r,y-r*.8]],f),
+ star:(x,y,r,f)=>ng(x,y,r*.9,4,f)+ng(x,y,r*.9,4,f,Math.PI/4),
+ hex:(x,y,r,f)=>ng(x,y,r,6,f,Math.PI/6),
+ dot:(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r*.9}" fill="${f}"/>`,
+ sq:(x,y,r,f)=>`<rect x="${x-r*.8}" y="${y-r*.8}" width="${r*1.6}" height="${r*1.6}" fill="${f}"/>`,
+ arch:(x,y,r,f)=>`<path d="M${x-r*.8},${y+r*.9} L${x-r*.8},${y-r*.1} A${r*.8},${r*.8} 0 0 1 ${x+r*.8},${y-r*.1} L${x+r*.8},${y+r*.9}Z" fill="${f}"/>`};
+const rows=[['tri','sq','tri','star','tri','sq','tri','star','tri'],
+            ['dot','hex','star','hex','dot','hex','star','hex','dot'],
+            ['star','tri','arch','tri2','star','arch','tri2','tri','star']];
+let s='';const r=38,gx=112,x0=540-4*gx;
+rows.forEach((row,j)=>row.forEach((k,i)=>{s+=sh[k](x0+i*gx,62+j*88,r,cols[(i*2+j*3)%5]);}));
+document.getElementById('art').innerHTML=s;
+</script></body></html>

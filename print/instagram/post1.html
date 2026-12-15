@@ -1,0 +1,40 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=Rakkas&family=Noto+Naskh+Arabic:wght@700&display=swap">
+<style>
+/* Bold Sadu look, matching print/business-cards/bold/bold-sadu */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;overflow:hidden}
+body{background:#f3e6cf;color:#2b1a12;font-family:"Readex Pro",sans-serif;position:relative}
+#art{position:absolute;inset:0}
+.wrap{position:absolute;top:0;bottom:0;left:110px;right:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.hero{font-family:"Rakkas",serif;font-size:430px;line-height:1;color:#a3201b;direction:rtl;margin-top:-40px}
+.ars{font-family:"Noto Naskh Arabic",serif;direction:rtl;font-size:60px;font-weight:700;margin-top:10px}
+h1{font-size:64px;font-weight:700;margin-top:6px}
+p{font-size:34px;color:#6b4a3a;line-height:1.45;margin-top:34px}
+.flags{font-size:30px;font-weight:600;margin-top:36px}
+.flags span{color:#a3201b}
+.url{font-size:46px;font-weight:700;color:#a3201b;margin-top:44px}
+.logo{width:96px;height:96px;border-radius:24px;margin-top:40px}
+</style></head><body>
+<svg id="art" width="1080" height="1350" viewBox="0 0 1080 1350"></svg>
+<div class="wrap">
+<div class="hero">هلا</div>
+<div class="ars">تعلّم اللهجة الخليجية مجاناً</div>
+<h1>Learn Gulf Arabic, free</h1>
+<p>Short lessons with real Gulf voices,<br>from the alphabet to everyday Khaleeji.</p>
+<div class="flags">Kuwait <span>·</span> Bahrain <span>·</span> Qatar <span>·</span> UAE <span>·</span> Oman <span>·</span> Saudi</div>
+<div class="url">learnkhaleeji.com</div>
+</div>
+<script>
+// woven Sadu bands down both sides, same drawing as side_sadu() in make_bold.py, scaled up
+const W=1080,H=1350,bw=78,step=52,[a,b,c]=['#2b1a12','#a3201b','#f3e6cf'];
+let s='';
+for(const x0 of [0,W-bw]){
+  s+=`<rect x="${x0}" y="0" width="${bw}" height="${H}" fill="${a}"/>`;
+  const m=x0+bw/2,hw=(bw-20)/2;
+  for(let i=-1;i<H/step+2;i++){const cy=i*step+step/2;
+    s+=`<polygon points="${m},${cy-step/2} ${m+hw},${cy} ${m},${cy+step/2} ${m-hw},${cy}" fill="${b}"/>`;
+    s+=`<polygon points="${m},${cy-step/5} ${m+hw*.4},${cy} ${m},${cy+step/5} ${m-hw*.4},${cy}" fill="${c}"/>`;}
+}
+document.getElementById('art').innerHTML=s;
+</script></body></html>

@@ -135,7 +135,7 @@ ${feature(true, 'Weave your way to fluency', `<p>Choose ${esc(full)} and every l
 ${feature(false, 'Six dialects, one app', `<p>${esc(nm)} is one of the six dialects of Gulf Arabic, also called Khaleeji or Khaliji. Want to understand the rest of the Gulf too? Switch dialect any time, and your progress in each one is kept.</p>`,
   `<ul class="pg-dl">${ORDER.filter(k => k !== d).map(k => `<li><a href="/${D[k].slug}/">${flagSvg(C, k, 'pg-fl')}<b>${esc(D[k].full || D[k].nm)}</b></a></li>`).join('')}</ul>`)}
 <section class="hl-end"><div class="sadu"></div><div class="hl-endin"><p class="ar" lang="ar" dir="rtl">يلا!</p><h2>Your first ${esc(nm)} lesson takes five minutes</h2><div class="hl-cta"><a class="btn" href="${go}">Start learning ${esc(nm)}</a></div></div></section>
-<footer class="hl-foot"><a href="/">Hala</a> · learn Gulf Arabic (Khaleeji) for free</footer>
+<footer class="hl-foot"><a href="/">Hala</a> · learn Gulf Arabic (Khaleeji) for free · <a class="hl-ig" href="https://www.instagram.com/learnkhaleeji/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a></footer>
 </main>
 <script>document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(b)new Audio(b.dataset.a).play().catch(function(){})})</script>
 </body>

@@ -31,6 +31,7 @@ const QA=D(`
 أم الدويس امرأة حلوة وايد;أم الدويس امرأة حلوة واجد;umm id-duwais imraa ḥilwa waajid
 في الصيف الظهر وايد حار;في الصيف الظهر واجد حار;fiṣ-ṣaif iḍ-ḍuhur waajid ḥaarr
 ماكو;ما في;ma fee
+ماكو شي جديد;ما في شي جديد;ma fee shay jideed
 `);
 
 export {QA};

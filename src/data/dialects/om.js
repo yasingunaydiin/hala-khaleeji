@@ -96,6 +96,13 @@ const OM=D(`
 عندك دقيقة؟;عندك دقيقة؟;ʿindak dageega?;ʿindish to a woman
 سلامتك;سلامتك;salaamtak;to a man, salaamtish to a woman
 الله يوفقك;الله يوفقك;allah ywaffgak;to a man, ywaffgish to a woman
+شخبارك؟;مو أخبارك؟;mu akhbaarak?
+ماكو شي جديد;ما شي جديد;ma shay jideed
+شنو الجديد؟;مو الجديد؟;mu il-jideed?
+انت من هني؟;انت من هنا؟;inta min hina?
+من متى انت هني؟;من متى انت هنا؟;min mita inta hina?
+صج؟;صدق؟;ṣidg?
+الله وياك;الله معك;allah maʿak
 `);
 
 export {OM};
