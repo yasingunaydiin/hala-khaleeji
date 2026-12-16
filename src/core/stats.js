@@ -70,4 +70,8 @@ function joinTally(made,n=14){
 }
 const wantTally=lists=>{const c={};lists.forEach(lv=>(lv||[]).forEach(l=>{c[l]=(c[l]||0)+1}));return c};
 
-export {askTally,joinTally,learnerStats,wantTally};
+/* where learners come from: visits from each tagged link (visits/{id}) and the accounts made in such a visit (joined/{uid}.src), most visits first */
+const sourceTally=(visits,signups)=>{const v=new Map(tally(visits)),j=new Map(tally(signups));
+  return[...new Set([...v.keys(),...j.keys()])].map(k=>({src:k,visits:v.get(k)||0,signups:j.get(k)||0})).sort((a,b)=>b.visits-a.visits||b.signups-a.signups)};
+
+export {askTally,joinTally,learnerStats,sourceTally,wantTally};
