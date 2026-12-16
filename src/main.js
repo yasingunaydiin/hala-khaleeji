@@ -13,6 +13,8 @@ import './styles/cookies.css';
 import './styles/circle.css';
 import './styles/milestone.css';
 
+// first, before dialAsk.js tidies the address: where this visit came from
+import './account/sources.js';
 import {KEY, blank, readLocal, setS} from './core/store.js';
 import {render} from './ui/router.js';
 import {startAuth} from './account/session.js';

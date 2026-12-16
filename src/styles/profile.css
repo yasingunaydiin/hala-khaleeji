@@ -137,6 +137,12 @@
 .ajoin i{display:block;width:100%;min-height:2px;border-radius:3px 3px 0 0;background:var(--gold)}
 .ajoin b{font-size:12px;line-height:1}
 .ajoin small{font-size:11px;color:var(--mut);white-space:nowrap}
+/* where learners come from: source, visits, sign-ups */
+.asrc{display:grid;gap:6px;margin-top:8px}
+.asrc div{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;align-items:center;gap:10px;font-size:14px}
+.asrc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.asrc b,.asrc small{text-align:end}
+.asrc small{color:var(--mut);font-size:12px}
 .arows{display:grid;gap:6px;margin-top:8px}
 .arows div{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 34px;align-items:center;gap:10px;font-size:14px}
 .arows span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

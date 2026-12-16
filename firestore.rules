@@ -101,14 +101,23 @@ service cloud.firestore {
             && request.resource.data.app.hasOnly(['ios', 'android'])))
         && request.resource.data.at == request.time;
     }
-    // When each learner made their account (src/account/joined.js): written once by the learner, never changed;
+    // When each learner made their account (src/account/joined.js), and the link they came from, if any (src): written once by the learner, never changed;
     // each learner can read their own (to see it is there); only the admin can read them all, for the "new learners" counts.
     match /joined/{uid} {
       allow read: if request.auth != null && (request.auth.uid == uid || request.auth.uid == 'IsOW7gxWOzbLwftw9asEIxqu5h22');
       allow delete: if request.auth != null && request.auth.uid == uid;
       allow create: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['made', 'at'])
+        && request.resource.data.keys().hasOnly(['made', 'at', 'src'])
         && request.resource.data.made is int
+        && (!('src' in request.resource.data) || (request.resource.data.src is string && request.resource.data.src.size() <= 60))
+        && request.resource.data.at == request.time;
+    }
+    // Visits that came from a tagged link, like the QR on the printed cards (src/account/sources.js): {src, at}, nothing about who.
+    // Anyone can add one, nobody can change one, and only the admin can read them, for "Where learners come from".
+    match /visits/{id} {
+      allow read, delete: if request.auth != null && request.auth.uid == 'IsOW7gxWOzbLwftw9asEIxqu5h22';
+      allow create: if request.resource.data.keys().hasOnly(['src', 'at'])
+        && request.resource.data.src is string && request.resource.data.src.size() > 0 && request.resource.data.src.size() <= 60
         && request.resource.data.at == request.time;
     }
     // The learner milestone (src/account/milestones.js): anyone can read it, for the "Achievement unlocked" card;

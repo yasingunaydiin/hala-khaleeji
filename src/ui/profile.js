@@ -7,7 +7,8 @@ import {adminData,adminReports,reportDone} from '../account/admin.js';
 import {noteMilestone} from '../account/milestones.js';
 import {noteFixed} from '../account/fixed.js';
 import {isAdmin} from '../account/wants.js';
-import {askTally,joinTally,learnerStats,wantTally} from '../core/stats.js';
+import {askTally,joinTally,learnerStats,sourceTally,wantTally} from '../core/stats.js';
+import {sourceName} from '../account/sources.js';
 import {myApps,setApp} from '../account/asks.js';
 import {renderCircle} from './circle.js';
 import {cookieRow} from './cookies.js';
@@ -240,11 +241,11 @@ let ADM=null;
 async function adminBox(fresh){
   const el=()=>document.getElementById('p-adm');
   if(fresh||!ADM){
-    try{const d=await adminData();ADM={T:learnerStats(d.states),W:wantTally(d.votes),A:askTally(d.asks),J:joinTally(d.made)};noteMilestone(ADM.T.n).catch(()=>{})}
+    try{const d=await adminData();ADM={T:learnerStats(d.states),W:wantTally(d.votes),A:askTally(d.asks),J:joinTally(d.made),O:sourceTally(d.visits,d.signups)};noteMilestone(ADM.T.n).catch(()=>{})}
     catch(e){const x=el();if(x)x.innerHTML='<p class="meta">Couldn’t load the totals. Check that the latest firestore.rules are published.</p>';return}
   }
   const x=el();if(!x)return;
-  const{T,W,A,J}=ADM,pc=n=>T.n?Math.round(n/T.n*100):0;
+  const{T,W,A,J,O}=ADM,pc=n=>T.n?Math.round(n/T.n*100):0;
   const tile=(n,l,sub='')=>`<div><b>${n}</b><small>${l}${sub?`<br>${sub}`:''}</small></div>`;
   const bar=(n,of)=>`<span class="abar"><i style="width:${of?Math.max(2,n/of*100):0}%"></i></span>`;
   const top=Math.max(1,...T.furthest.map(f=>f.n));
@@ -257,6 +258,8 @@ async function adminBox(fresh){
     <h3>New learners</h3><p class="meta">Accounts made each day, the last two weeks. Yesterday +${J.yesterday} · last 30 days +${J.month}.</p>
     <div class="ajoin">${J.days.map((x,i)=>{const top=Math.max(1,...J.days.map(y=>y.n)),dt=new Date(x.d);
       return`<div title="${dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}: ${x.n}"><b>${x.n||''}</b><i style="height:calc((100% - 32px) * ${x.n/top})"></i><small>${i===J.days.length-1?'Today':dt.toLocaleDateString('en-GB',{day:'numeric'})}</small></div>`}).join('')}</div>
+    <h3>Where learners come from</h3><p class="meta">Visits from a tagged link, like the QR on the printed cards, and the accounts made in that visit. Counted by Hala itself, so people who decline cookies count too; counted from when this was added.</p>
+    <div class="asrc">${O.length?`<div class="ash"><span></span><small>Visits</small><small>Sign-ups</small></div>${O.map(o=>`<div><span>${esc(sourceName(o.src))}</span><b>${o.visits}</b><b>${o.signups}</b></div>`).join('')}`:'<p class="meta">Nobody has come from a tagged link yet.</p>'}</div>
     <h3>Where learners are</h3><p class="meta">Each learner’s furthest finished band, by unit.</p>
     <div class="arows">${T.furthest.map(f=>`<div><span>${f.lv?f.lv+' · ':''}${f.t}</span>${bar(f.n,top)}<b>${f.n}</b></div>`).join('')||'<p class="meta">Nobody has finished a band yet.</p>'}</div>
     <h3>Units</h3><p class="meta">Started, wove every band, passed the test. Open a unit to see each band.</p>
