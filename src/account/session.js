@@ -24,8 +24,11 @@ const progDoc=()=>db.collection('progress').doc(ME.uid);
 /* the dialect choice and each dialect's progress are also kept in dialects/{uid}: an older copy of the app,
    still open somewhere, saves progress/{uid} without them, but never touches this one */
 const dialDoc=()=>db.collection('dialects').doc(ME.uid);
+/* the uid whose cloud copy has been merged into S. Until it is, nothing is sent: S may still be only this
+   device's copy, and sending it would overwrite progress made on another device */
+let cloudIn='';
 function cloudSave(){
-  if(!db||!ME||deleting)return;
+  if(!db||!ME||deleting||cloudIn!==ME.uid)return;
   clearTimeout(cloudT);syncState='saving';
   cloudT=setTimeout(async()=>{
     try{await progDoc().set({state:JSON.parse(JSON.stringify(S)),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});syncState='saved'}
@@ -38,25 +41,28 @@ function cloudSave(){
   },700);
 }
 async function onUser(u){
-  ME=u;setLKey(KEY+':'+u.uid);flushAsks(u.uid).catch(()=>{});noteHome(u.uid);noteJoined(u);checkThanks(u.uid);try{localStorage.setItem(HKEY,'1')}catch(e){}
-  let st=merge(readLocal(LKEY),null);
-  const guest=readLocal(KEY);
+  ME=u;cloudIn='';setLKey(KEY+':'+u.uid);flushAsks(u.uid).catch(()=>{});noteHome(u.uid);noteJoined(u);checkThanks(u.uid);try{localStorage.setItem(HKEY,'1')}catch(e){}
+  const mine=readLocal(LKEY),guest=readLocal(KEY);
+  let st=merge(mine,null);
   if(guest){st=merge(st,guest)}
-  try{
-    const snap=await progDoc().get();
-    if(snap.exists){const d=snap.data();if(d&&d.state)st=merge(st,d.state)}
-    syncState='saved';
-  }catch(e){syncState='error'}
-  try{const ds=await dialDoc().get();if(ds.exists)st=withDial(st,ds.data())}catch(e){}
+  /* this device has a copy with a dialect chosen: show it now rather than wait for the cloud. Without one
+     (a new device, or a copy from before dialects) wait, so a returning learner is not asked to pick a dialect again */
+  const early=!!(mine&&mine.dlt);
+  if(early){setS(st);render()}
+  const [ps,ds]=await Promise.all([progDoc().get().then(snap=>({snap}),()=>({})),dialDoc().get().catch(()=>null)]);
   if(!ME||ME.uid!==u.uid)return;
-  setS(st);
+  if(early)st=S;   /* with anything done while the cloud copy was on its way */
+  if(ps.snap){if(ps.snap.exists){const d=ps.snap.data();if(d&&d.state)st=merge(st,d.state)}syncState='saved'}
+  else syncState='error';
+  if(ds&&ds.exists)st=withDial(st,ds.data());
+  setS(st);cloudIn=u.uid;
   if(guest){try{localStorage.removeItem(KEY)}catch(e){}}
   try{localStorage.removeItem(GKEY)}catch(e){}
   save();render();
 }
 function onSignedOut(){
   try{localStorage.removeItem(HKEY)}catch(e){}
-  ME=null;dropThanks();flushAsks('');setLKey(KEY);setS(Object.assign(blank(),readLocal(KEY)||{}));
+  ME=null;cloudIn='';dropThanks();flushAsks('');setLKey(KEY);setS(Object.assign(blank(),readLocal(KEY)||{}));
   try{localStorage.removeItem(GKEY)}catch(e){}
   setMode('in');render();
 }
