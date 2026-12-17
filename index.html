@@ -43,6 +43,22 @@ if(location.hostname==='hala-khaleeji.web.app'&&location.pathname.indexOf('/__/'
   </div>
   <div class="sadu"></div>
 </header>
+<!-- shown until the app has drawn the page (src/ui/router.js hides it): five sadu diamonds lighting up in turn.
+     Its styles are here, not in src/styles, so it shows before the app's code has loaded -->
+<div class="boot" id="boot" role="status"><span class="boot-w" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="boot-t">Loading</span></div>
+<style>
+.boot{display:flex;flex-direction:column;align-items:center;gap:18px;padding:24vh 16px 0}
+.boot[hidden]{display:none}
+.boot-w{display:flex;gap:12px}
+.boot-w i{width:16px;height:16px;border-radius:3px;background:var(--red,#b3261e);transform:rotate(45deg) scale(.55);opacity:.3;animation:bootd 1.2s ease-in-out infinite}
+.boot-w i:nth-child(2){background:var(--gold,#e9a21b);animation-delay:.12s}
+.boot-w i:nth-child(3){background:var(--teal,#0f6f78);animation-delay:.24s}
+.boot-w i:nth-child(4){background:var(--gold,#e9a21b);animation-delay:.36s}
+.boot-w i:nth-child(5){animation-delay:.48s}
+.boot-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@keyframes bootd{0%,70%,100%{transform:rotate(45deg) scale(.55);opacity:.3}35%{transform:rotate(45deg) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.boot-w i{animation-duration:2.4s}}
+</style>
 <main id="v-home" hidden></main>
 <main id="v-auth" hidden>
   <div class="auth">

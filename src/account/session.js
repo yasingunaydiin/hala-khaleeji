@@ -14,6 +14,7 @@ import {render} from '../ui/router.js';
 const GKEY='hala-guest';
 let ME=null,syncState='',cloudT=0,authReady=false,deleting=false;
 const HKEY='hala-was-in';
+const isHolding=()=>holding;
 const wasIn=()=>{try{return localStorage.getItem(HKEY)==='1'}catch(e){return false}};
 /* everyone signs in before learning; GKEY is only cleared, from the days when guests could skip it */
 const needAuth=()=>!!auth&&!ME;
@@ -27,6 +28,8 @@ const dialDoc=()=>db.collection('dialects').doc(ME.uid);
 /* the uid whose cloud copy has been merged into S. Until it is, nothing is sent: S may still be only this
    device's copy, and sending it would overwrite progress made on another device */
 let cloudIn='';
+/* true while a learner's page waits for the cloud copy (no usable copy on this device): the router shows the loading diamonds */
+let holding=false;
 function cloudSave(){
   if(!db||!ME||deleting||cloudIn!==ME.uid)return;
   clearTimeout(cloudT);syncState='saving';
@@ -48,8 +51,9 @@ async function onUser(u){
   /* this device has a copy with a dialect chosen: show it now rather than wait for the cloud. Without one
      (a new device, or a copy from before dialects) wait, so a returning learner is not asked to pick a dialect again */
   const early=!!(mine&&mine.dlt);
-  if(early){setS(st);render()}
+  if(early){setS(st);render()}else holding=true;
   const [ps,ds]=await Promise.all([progDoc().get().then(snap=>({snap}),()=>({})),dialDoc().get().catch(()=>null)]);
+  holding=false;
   if(!ME||ME.uid!==u.uid)return;
   if(early)st=S;   /* with anything done while the cloud copy was on its way */
   if(ps.snap){if(ps.snap.exists){const d=ps.snap.data();if(d&&d.state)st=merge(st,d.state)}syncState='saved'}
@@ -62,7 +66,7 @@ async function onUser(u){
 }
 function onSignedOut(){
   try{localStorage.removeItem(HKEY)}catch(e){}
-  ME=null;cloudIn='';dropThanks();flushAsks('');setLKey(KEY);setS(Object.assign(blank(),readLocal(KEY)||{}));
+  ME=null;cloudIn='';holding=false;dropThanks();flushAsks('');setLKey(KEY);setS(Object.assign(blank(),readLocal(KEY)||{}));
   try{localStorage.removeItem(GKEY)}catch(e){}
   setMode('in');render();
 }
@@ -94,4 +98,4 @@ function startAuth(){
     });
 }
 
-export {ME,authReady,cloudSave,deleteAccount,myName,needAuth,startAuth,syncState,wasIn};
+export {ME,authReady,cloudSave,isHolding,deleteAccount,myName,needAuth,startAuth,syncState,wasIn};

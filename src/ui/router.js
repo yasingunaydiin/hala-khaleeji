@@ -1,7 +1,7 @@
 /* Shows the right page for the address (#learn, #letters, #profile) and redraws. */
 import {getMode,renderAcct,setMode} from '../account/authView.js';
 import {auth} from '../account/firebase.js';
-import {ME,authReady,needAuth,wasIn} from '../account/session.js';
+import {ME,authReady,isHolding,needAuth,wasIn} from '../account/session.js';
 import {$} from '../core/dom.js';
 import {renderStats} from './header.js';
 import {renderPath} from './learn.js';
@@ -16,7 +16,10 @@ import {needsPage,renderDialPage} from './dialAsk.js';
 function route(){
   /* an invite link: keep the code, sign up or in if needed, then add the friend on the profile */
   if(location.hash.startsWith('#join=')){takeJoin(location.hash.slice(6));history.replaceState(null,'',auth&&!ME?'#signup':'#profile')}
-  if(auth&&!authReady&&!ME&&wasIn()){$('#v-dial').hidden=true;$('#v-home').hidden=$('#v-auth').hidden=$('#v-learn').hidden=$('#v-letters').hidden=$('#v-words').hidden=$('#bd').hidden=$('#v-profile').hidden=true;return}
+  /* until Firebase knows who a returning learner is (or, on a device without their progress, until it arrives), show only the loading diamonds (#boot in index.html) */
+  const wait=!!auth&&!authReady&&!ME&&wasIn()||isHolding();
+  $('#boot').hidden=!wait;
+  if(wait){$('#v-dial').hidden=true;$('#v-home').hidden=$('#v-auth').hidden=$('#v-learn').hidden=$('#v-letters').hidden=$('#v-words').hidden=$('#bd').hidden=$('#v-profile').hidden=true;return}
   const na=needAuth(),home=na&&location.hash!=='#signin'&&location.hash!=='#signup',a=na&&!home;
   if(!na&&/^#sign(in|up)$/.test(location.hash))history.replaceState(null,'',pending()&&ME?'#profile':'#learn');
   document.body.classList.toggle('authv',a);
