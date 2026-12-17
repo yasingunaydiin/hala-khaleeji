@@ -11,6 +11,7 @@ import {askTally,joinTally,learnerStats,sourceTally,wantTally} from '../core/sta
 import {sourceName} from '../account/sources.js';
 import {myApps,setApp} from '../account/asks.js';
 import {renderCircle} from './circle.js';
+import {gulfDays} from './gulfdays.js';
 import {cookieRow} from './cookies.js';
 import {appRow,installRow,offlineStatus} from './install.js';
 import {track} from '../core/analytics.js';
@@ -174,26 +175,43 @@ function renderProfile(){
   ${lookSec()}
   ${soundSec()}
   </div>
-  <div class="pacc" id="pp-acc" role="tabpanel" aria-labelledby="pt-acc"${ptab==='acc'?'':' hidden'}>
-  <section class="psec"><h2>Account</h2>
+  <div class="pacc" id="pp-acc" role="tabpanel" aria-labelledby="pt-acc"${ptab==='acc'?'':' hidden'}><div class="pacm">
+  <section class="psec pa-prof"><h2>Profile</h2><p class="sub2">Your name is what friends in your weaving circle see.</p>
     <div class="pcard">
       <div class="prow"><label for="p-nin">Name</label><form id="p-nform"><input id="p-nin" maxlength="60" autocomplete="name"><button class="btn ghost" type="submit">Save</button></form></div>
       <div class="prow"><span class="k">Email</span><span class="v"><span id="p-mail"></span>${pw?'':'<small class="pnote">From your Google account</small>'}</span>${pw?'<button class="btn ghost" id="p-chmail" type="button">Change</button>':''}</div>
       <div class="prow"><span class="k">Sign-in</span><span class="v">${google&&pw?'Google and password':google?'Google account':'Email and password'}${pw?'':'<small class="pnote">Your email and password are managed by Google</small>'}</span>${pw?'<button class="btn ghost" id="p-chpw" type="button">Change password</button>':''}</div>
-      <div class="prow"><span class="k">Progress</span><span class="v"><span class="sync${syncState==='error'?' err':''}"><i></i>${syncState==='error'?'Not synced yet. It is kept on this device and syncs after your next lesson.':'Saved to your account and synced across devices'}</span></span><button class="btn ghost" id="p-wipe" type="button">Reset progress</button></div>
+    </div>
+    <p class="pmsg" id="p-msg" role="status"></p>
+  </section>
+  <section class="psec pa-sync"><h2>Your progress</h2>
+    <div class="pcard"><div class="prow"><span class="v"><span class="sync${syncState==='error'?' err':''}"><i></i>${syncState==='error'?'Not synced yet. It is kept on this device and syncs after your next lesson.':'Saved to your account and synced across devices'}</span></span></div></div>
+  </section>
+  <section class="psec pa-del"><h2>Start over</h2><p class="sub2">These can’t be undone.</p>
+    <div class="pcard">
+      <div class="prow"><span class="k">Reset progress</span><span class="v">Erase your bands, XP and streak in every dialect, and start again<small class="pnote">Your account stays. You’ll be asked to tap twice.</small></span><button class="btn ghost pdanger" id="p-wipe" type="button">Reset progress</button></div>
+      <div class="prow"><span class="k">Delete account</span><span class="v">Remove your account and everything saved in it</span><button class="btn ghost pdanger" id="p-del" type="button">Delete</button></div>
+    </div>
+  </section>
+  </div><div class="pacs">
+  <section class="psec pa-who"><h2>Signed in</h2>
+    <div class="pcard pwho"><span class="pwav" id="p-av2"></span><span class="pwn"><b id="p-wn"></b><small id="p-we"></small></span><button class="btn ghost" id="p-out" type="button">Sign out</button></div>
+    <p class="pnote pwnote">Signing out keeps your progress safe in your account.</p>
+  </section>
+  <section class="psec pa-dev"><h2>On this device</h2>
+    <div class="pcard">
       ${installRow()}
       ${appRow()}
       ${cookieRow()}
     </div>
-    <p class="pmsg" id="p-msg" role="status"></p>
-    <div class="pout"><small>Signing out keeps your progress safe in your account.</small><button class="btn" id="p-out" type="button">Sign out</button></div>
-    <p class="pdel"><button type="button" class="lnk" id="p-del">Delete my account</button></p>
   </section>
-  </div>
+  </div></div>
   ${isAdmin(ME.uid)?`<div class="padm" id="pp-adm" role="tabpanel" aria-labelledby="pt-adm"${ptab==='adm'?'':' hidden'}>
+  <aside class="padside">${gulfDays()}</aside>
   <section class="psec adm" id="p-admin"><h2>Admin <button class="btn ghost" type="button" id="p-adre">Refresh</button></h2><p class="sub2">How far learners get, live from everyone’s saved progress, and the problems they report. Only you see this.</p><div id="p-adm"><p class="meta">Loading…</p></div><div id="p-rep"></div></section>
   </div>`:''}`;
-  avatarInto($('#p-av'));
+  avatarInto($('#p-av'));avatarInto($('#p-av2'));
+  $('#p-wn').textContent=myName();$('#p-we').textContent=ME.email||'';
   $('#p-name').textContent=myName();
   $('#p-sub').textContent=[ME.email,since&&'Weaving since '+since].filter(Boolean).join(' · ');
   $('#p-mail').textContent=ME.email||'';

@@ -64,8 +64,13 @@ def audio_id(text: str) -> str:
     return format(h, "08x")
 
 
+# Text the voices misread without vowel marks: the written text (and its file name) stays, the voices read this.
+# بكم: unmarked, the voices read bikum "with you (pl.)"; it is bikam "for how much" (December 2026).
+SAY = {"بكم هذا؟": "بِكَم هَذا؟"}
+
+
 def spoken(text: str) -> str:
-    return NAMES.get(text.replace("ـ", ""), text)
+    return SAY.get(text) or NAMES.get(text.replace("ـ", ""), text)
 
 
 def env() -> tuple[str, str]:
