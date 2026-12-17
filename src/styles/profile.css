@@ -84,10 +84,6 @@
 .sync{display:flex;align-items:flex-start;gap:8px}
 .sync i{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none;margin-top:7px}
 .sync.err i{background:var(--bad)}
-.pdel{margin:22px 0 0;font-size:14px;text-align:right}
-.pdel .lnk{color:var(--mut)}
-.pout{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
-.pout small{color:var(--mut);font-size:13px}
 .pmsg{font-size:14px;color:var(--ok);flex-basis:100%;margin:0}
 .av{overflow:hidden}
 @media(max-width:600px){.ptiles{grid-template-columns:repeat(2,minmax(0,1fr))}.lms{grid-template-columns:repeat(2,minmax(0,1fr))}.phero .pin{flex-direction:column;align-items:flex-start;gap:10px;padding:0 18px 18px}.pav{width:88px;height:88px;font-size:38px;margin-top:-44px}.pid{padding-top:0}.mr{grid-template-columns:118px minmax(0,1fr)}.mr .un{display:none}}
@@ -179,4 +175,54 @@
 #v-profile [role=tabpanel][hidden]{display:none}
 .pset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));column-gap:40px;align-items:start}
 @media(min-width:900px){.pgrid .pmain>.psec:first-child,.pgrid .pside1 .ptiles{margin-top:24px}}
-.pacc{max-width:640px}
+/* account: profile, progress and starting over on the left; who is signed in and this device on the right.
+   On phones one column, in a reading order: profile, progress, signed in, this device, start over. */
+.pacc{display:flex;flex-direction:column}
+.pacm,.pacs{display:contents}
+.pa-prof{order:1}.pa-sync{order:2}.pa-who{order:3}.pa-dev{order:4}.pa-del{order:5}
+@media(min-width:1000px){
+  .pacc{display:grid;grid-template-columns:minmax(0,1fr) 380px;column-gap:40px;align-items:start}
+  .pacm,.pacs{display:block}
+}
+.pacc .psec>h2{display:flex;align-items:center;gap:10px}
+.pacc .psec>h2::before{content:"";width:10px;height:10px;flex:none;background:var(--red);transform:rotate(45deg);border-radius:2px}
+.pacc .pa-del>h2::before{background:var(--bad)}
+.pa-sync .prow{grid-template-columns:1fr}
+/* who is signed in, with the way out */
+.pwho{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--wool)}
+.pwav{width:52px;height:52px;flex:none;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:700 22px/1 'Reem Kufi',sans-serif;box-shadow:0 0 0 2px var(--gold);overflow:hidden}
+.pwav img{width:100%;height:100%;object-fit:cover}
+.pwn{flex:1;min-width:0}
+.pwn b,.pwn small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pwn small{color:var(--mut);font-size:13px}
+.pwho .btn{min-height:40px;padding:6px 16px;font-size:14px;flex:none}
+.pwnote{margin:8px 2px 0}
+.btn.ghost.pdanger{color:var(--bad)}
+.btn.ghost.pdanger:hover{border-color:var(--bad)}
+.btn.ghost.pdanger.red{color:#fff}
+/* admin: the numbers, with Coming up beside them on wide screens (on top on phones) */
+.padm{display:flex;flex-direction:column}
+@media(min-width:1000px){
+  .padm{display:grid;grid-template-columns:minmax(0,1fr) 380px;column-gap:40px;align-items:start}
+  .padm .adm{grid-column:1;grid-row:1}
+  .padside{grid-column:2;grid-row:1}
+}
+.gdl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.gd{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+.gd.gd-soon{border-color:var(--gold)}
+.gd.gd-now{border-color:var(--red);background:var(--wool)}
+.gdd{width:46px;flex:none;text-align:center;border-radius:8px;background:var(--wool);padding:5px 0 4px;line-height:1}
+.gd.gd-now .gdd{background:var(--red);color:#fff}
+.gdd b{display:block;font-size:20px}
+.gdd small{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-top:2px;color:inherit;opacity:.8}
+.gdt{flex:1;min-width:0}
+.gdt>b{display:block;font-size:15px;line-height:1.3}
+.gdm{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:3px;font-size:12px;color:var(--mut)}
+.gdm i{font-style:normal;font-weight:700;color:var(--ink)}
+.gd.gd-now .gdm i{color:var(--acc)}
+.gdm svg{width:21px;height:14px;border-radius:2px;box-shadow:0 0 0 1px var(--line)}
+.gdall{font-weight:600}
+.gdi{display:block;margin-top:4px;color:var(--mut);font-size:13px;line-height:1.4}
+.gdmore{width:100%;margin-top:10px;min-height:42px;font-size:14px}
+.pacc .pmsg:not(:empty){margin-top:8px}
+@media(max-width:520px){.pa-del .prow>.btn{grid-column:1;grid-row:auto;justify-self:start;margin-top:8px}}
