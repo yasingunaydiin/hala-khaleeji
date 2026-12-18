@@ -1,0 +1,8 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+# made by tools/export-app.js from src/data (npm run android:content)
+app/src/main/assets/content/

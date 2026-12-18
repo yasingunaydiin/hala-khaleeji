@@ -2,7 +2,7 @@
 import {cloudSave} from '../account/session.js';
 import {setVoice} from './audio.js';
 import {dv} from './util.js';
-import {dialPart,maxMap,recMerge,rvMerge,withDial} from './merge.js';
+import {blank,dialPart,merge,withDial} from './merge.js';
 import {BASE,okDial} from '../data/dialects.js';
 import {applyDialect} from '../data/variants.js';
 
@@ -14,22 +14,8 @@ let LKEY=KEY;
    dl: progress in the other dialects, {ae:{done,tests,rv},…}.
    done, tests and rv at the top are the Kuwaiti progress, and also the progress of shared units in every dialect:
    that is where all progress was saved before dialects existed, so nobody's progress has to move. */
-const blank=()=>({xp:0,streak:0,last:'',day:'',dx:0,done:{},hdr:'',lm:{},tests:{},goal:0,sav:1,svd:'',rv:{},vc:'',vct:0,dial:BASE,dlt:0,dl:{}});
 let S=blank();
 const readLocal=k=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&v.done?v:null}catch(e){return null}};
-const merge=(a,b)=>{a=Object.assign(blank(),a||{});b=Object.assign(blank(),b||{});
-  const o={done:maxMap(a.done,b.done)};
-  o.xp=Math.max(+a.xp||0,+b.xp||0);
-  const s=dv(a.last)>=dv(b.last)?a:b;o.last=s.last;o.streak=s.streak;o.sav=s.sav??1;o.svd=s.svd||'';o.goal=+s.goal||+a.goal||+b.goal||0;
-  if(a.day===b.day){o.day=a.day;o.dx=Math.max(+a.dx||0,+b.dx||0)}else{const t=dv(a.day)>dv(b.day)?a:b;o.day=t.day;o.dx=t.dx}
-  o.hdr=a.hdr||b.hdr||'';
-  {const v=(+b.vct||0)>(+a.vct||0)?b:a;o.vc=v.vc||'';o.vct=+v.vct||0}
-  {const v=(+b.dlt||0)>(+a.dlt||0)?b:a;o.dial=okDial(v.dial);o.dlt=+v.dlt||0}
-  o.lm=maxMap(a.lm,b.lm);
-  o.tests=maxMap(a.tests,b.tests);
-  o.rv=rvMerge(a.rv,b.rv);
-  o.dl={};for(const d of new Set([...Object.keys(a.dl||{}),...Object.keys(b.dl||{})]))o.dl[d]=recMerge((a.dl||{})[d],(b.dl||{})[d]);
-  return o};
 /* where a unit's progress is saved in the dialect being learned: done, tests and rv */
 const rec=u=>{
   if(!S.dial||S.dial===BASE||(u&&u.shared)){S.done=S.done||{};S.tests=S.tests||{};S.rv=S.rv||{};return S}

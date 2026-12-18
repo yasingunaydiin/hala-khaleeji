@@ -1,0 +1,15 @@
+<resources>
+    <!-- shown while the app opens: the logo on Hala's dark background, then the app's own theme -->
+    <style name="Theme.Hala.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#1D1512</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Hala</item>
+    </style>
+    <style name="Theme.Hala" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/hala_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <color name="hala_bg">#FFFFFF</color>
+    <color name="hala_red">#B3261E</color>
+</resources>

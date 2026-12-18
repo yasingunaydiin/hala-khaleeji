@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "667470494345",
+    "project_id": "hala-khaleeji",
+    "storage_bucket": "hala-khaleeji.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:667470494345:android:1934d65dad6ebbba08a458",
+        "android_client_info": {
+          "package_name": "com.learnkhaleeji.hala"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "667470494345-6q74gchfbruplikkqllr12ffe9e976jh.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBgwqJxeWkXK2bFnq857nx45ZnkLgCyarY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "667470494345-6q74gchfbruplikkqllr12ffe9e976jh.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

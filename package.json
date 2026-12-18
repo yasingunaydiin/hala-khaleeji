@@ -11,13 +11,16 @@
     "deploy": "vite build && firebase deploy",
     "audio": "python3 tools/make_audio.py",
     "check": "node tools/collect.js && node tools/check-questions.js",
-    "stats": "node tools/stats.js"
+    "stats": "node tools/stats.js",
+    "app:content": "node tools/export-app.js",
+    "app:sync-cases": "node tools/sync-cases.js"
   },
   "dependencies": {
     "firebase": "^10.14.1"
   },
   "devDependencies": {
     "firebase-tools": "^15.37.0",
+    "sharp": "^0.35.6",
     "vite": "^8.4.1"
   }
 }
