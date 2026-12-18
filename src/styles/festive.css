@@ -1,0 +1,30 @@
+/* Special days (src/ui/festive.js): a slim banner above the homepage and the Learn page, and the confetti.
+   Wide screens: one row (the greeting in Arabic, what it means, the day's word); phones: stacked. */
+.fest{position:relative;display:flex;width:calc(100% - 32px);max-width:1040px;margin:16px auto 0;background:var(--fb);color:var(--ff);border-radius:12px;overflow:hidden;
+  box-shadow:0 12px 30px -18px #0008;animation:fest-in .6s cubic-bezier(.2,1.2,.4,1) both}
+.fest[hidden]{display:none}
+.fest p{margin:0}
+.fest-band{flex:none;width:44px;fill:var(--ff)}
+.fest-tx{flex:1;display:flex;align-items:center;gap:26px;padding:10px 52px 10px 18px}
+.fest-ar{font-family:'Noto Naskh Arabic',serif;font-weight:700;font-size:32px;line-height:1.5;white-space:nowrap}
+.fest-m{flex:1 1 auto;min-width:0}
+.fest-k{font-size:12px;font-weight:600;letter-spacing:.1em;white-space:nowrap;text-transform:uppercase;color:var(--fa)}
+.fest-en{font-weight:700;font-size:20px;line-height:1.25}
+.fest-tr{font-size:14px;font-weight:600;color:var(--fa)}
+.fest-s{flex:0 1 270px;font-size:14px;line-height:1.4;opacity:.92;text-align:end}
+.fest-w .ar{font-family:'Noto Naskh Arabic',serif;font-weight:700;font-size:16px}
+.fest-w .nw{white-space:nowrap}
+.fest-also{font-size:13px;opacity:.8;margin-top:2px}
+.fest-x{position:absolute;top:50%;translate:0 -50%;inset-inline-end:8px;border:0;background:none;color:var(--ff);opacity:.75;font-size:24px;line-height:1;width:36px;height:36px;border-radius:8px}
+.fest-x:hover{opacity:1;background:#ffffff22}
+@media (max-width:820px){
+  .fest-tx{flex-wrap:wrap;gap:2px 16px;justify-content:center;text-align:center;padding:10px 40px 10px 10px}
+  .fest-ar{font-size:26px}.fest-m{flex:0 1 auto}.fest-s{max-width:none;text-align:center;flex-basis:100%;font-size:13px}.fest-k{white-space:normal}
+  .fest-band{width:30px}.fest-x{top:6px;translate:none}
+}
+@keyframes fest-in{from{opacity:0;transform:translateY(-10px) scale(.98)}}
+.fest-cf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60}
+.fest-cf i{position:absolute;top:-24px;width:12px;height:12px;border-radius:2px;box-shadow:0 0 0 1px #0002;transform:rotate(45deg) scale(var(--s));animation:fest-fall linear both}
+@keyframes fest-fall{to{transform:translate(var(--dx),110vh) rotate(var(--r)) scale(var(--s));opacity:.9}}
+.fest-woven{background:repeat-y 50% 0/14px 28px;width:14px;margin-inline-start:14px;border-inline:4px solid var(--ff)}
+.fest-night{display:grid;place-items:center}.fest-night svg{width:34px;height:34px}

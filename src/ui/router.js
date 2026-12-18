@@ -11,6 +11,7 @@ import {renderProfile} from './profile.js';
 import {renderWords} from './words.js';
 import {pending,takeJoin} from './circle.js';
 import {milestone} from './milestone.js';
+import {festive} from './festive.js';
 import {needsPage,renderDialPage} from './dialAsk.js';
 
 function route(){
@@ -19,6 +20,7 @@ function route(){
   /* until Firebase knows who a returning learner is (or, on a device without their progress, until it arrives), show only the loading diamonds (#boot in index.html) */
   const wait=!!auth&&!authReady&&!ME&&wasIn()||isHolding();
   $('#boot').hidden=!wait;
+  festive(false);   /* the special-day card: only the homepage and Learn turn it back on, below */
   if(wait){$('#v-dial').hidden=true;$('#v-home').hidden=$('#v-auth').hidden=$('#v-learn').hidden=$('#v-letters').hidden=$('#v-words').hidden=$('#bd').hidden=$('#v-profile').hidden=true;return}
   const na=needAuth(),home=na&&location.hash!=='#signin'&&location.hash!=='#signup',a=na&&!home;
   if(!na&&/^#sign(in|up)$/.test(location.hash))history.replaceState(null,'',pending()&&ME?'#profile':'#learn');
@@ -26,7 +28,7 @@ function route(){
   document.body.classList.toggle('homev',home);
   $('#v-home').hidden=!home;
   milestone(!a&&!/^#(profile|letters|words)$/.test(location.hash));   /* the 100 learners card: homepage and Learn only */
-  if(home){$('#v-dial').hidden=true;document.body.classList.remove('dialv');$('#v-auth').hidden=$('#v-learn').hidden=$('#v-letters').hidden=$('#v-words').hidden=$('#bd').hidden=$('#v-profile').hidden=true;renderHome();return}
+  if(home){festive(true);$('#v-dial').hidden=true;document.body.classList.remove('dialv');$('#v-auth').hidden=$('#v-learn').hidden=$('#v-letters').hidden=$('#v-words').hidden=$('#bd').hidden=$('#v-profile').hidden=true;renderHome();return}
   $('#v-auth').hidden=!a;
   /* a new learner picks a dialect on a page of its own before anything else */
   const dp=!a&&needsPage();
@@ -41,7 +43,7 @@ function route(){
   const pg=location.hash==='#letters'?'letters':location.hash==='#words'?'words':'learn';
   $('#v-learn').hidden=pg!=='learn';$('#v-letters').hidden=pg!=='letters';$('#v-words').hidden=pg!=='words';$('#bd').hidden=pg!=='learn';
   for(const t of ['learn','letters','words'])$('#t-'+t).toggleAttribute('aria-current',pg===t);
-  if(pg==='letters')renderLetters();else if(pg==='words')renderWords();else renderPath();
+  if(pg==='letters')renderLetters();else if(pg==='words')renderWords();else{renderPath();festive(true)}
 }
 function render(){renderAcct();renderStats();route()}
 window.addEventListener('hashchange',()=>route());
