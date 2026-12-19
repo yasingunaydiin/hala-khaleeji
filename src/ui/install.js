@@ -5,6 +5,14 @@ import {noteAsk} from '../account/asks.js';
 import {track} from '../core/analytics.js';
 
 const LATER='hala-install-later';
+/* The Android test: before Hala can go public on Google Play, at least 12 testers have to be in its closed test for
+   14 days. On Android phones the Learn page asks learners to join, through the testers' Google Group (TESTERS).
+   Empty TESTERS hides the card. "Not now" hides it for 14 days, "Join" for good on this device. */
+const TESTERS='https://groups.google.com/g/hala-android-testers';
+const TLATER='hala-test-later',TJOINED='hala-test-joined';
+const android=/android/i.test(navigator.userAgent);
+/* dev server only: ?android shows the card on any device, to see how it looks */
+const PREVIEW=import.meta.env.DEV&&/[?&]android\b/.test(location.search);
 let PROMPT=null;
 const iOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
@@ -18,8 +26,19 @@ const SHARE='<svg class="ishare" viewBox="0 0 24 24" fill="none" stroke="current
 const PHONE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>';
 const iosSteps=()=>`Tap ${SHARE} <b>Share</b> in Safari, then <b>Add to Home Screen</b>.`;
 
-/* the card on the Learn page, until the learner installs or says "Not now" */
+/* the "Help test the Android app" card on the Learn page */
+function testCard(){
+  if(PREVIEW)return testHtml(TESTERS||'#');
+  try{if(!TESTERS||!android||localStorage.getItem(TJOINED)||Date.now()-(+localStorage.getItem(TLATER)||0)<14*864e5)return''}catch(e){return''}
+  return testHtml(TESTERS);
+}
+function testHtml(url){
+  return`<div class="loose inst test"><span class="lic">${PHONE}</span><span><b>Hala is coming to Google Play</b><small>Test the Android app before anyone else. Join the testers’ group and you’ll get the install link as soon as it’s ready. Stay in for two weeks; your progress comes with you.</small></span>
+    <span class="ibtn"><a class="btn" href="${url}" target="_blank" rel="noopener" data-testjoin>Join the test</a><button class="btn ghost" type="button" data-testlater>Not now</button></span></div>`;
+}
+/* the card on the Learn page, until the learner installs or says "Not now"; on Android, the test card comes first */
 function installCard(){
+  const t=testCard();if(t)return t;
   const h=how();if(!h||h==='app'||later())return'';
   return`<div class="loose inst"><span class="lic">${PHONE}</span><span><b>Add Hala to your home screen</b><small>${h==='ios'?iosSteps():'Open Hala with one tap, and every lesson and recording works offline.'}</small></span>
     <span class="ibtn">${h==='prompt'?'<button class="btn" type="button" data-install>Add</button>':''}<button class="btn ghost" type="button" data-later>Not now</button></span></div>`;
@@ -54,6 +73,8 @@ document.addEventListener('click',async e=>{
     const p=PROMPT;PROMPT=null;p.prompt();noteAsk({add:'clicked'});
     try{const r=await p.userChoice;track('install_prompt',{outcome:r.outcome});if(r.outcome==='accepted'||r.outcome==='dismissed')noteAsk({add:r.outcome})}catch(x){}
     changed();return}
+  if(e.target.closest('[data-testjoin]')){try{localStorage.setItem(TJOINED,'1')}catch(x){}track('android_test_join',{});setTimeout(changed,500);return}
+  if(e.target.closest('[data-testlater]')){try{localStorage.setItem(TLATER,String(Date.now()))}catch(x){}track('android_test_later',{});changed();return}
   if(e.target.closest('[data-later]')){try{localStorage.setItem(LATER,String(Date.now()))}catch(x){}track('install_later',{ios:iOS});changed()}
 });
 

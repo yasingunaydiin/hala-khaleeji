@@ -148,3 +148,11 @@ body.dialv .tabs,body.dialv .stats{display:none}
 .dcards .sug,.dask .goals .sug{border-color:var(--acc);box-shadow:0 4px 0 var(--acc)}
 .dcards small{color:var(--mut);font-size:14px}
 @media(max-width:600px){.dpage{margin-top:28px}.dcards{grid-template-columns:repeat(2,1fr);gap:12px}.dcards svg{width:60px;height:40px}}
+/* the "Help test the Android app" card: in the accent colour, so it stands out */
+.loose.inst.test{border:2px solid light-dark(var(--blk),var(--gold));background:var(--sadu) repeat-x 0 0/28px 14px,light-dark(var(--blk),#2e211b);color:#f6efe3;padding:28px 18px 18px;box-shadow:0 6px 18px rgba(29,21,18,.25)}
+.loose.inst.test .lic{color:var(--gold)}
+.loose.inst.test b{font-size:18px;color:#fff}
+.loose.inst.test small{color:#d6c4aa}
+.loose.inst.test .btn{background:var(--red);color:#fff;border-color:var(--red)}
+.loose.inst.test .btn.ghost{background:transparent;color:#f6efe3;border-color:#4a3a30}
+.loose.inst a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
