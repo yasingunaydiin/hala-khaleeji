@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { dialectPages } from './tools/pages.js';
+import { legalPages } from './tools/legal.js';
 
 /* After the build, write dist/sw.js: the service worker (src/pwa/sw.js) with the list of
    every built file and a version made from their contents, so the app works offline. */
@@ -26,19 +27,20 @@ function serviceWorker() {
   };
 }
 
-/* The dialect pages for search engines (tools/pages.js): written into the build, and served on the dev server */
+/* The dialect pages for search engines (tools/pages.js) and the privacy and account deletion pages (tools/legal.js):
+   written into the build, and served on the dev server */
 function pages() {
   return {
     name: 'hala-dialect-pages',
     async generateBundle() {
-      for (const [fileName, source] of await dialectPages()) this.emitFile({ type: 'asset', fileName, source });
+      for (const [fileName, source] of [...await dialectPages(), ...legalPages()]) this.emitFile({ type: 'asset', fileName, source });
     },
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
-        const m = /^\/([a-z]+-arabic)\/?(index\.html)?$/.exec((req.url || '').split('?')[0]);
+        const m = /^\/([a-z]+-arabic|privacy|delete-account)\/?(index\.html)?$/.exec((req.url || '').split('?')[0]);
         if (!m) return next();
         if (!req.url.split('?')[0].endsWith('/') && !m[2]) { res.statusCode = 301; res.setHeader('Location', '/' + m[1] + '/'); return res.end(); }
-        const p = (await dialectPages()).find(([f]) => f === m[1] + '/index.html');
+        const p = [...await dialectPages(), ...legalPages()].find(([f]) => f === m[1] + '/index.html');
         if (!p) return next();
         res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.end(p[1]);
       });
