@@ -32,6 +32,7 @@ import kotlinx.serialization.json.JsonObject
 object Hala {
     /* set only in debug builds by a test launch, see MainActivity */
     var testLives = false
+    var demo = false; private set
     lateinit var store: Store; private set
     lateinit var speaker: Speaker; private set
     var cloud: Cloud? = null; private set
@@ -63,11 +64,16 @@ object Hala {
         Content.init(ctx)
         store = Store(ctx)
         speaker = Speaker(ctx)
-        if (FirebaseApp.getApps(ctx).isNotEmpty()) {
+        /* debug builds only: with files/demo on the device (adb shell run-as com.learnkhaleeji.hala touch files/demo) the app
+           runs as a guest with its own copy, never signed in and never in touch with Firebase: for screenshots and test runs
+           on a device where a real account is signed in. Remove the file and restart to get the real app back. */
+        demo = ctx.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0 && java.io.File(ctx.filesDir, "demo").exists()
+        if (demo) store.localKey = "hala-demo"
+        if (!demo && FirebaseApp.getApps(ctx).isNotEmpty()) {
             auth = FirebaseAuth.getInstance(); cloud = Cloud(auth!!, FirebaseFirestore.getInstance())
         }
         /* the guest copy until we know who this is */
-        store.set(Merge.merge(store.readLocal(Store.KEY), null))
+        store.set(Merge.merge(store.readLocal(store.localKey), null))
         applied()
         val a = auth
         if (a == null) { waiting = false; return }

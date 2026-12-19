@@ -14,6 +14,22 @@
       },
       "oauth_client": [
         {
+          "client_id": "667470494345-mp06vkt92u281pjh1rpbh59pv9c4bu0s.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.learnkhaleeji.hala",
+            "certificate_hash": "b037a9aaff0ddcb66bb8c09f585d11fff02f1ca1"
+          }
+        },
+        {
+          "client_id": "667470494345-ob80l07qso0fvsgbgk1ikf3hmdubn769.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.learnkhaleeji.hala",
+            "certificate_hash": "423c8bc72eb3bb08f111cf085b6c7e03c568a5bb"
+          }
+        },
+        {
           "client_id": "667470494345-6q74gchfbruplikkqllr12ffe9e976jh.apps.googleusercontent.com",
           "client_type": 3
         }

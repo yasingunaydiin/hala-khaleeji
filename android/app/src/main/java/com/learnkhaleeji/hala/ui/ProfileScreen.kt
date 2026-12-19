@@ -6,7 +6,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -128,6 +131,17 @@ private val edgeOf = { c: HalaColors -> if (c.dark) Color(0xFF3A2C25) else Color
                     "set" -> SettingsTab(r)
                     "adm" -> if (Admin.isAdmin(Hala.me?.uid)) AdminTab()
                     else -> AccountTab(open = { sheet = it })
+                }
+                /* the privacy policy and how to delete an account, on the website (tools/legal.js) */
+                if (ptab == "set" || ptab == "acc") {
+                    val ctx = LocalContext.current
+                    Row(Modifier.fillMaxWidth().padding(top = 24.dp), horizontalArrangement = Arrangement.Center) {
+                        listOf("Privacy policy" to "privacy", "Delete your account" to "delete-account").forEachIndexed { i, (t, p) ->
+                            if (i > 0) Text(" · ", color = c.mut, fontSize = 13.sp)
+                            Text(t, color = c.mut, fontSize = 13.sp, textDecoration = TextDecoration.Underline,
+                                modifier = Modifier.clickable { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://learnkhaleeji.com/$p/"))) })
+                        }
+                    }
                 }
             }
         }
@@ -295,7 +309,8 @@ private val photoCache = HashMap<String, ImageBitmap?>()
                 Column(Modifier.width(118.dp).fillMaxHeight().drawBehind {
                     drawRect(hexColor(u.c), Offset(size.width - 4.dp.toPx(), 0f), androidx.compose.ui.geometry.Size(4.dp.toPx(), size.height))
                 }.padding(horizontal = 12.dp, vertical = 9.dp), verticalArrangement = Arrangement.Center) {
-                    Text(u.t, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, lineHeight = 17.sp)
+                    /* a long word ("Conversations") is set smaller rather than broken in two */
+                    Text(u.t, fontSize = if (u.t.split(' ').maxOf { it.length } >= 11) 12.sp else 14.sp, fontWeight = FontWeight.SemiBold, lineHeight = 17.sp)
                     Text("$dn of ${u.st.size}", fontSize = 12.sp, color = c.mut)
                 }
                 Row(Modifier.weight(1f).heightIn(min = 46.dp).fillMaxHeight()) {

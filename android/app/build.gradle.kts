@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -6,6 +8,11 @@ plugins {
 /* Firebase settings come from google-services.json (Firebase console > Project settings > Your apps > Android).
    Until it is there, the app builds and runs without accounts. */
 if (file("google-services.json").exists()) apply(plugin = "com.google.gms.google-services")
+
+/* The upload key for the Play Store stays outside the repo: ~/.hala-keys/keystore.properties
+   (storeFile, storePassword, keyAlias, keyPassword). Without it a release build is left unsigned. */
+val signing = Properties()
+File(System.getProperty("user.home"), ".hala-keys/keystore.properties").takeIf { it.exists() }?.inputStream()?.use { signing.load(it) }
 
 android {
     namespace = "com.learnkhaleeji.hala"
@@ -18,8 +25,17 @@ android {
         versionCode = 1
         versionName = "1.0"
     }
+    signingConfigs {
+        if (signing.isNotEmpty()) create("upload") {
+            storeFile = file(signing.getProperty("storeFile"))
+            storePassword = signing.getProperty("storePassword")
+            keyAlias = signing.getProperty("keyAlias")
+            keyPassword = signing.getProperty("keyPassword")
+        }
+    }
     buildTypes {
         release {
+            signingConfigs.findByName("upload")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
