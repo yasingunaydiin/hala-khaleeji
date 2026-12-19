@@ -128,6 +128,8 @@ document.addEventListener('click',e=>{
 /* the profile's tabs: your progress, your settings, your account, and (for the admin only) the admin numbers, loaded when that tab is opened */
 const PTABS=[['prog','Progress'],['set','Settings'],['acc','Account'],['adm','Admin']];
 let ptab='prog';
+/* the privacy policy and account deletion pages (tools/legal.js), under Settings and Account */
+const LEGAL='<p class="plegal"><a href="/privacy/">Privacy policy</a> · <a href="/delete-account/">Delete your account</a></p>';
 function showTab(k){
   if(k==='adm'&&!isAdmin(ME.uid))k='prog';
   ptab=k;
@@ -174,6 +176,7 @@ function renderProfile(){
   ${voiceSec()}
   ${lookSec()}
   ${soundSec()}
+  ${LEGAL}
   </div>
   <div class="pacc" id="pp-acc" role="tabpanel" aria-labelledby="pt-acc"${ptab==='acc'?'':' hidden'}><div class="pacm">
   <section class="psec pa-prof"><h2>Profile</h2><p class="sub2">Your name is what friends in your weaving circle see.</p>
@@ -205,7 +208,7 @@ function renderProfile(){
       ${cookieRow()}
     </div>
   </section>
-  </div></div>
+  </div>${LEGAL}</div>
   ${isAdmin(ME.uid)?`<div class="padm" id="pp-adm" role="tabpanel" aria-labelledby="pt-adm"${ptab==='adm'?'':' hidden'}>
   <aside class="padside">${gulfDays()}</aside>
   <section class="psec adm" id="p-admin"><h2>Admin <button class="btn ghost" type="button" id="p-adre">Refresh</button></h2><p class="sub2">How far learners get, live from everyone’s saved progress, and the problems they report. Only you see this.</p><div id="p-adm"><p class="meta">Loading…</p></div><div id="p-rep"></div></section>

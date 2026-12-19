@@ -226,3 +226,6 @@
 .gdmore{width:100%;margin-top:10px;min-height:42px;font-size:14px}
 .pacc .pmsg:not(:empty){margin-top:8px}
 @media(max-width:520px){.pa-del .prow>.btn{grid-column:1;grid-row:auto;justify-self:start;margin-top:8px}}
+
+/* the privacy and account deletion links at the bottom of Settings and Account */
+.plegal{grid-column:1/-1;text-align:center;color:var(--mut);font-size:13px;margin:28px 0 0}.plegal a{color:inherit}
