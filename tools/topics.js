@@ -85,6 +85,12 @@ const TOPICS = [
     sub: 'The greetings for Ramadan and Eid and their replies, and the words for iftar, suhoor, ghabga and Gergean, with a recording of each.',
     about: 'Ramadan in the Gulf', chat: ['رمضان كريم', 'الله أكرم', 'عيدكم مبارك', 'عساكم من عواده'],
     intro: [`Every Ramadan and Eid greeting has its own reply: to رمضان كريم (ramaḍaan kareem) you answer الله أكرم (allah akram), “God is more generous”.`]},
+  {slug: 'gulf-arabic-words-by-country', unit: 'Around the Gulf', name: 'Words from each Gulf country', h1: 'Around the Gulf: words from each country', short: 'local words',
+    title: 'Kuwaiti, Bahraini, Qatari, Emirati, Omani and Saudi words, with audio | Hala',
+    desc: 'The words that mark out each Gulf country: Kuwaiti maaku, Bahraini shakhbaarak, Qatari waajid, Emirati shḥaalak, Omani baaghi and Saudi wesh, each recorded by a voice from that country.',
+    sub: 'The words that give each Gulf country its own flavour, each one recorded by a voice from that country.',
+    about: 'Six countries, six flavours', chat: ['ماكو', 'شخبارك؟', 'شحالك؟', 'وش؟'],
+    intro: [`Most Khaleeji is shared across the Gulf, but every country has a few words that give it away. Hear ماكو (maaku) and you are probably talking to a Kuwaiti; شحالك؟ (shḥaalak?) is the Emirati “how are you?”.`]},
   {slug: 'arabizi', unit: 'WhatsApp Arabic', name: 'Arabizi: WhatsApp Arabic', h1: 'WhatsApp Arabic: reading Arabizi', short: 'reading Arabizi', end: 'يلا!',
     title: 'Arabizi: what 3, 7 and 5 mean in WhatsApp Arabic, with audio | Hala',
     desc: 'Why Gulf Arabic speakers type 3, 7, 5 and 9 in words on WhatsApp: the Arabizi number letters, common chat messages and replies, each with the Arabic, a recording and what it means.',
@@ -114,22 +120,28 @@ const elsewhere = (C, it) => {
   for (const d of ORDER.slice(1)) { const v = C.VARS[d] && C.VARS[d].get(it.ar); if (!v || v.full || !v.ar || v.ar === it.ar) continue; if (!g.has(v.ar)) g.set(v.ar, {tr: v.tr, ls: []}); g.get(v.ar).ls.push(land(d)); }
   return [...g].map(([a, {tr, ls}]) => `<span><bdi lang="ar" dir="rtl">${esc(a)}</bdi> ${esc(tr)} · ${esc(ls.join(', '))}</span>`).join('');
 };
-const card = (C, it) => { const o = elsewhere(C, it); return `<li class="pg-w"><div class="pg-wa">${spk(it.ar)}<span class="ar" lang="ar" dir="rtl">${esc(it.ar)}</span></div><small>${esc(it.tr)} · ${esc(cap(it.en))}</small>${it.note ? `<em>${arIn(cap(it.note))}</em>` : ''}${o ? `<p>Elsewhere: ${o}</p>` : ''}</li>`; };
+/* d: whose voices read it. A country's own band (Around the Gulf) has no "elsewhere": its words are that country's, as in the app */
+const card = (C, it, d = 'kw', own = false) => { const o = own ? '' : elsewhere(C, it); return `<li class="pg-w"><div class="pg-wa">${spk(it.ar, d)}<span class="ar" lang="ar" dir="rtl">${esc(it.ar)}</span></div><small>${esc(it.tr)} · ${esc(cap(it.en))}</small>${it.note ? `<em>${arIn(cap(it.note))}</em>` : ''}${o ? `<p>Elsewhere: ${o}</p>` : ''}</li>`; };
 const withIcon = (C, html) => html.split('__SPK__').join(C.IC.spk);
 
 /* the account call to action: what an account gives you, and the button */
-const join = (what, d = '') => `<section class="tp-join"><div class="sadu"></div><div class="tp-joinin">
+const join = (what, u) => `<section class="tp-join for-out"><div class="sadu"></div><div class="tp-joinin">
   <div><h2>Practise ${esc(what)} in real lessons</h2>
   <ul><li>Hear every word in the voices of your own Gulf country</li><li>Short quizzes that bring back the words you miss</li><li>Your progress and streak saved on every device</li></ul></div>
-  <div class="tp-joinbtn"><a class="btn" href="/${d ? `?d=${d}` : ''}#signup">Create a free account</a><small>Free, no card needed. Sign up with Google or email.</small></div>
-</div></section>`;
+  <div class="tp-joinbtn"><a class="btn" href="/#signup">Create a free account</a><small>Free, no card needed. Sign up with Google or email.</small></div>
+</div></section>
+${u ? `<section class="tp-join for-in"><div class="sadu"></div><div class="tp-joinin">
+  <div><h2>Practise ${esc(what)} in real lessons</h2><p class="tp-where">This topic is ${u.lv} unit ${u.li + 1}, “${esc(u.t)}”, on your Learn path, with quizzes and every word in your dialect’s voices.</p></div>
+  <div class="tp-joinbtn"><a class="btn" href="/#learn">Continue learning</a><a class="tp-back" href="/#topics">Back to topics</a></div>
+</div></section>` : ''}`;
 
 function topicPage(C, T) {
   const u = C.UNITS.find(x => x.t === T.unit), url = `${SITE}/${T.slug}/`, its = items(C);
   const bands = u.st.filter(s => (s.items || []).length);
   const words = bands.flatMap(s => s.items);
   const ut = u.t.replace(/^The /, ''), unit = esc(/^(Ramadan|WhatsApp|Gulf)\b/.test(ut) ? ut : ut.charAt(0).toLowerCase() + ut.slice(1));
-  const lead = u.shared ? `Every word below is from Hala’s ${unit} unit, and is the same in every Gulf dialect. Tap a red button to hear it.`
+  const lead = bands.every(s => s.mot) ? `Every word below is from Hala’s ${unit} unit, grouped by the country it is typical of, and recorded by a voice from that country. Tap a red button to hear it.`
+    : u.shared ? `Every word below is from Hala’s ${unit} unit, and is the same in every Gulf dialect. Tap a red button to hear it.`
     : bands.every(s => s.m === 'az') ? `Every message below is from Hala’s ${unit} unit: the Arabic, how it is typed in Arabizi, and what it means. Tap a red button to hear it.`
     : `Every word below is from Hala’s ${unit} unit. They are written as they are said in Kuwait; where another Gulf country says it differently, you see that under the word. Tap a red button to hear it.`;
   const ld = {'@context': 'https://schema.org', '@graph': [
@@ -137,29 +149,34 @@ function topicPage(C, T) {
       provider: {'@type': 'Organization', name: 'Hala', url: SITE + '/'}},
     {'@type': 'BreadcrumbList', itemListElement: [{'@type': 'ListItem', position: 1, name: 'Hala', item: SITE + '/'}, {'@type': 'ListItem', position: 2, name: 'Khaleeji Arabic', item: SITE + '/khaleeji-arabic/'}, {'@type': 'ListItem', position: 3, name: T.name, item: url}]}]};
   const mine = new Map(words.map(i => [i.ar, i]));
-  const bub = (ar, i) => { const it = mine.get(ar) || its.get(ar); return `<div class="hl-bub${i % 2 ? ' r' : ''}"><div><span class="ar" lang="ar" dir="rtl">${esc(ar)}</span><small>${esc(it.tr)} · ${esc(cap(it.en))}</small></div>${spk(ar)}</div>`; };
-  const sec = s => `<section class="pg-sec"><h2>${esc(s.n)}</h2><ul class="pg-words">${s.items.map(it => card(C, it)).join('')}</ul></section>`;
+  const voice = ar => { const b = bands.find(s => s.items.some(i => i.ar === ar)); return b && b.mot || 'kw'; };
+  const bub = (ar, i) => { const it = mine.get(ar) || its.get(ar); return `<div class="hl-bub${i % 2 ? ' r' : ''}"><div><span class="ar" lang="ar" dir="rtl">${esc(ar)}</span><small>${esc(it.tr)} · ${esc(cap(it.en))}</small></div>${spk(ar, voice(ar))}</div>`; };
+  /* a country's band (Around the Gulf) has its flag, and its words in that country's voices */
+  const sec = s => `<section class="pg-sec"><h2>${s.mot ? flagSvg(C, s.mot, 'tp-hfl') : ''}${esc(s.n)}</h2><ul class="pg-words">${s.items.map(it => card(C, it, s.mot || 'kw', !!s.mot)).join('')}</ul></section>`;
   const body = `<section class="hl-hero">
-  ${rug(C, u.sc)}
+  ${u.sc ? rug(C, u.sc) : mixRug(C)}
   <div class="hl-intro">
     <p class="pg-kick"><a href="/khaleeji-arabic/">Khaleeji Arabic</a><span aria-hidden="true">›</span><span>${esc(u.t)}</span><span class="ar" lang="ar" dir="rtl">${esc(u.ar)}</span></p>
     <h1>${esc(T.h1)}</h1>
     <p class="hl-sub">${esc(T.sub)}</p>
-    <div class="hl-cta"><a class="btn" href="/#signup">Create a free account</a><a class="btn ghost" href="#words">See all ${words.length} words</a></div>
+    <div class="hl-cta"><a class="btn for-out" href="/#signup">Create a free account</a><a class="btn for-in" href="/#topics">Back to topics</a><a class="btn ghost" href="#words">See all ${words.length} words</a></div>
   </div>
 </section>
 ${feature(false, esc(T.about), (T.tipFirst ? [u.tip, ...T.intro] : [...T.intro, u.tip]).map(p => `<p>${arIn(p)}</p>`).join(''),
   `<div class="hl-chat">${T.chat.map(bub).join('')}</div>`)}
 <div id="words" class="pg-sec tp-lead"><p class="pg-lead">${lead}</p></div>
 ${bands.slice(0, 2).map(sec).join('\n')}
-${join(T.short)}
+${join(T.short, u)}
 ${bands.slice(2).map(sec).join('\n')}
 ${feature(true, 'Learn them in your dialect', `<p>Hala teaches six Gulf dialects. Pick yours and every lesson uses its words, read by voices from that country. Switch any time; your progress in each one is kept.</p><p><a href="/khaleeji-arabic/">What is Khaleeji Arabic?</a></p>`,
   `<ul class="pg-dl">${ORDER.map(k => `<li><a href="/${D[k].slug}/">${flagSvg(C, k, 'pg-fl')}<b>${esc(D[k].full || D[k].nm)}</b></a></li>`).join('')}</ul>`)}
 <nav class="pg-sec tp-more" aria-label="More topics"><h2>More topics</h2><ul>${TOPICS.filter(t => t !== T).map(t => `<li><a href="/${t.slug}/">${esc(t.name)}</a></li>`).join('')}</ul></nav>
-<section class="hl-end"><div class="sadu"></div><div class="hl-endin"><p class="ar" lang="ar" dir="rtl">${esc(T.end || 'يلا!')}</p><h2>Your first lesson takes five minutes</h2><div class="hl-cta"><a class="btn" href="/#signup">Create a free account</a></div></div></section>`;
+<section class="hl-end"><div class="sadu"></div><div class="hl-endin"><p class="ar" lang="ar" dir="rtl">${esc(T.end || 'يلا!')}</p><h2>Your first lesson takes five minutes</h2><div class="hl-cta"><a class="btn for-out" href="/#signup">Create a free account</a><a class="btn for-in" href="/#topics">Back to topics</a><a class="btn ghost for-in" href="/#learn">Continue learning</a></div></div></section>`;
   return shell(C, {title: T.title, desc: T.desc, url, ogTitle: T.name, ld, body: withIcon(C, body), css: TCSS});
 }
+
+/* a rug with a landmark from each country, for pages about the whole Gulf */
+const mixRug = C => `<div class="hl-rug"><div class="sadu"></div><div class="hl-tiles">${ORDER.map(d => { const l = C.SCN[d][0]; return `<svg class="hl-lm" viewBox="30 -6 160 116" preserveAspectRatio="xMidYMax meet" style="background:${C.SCC[d]};color:${C.SCC[d]}" role="img" aria-label="${esc(l.t)}">${l.s}</svg>`; }).join('')}</div><div class="sadu"></div><div class="hl-fringe"></div></div>`;
 
 /* the hub: what Khaleeji is, its six dialects, how it differs from MSA, and links to every dialect and topic page */
 const MSA_WORDS = ['هلا', 'شلونك؟', 'زين', 'شنو؟', 'وين؟', 'ليش؟', 'أبي', 'ماكو', 'وايد', 'مشكور', 'تمام', 'شوي'];
@@ -182,14 +199,13 @@ function hubPage(C) {
     {'@type': 'BreadcrumbList', itemListElement: [{'@type': 'ListItem', position: 1, name: 'Hala', item: SITE + '/'}, {'@type': 'ListItem', position: 2, name: 'Khaleeji Arabic', item: url}]}]};
   const cell = (d, f) => `<td>${f ? `<div class="tp-c">${spk(f.ar, d)}<span><span class="ar" lang="ar" dir="rtl">${esc(f.ar)}</span><small>${esc(f.tr)}</small></span></div>` : ''}</td>`;
   /* a landmark from each country, for the hero rug */
-  const tiles = `<div class="hl-rug"><div class="sadu"></div><div class="hl-tiles">${ORDER.map(d => { const l = C.SCN[d][0]; return `<svg class="hl-lm" viewBox="30 -6 160 116" preserveAspectRatio="xMidYMax meet" style="background:${C.SCC[d]};color:${C.SCC[d]}" role="img" aria-label="${esc(l.t)}">${l.s}</svg>`; }).join('')}</div><div class="sadu"></div><div class="hl-fringe"></div></div>`;
   const body = `<section class="hl-hero">
-  ${tiles}
+  ${mixRug(C)}
   <div class="hl-intro">
     <p class="pg-kick"><span>Gulf Arabic</span><span class="ar" lang="ar" dir="rtl">اللهجة الخليجية</span></p>
     <h1>What is Khaleeji Arabic?</h1>
     <p class="hl-sub">Khaleeji (خليجي, “of the Gulf”), or Gulf Arabic, is the Arabic people speak day to day in Kuwait, Bahrain, Qatar, the UAE, Oman and central Saudi Arabia.</p>
-    <div class="hl-cta"><a class="btn" href="/#signup">Start learning for free</a><a class="btn ghost" href="#dialects">The six dialects</a></div>
+    <div class="hl-cta"><a class="btn for-out" href="/#signup">Start learning for free</a><a class="btn for-in" href="/#topics">Topics</a><a class="btn ghost" href="#dialects">The six dialects</a></div>
   </div>
 </section>
 ${feature(false, 'One language, six dialects', `<p>${arIn('Every Arab country writes and reads the same Modern Standard Arabic (فصحى, fuṣḥa), but at home, in the majlis and on WhatsApp people speak their own dialect. Around the Gulf that dialect is Khaleeji.')}</p><p>Khaleeji is not one fixed way of speaking. Each country has its own version, and the six are close enough that a Kuwaiti and an Omani understand each other easily. The differences that do exist are mostly in small, very common words, like “what?” and “very”.</p>`,
@@ -221,7 +237,7 @@ ${join('Khaleeji')}
   <ul class="tp-topics">${TOPICS.map(t => `<li><a href="/${t.slug}/"><b>${esc(t.name)}</b><small>${esc(t.sub)}</small></a></li>`).join('')}</ul>
 </section>
 <section class="pg-sec tp-faq"><h2>Questions</h2>${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>
-<section class="hl-end"><div class="sadu"></div><div class="hl-endin"><p class="ar" lang="ar" dir="rtl">يلا!</p><h2>Start with the 28 letters, in five minutes</h2><div class="hl-cta"><a class="btn" href="/#signup">Create a free account</a></div></div></section>`;
+<section class="hl-end"><div class="sadu"></div><div class="hl-endin"><p class="ar" lang="ar" dir="rtl">يلا!</p><h2>Start with the 28 letters, in five minutes</h2><div class="hl-cta"><a class="btn for-out" href="/#signup">Create a free account</a><a class="btn for-in" href="/#topics">Back to topics</a><a class="btn ghost for-in" href="/#learn">Continue learning</a></div></div></section>`;
   return shell(C, {title: 'What is Khaleeji Arabic? The Gulf dialects, with audio | Hala', desc, url, ogTitle: 'What is Khaleeji Arabic?', ld, body: withIcon(C, body), css: TCSS});
 }
 
@@ -237,6 +253,7 @@ const TCSS = `.pg-kick a{color:inherit}
 .tp-joinin h2{font-size:clamp(24px,3vw,32px);color:var(--acc);margin:0 0 12px;line-height:1.15}
 .tp-joinin ul{margin:0;padding:0 0 0 20px;color:var(--mut);font-size:16px;line-height:1.7}
 .tp-joinbtn{display:grid;justify-items:center;gap:8px}.tp-joinbtn small{color:var(--mut);font-size:13px}
+.tp-where{margin:0;color:var(--mut);font-size:16px;max-width:560px}.tp-back{color:var(--mut);font-size:14px}
 .tp-dials,.tp-topics{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .tp-dials a,.tp-topics a{display:flex;gap:14px;align-items:center;padding:16px 18px;background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:14px;text-decoration:none;color:var(--ink)}
 .tp-dials a:hover,.tp-topics a:hover{border-color:var(--warp)}
@@ -269,6 +286,7 @@ const TCSS = `.pg-kick a{color:inherit}
 .tp-lw .spk{width:34px;height:34px}.tp-lw .spk svg{width:18px;height:18px}
 .tp-lw .ar{font-family:'Noto Naskh Arabic',serif;font-weight:700;font-size:22px}
 .tp-lw small{color:var(--mut);font-size:13px}
+.tp-hfl{width:42px;height:28px;border-radius:4px;vertical-align:-1px;margin-inline-end:14px;box-shadow:0 0 0 1px var(--line)}
 .tp-more ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
 .tp-more a{display:block;padding:9px 16px;background:var(--card);border:2px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
 .tp-more a:hover{border-color:var(--warp)}
@@ -298,19 +316,19 @@ function alphabetPage(C, T) {
     <p class="pg-kick"><a href="/khaleeji-arabic/">Khaleeji Arabic</a><span aria-hidden="true">›</span><span>${esc(u.t)}</span><span class="ar" lang="ar" dir="rtl">${esc(u.ar)}</span></p>
     <h1>${esc(T.h1)}</h1>
     <p class="hl-sub">${esc(T.sub)}</p>
-    <div class="hl-cta"><a class="btn" href="/#signup">Create a free account</a><a class="btn ghost" href="#letters">See all 28 letters</a></div>
+    <div class="hl-cta"><a class="btn for-out" href="/#signup">Create a free account</a><a class="btn for-in" href="/#topics">Back to topics</a><a class="btn ghost" href="#letters">See all 28 letters</a></div>
   </div>
 </section>
 ${feature(false, esc(T.about), [...T.intro, u.tip].map(p => `<p>${arIn(p)}</p>`).join(''), `<div class="hl-chat">${T.chat.map(bub).join('')}</div>`)}
 <div id="letters" class="pg-sec tp-lead"><p class="pg-lead">The letters in the order Hala teaches them, four at a time. Each card shows the letter’s name and sound, its shape alone and at the start, middle and end of a word, and a Gulf word that uses it. Tap a red button to hear it.</p></div>
 ${sets.slice(0, 3).map(set).join('\n')}
-${join(T.short)}
+${join(T.short, u)}
 ${sets.slice(3).map(set).join('\n')}
 ${reading.map(s => `<section class="pg-sec"><h2>${esc(s.n)}</h2><ul class="pg-words">${s.items.map(it => card(C, it)).join('')}</ul></section>`).join('\n')}
 ${feature(true, 'Then on to real Gulf Arabic', `<p>Once you can read the letters, Hala moves on to the Arabic people speak every day: greetings, numbers, the majlis, the souq. Pick one of six Gulf dialects and every lesson uses its words, read by voices from that country.</p><p><a href="/khaleeji-arabic/">What is Khaleeji Arabic?</a></p>`,
   `<ul class="pg-dl">${ORDER.map(k => `<li><a href="/${D[k].slug}/">${flagSvg(C, k, 'pg-fl')}<b>${esc(D[k].full || D[k].nm)}</b></a></li>`).join('')}</ul>`)}
 <nav class="pg-sec tp-more" aria-label="More topics"><h2>More topics</h2><ul>${TOPICS.filter(t => t !== T).map(t => `<li><a href="/${t.slug}/">${esc(t.name)}</a></li>`).join('')}</ul></nav>
-<section class="hl-end"><div class="sadu"></div><div class="hl-endin"><p class="ar" lang="ar" dir="rtl">يلا!</p><h2>Start with the 28 letters, in five minutes</h2><div class="hl-cta"><a class="btn" href="/#signup">Create a free account</a></div></div></section>`;
+<section class="hl-end"><div class="sadu"></div><div class="hl-endin"><p class="ar" lang="ar" dir="rtl">يلا!</p><h2>Start with the 28 letters, in five minutes</h2><div class="hl-cta"><a class="btn for-out" href="/#signup">Create a free account</a><a class="btn for-in" href="/#topics">Back to topics</a><a class="btn ghost for-in" href="/#learn">Continue learning</a></div></div></section>`;
   return shell(C, {title: T.title, desc: T.desc, url, ogTitle: T.name, ld, body: withIcon(C, body), css: TCSS});
 }
 
@@ -319,6 +337,12 @@ async function topicPages() {
   const C = await loadCourse();
   C.MSA = (await import('../src/data/msa.js')).MSA;
   Object.assign(C, await import('../src/data/letters.js'));
+  /* the app's Topics tab (src/data/topics.js) links to these pages: each of its links must be a page here, made from the same unit */
+  const {TOPICS: TAB} = await import('../src/data/topics.js');
+  for (const [slug, key] of TAB.flatMap(t => t.ts)) {
+    const T = TOPICS.find(x => x.slug === slug), u = C.UNITS.find(x => x.key === key);
+    if (!T || !u || T.unit !== u.t) throw new Error(`src/data/topics.js lists /${slug}/ for unit ${key}, but tools/topics.js has no such page for that unit`);
+  }
   return [...TOPICS.map(T => [`${T.slug}/index.html`, T.special === 'alphabet' ? alphabetPage(C, T) : topicPage(C, T)]), ['khaleeji-arabic/index.html', hubPage(C)]];
 }
 const TOPIC_URLS = [`${SITE}/khaleeji-arabic/`, ...TOPICS.map(T => `${SITE}/${T.slug}/`)];

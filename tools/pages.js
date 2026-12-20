@@ -80,7 +80,8 @@ function shell(C, {title, desc, url, ogTitle, ld, body, css = ''}) {
 <link rel="icon" href="/icons/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="theme-color" content="#1d1512">
-<script>/* the theme chosen on this device (src/core/prefs.js), before anything draws */try{var t=localStorage.getItem('hala-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>/* the theme chosen on this device (src/core/prefs.js), before anything draws; and "in" when a learner is signed in on this device
+   (the app's flag, src/account/session.js), so the page shows learners a way back instead of the sign-up buttons */try{var t=localStorage.getItem('hala-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;if(localStorage.getItem('hala-was-in')==='1')document.documentElement.classList.add('in')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
@@ -88,7 +89,7 @@ function shell(C, {title, desc, url, ogTitle, ld, body, css = ''}) {
 ${CSS}${css ? '\n' + css : ''}</style>
 </head>
 <body class="homev">
-<header class="top"><div class="bar"><a class="brand" href="/" aria-label="Hala, home"><img class="logo" src="/logo.png" alt="" width="42" height="42"><span>Hala<small>Khaleeji Arabic</small></span></a><div class="acct"><a class="abtn plain" href="/#signin">Sign in</a></div></div><div class="sadu"></div></header>
+<header class="top"><div class="bar"><a class="brand" href="/" aria-label="Hala, home"><img class="logo" src="/logo.png" alt="" width="42" height="42"><span>Hala<small>Khaleeji Arabic</small></span></a><div class="acct"><a class="abtn plain for-out" href="/#signin">Sign in</a><a class="abtn plain for-in" href="/#learn">Open Hala</a></div></div><div class="sadu"></div></header>
 <main id="v-home">
 ${body}
 <footer class="hl-foot"><a href="/">Hala</a> · learn Gulf Arabic (Khaleeji) for free · <a href="/khaleeji-arabic/">What is Khaleeji Arabic?</a> · ${IG}</footer>
@@ -156,6 +157,7 @@ ${feature(false, 'Six dialects, one app', `<p>${esc(nm)} is one of the six diale
 
 /* what the pages add to the homepage's styles */
 const CSS = `a.btn,a.abtn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+html:not(.in) .for-in,html.in .for-out{display:none!important}
 .pg-kick{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;margin:0 0 12px;color:var(--mut);font-weight:600;font-size:15px}
 .pg-kick .ar{font-size:20px;color:var(--acc)}
 .hl-strip a[aria-current] span{color:var(--ink);text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:3px;text-underline-offset:6px}

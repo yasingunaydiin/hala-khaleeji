@@ -9,6 +9,7 @@ import './styles/auth.css';
 import './styles/profile.css';
 import './styles/home.css';
 import './styles/words.css';
+import './styles/topics.css';
 import './styles/cookies.css';
 import './styles/circle.css';
 import './styles/milestone.css';

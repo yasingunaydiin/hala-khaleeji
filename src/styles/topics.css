@@ -1,0 +1,11 @@
+/* The Topics tab: links to the topic pages, in groups */
+.tpg{margin-bottom:6px}
+.tpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.tpc{text-decoration:none;color:inherit;display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 16px 12px 12px;border:1.5px solid var(--line);border-inline-start:6px solid var(--c);border-radius:12px;background:var(--card);cursor:pointer}
+.tpc:hover{background:var(--wool)}
+.tpc-p{width:44px;height:44px;flex:none;border-radius:8px;background:var(--pat) 0 0/22px 22px;box-shadow:inset 0 0 0 1px rgb(0 0 0/.15)}
+.tpc-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.tpc-t b{font-size:16px;font-weight:600;line-height:1.25}
+.tpc-t small{color:var(--mut);font-size:13px}
+.tpc-ar{font-family:'Reem Kufi',sans-serif;font-size:19px;color:var(--mut)}
+@media(max-width:520px){.tpc-ar{display:none}}

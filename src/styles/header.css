@@ -28,7 +28,7 @@ body.authv .tabs,body.authv .stats,body.authv .acct{display:none}
 .tabs .ti{display:none}
 .tabs .tprof{display:none}
 @media(max-width:600px){
-  .top .tabs{position:fixed;inset:auto 0 0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+  .top .tabs{position:fixed;inset:auto 0 0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);gap:0;
     background:var(--blk);padding:6px 8px calc(6px + env(safe-area-inset-bottom));
     border-top:4px solid transparent;border-image:repeating-linear-gradient(90deg,var(--red) 0 8px,var(--gold) 8px 10px,var(--red) 10px 18px,#f6efe3 18px 20px) 4}
   .top .tabs a{flex-direction:column;justify-content:center;gap:2px;min-height:56px;padding:4px 2px;border:2px solid transparent;border-radius:12px;opacity:.7;font-size:12px;font-weight:600}
