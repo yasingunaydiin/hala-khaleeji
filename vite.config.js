@@ -2,8 +2,9 @@ import { defineConfig } from 'vite';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { dialectPages } from './tools/pages.js';
+import { dialectPages, PAGE_URLS } from './tools/pages.js';
 import { legalPages } from './tools/legal.js';
+import { topicPages, TOPIC_URLS } from './tools/topics.js';
 
 /* After the build, write dist/sw.js: the service worker (src/pwa/sw.js) with the list of
    every built file and a version made from their contents, so the app works offline. */
@@ -15,7 +16,8 @@ function serviceWorker() {
       const dist = 'dist', files = [];
       const walk = d => { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : files.push(p); } };
       walk(dist);
-      const keep = files.filter(p => !/\/sw\.js$|\/\.|^dist\/(og\.jpg|robots\.txt|sitemap\.xml)$|^dist\/email\//.test(p)).sort();  /* not needed offline: link previews, crawler files, email images */
+      const forSearch = new Set(TOPIC_URLS.map(u => 'dist/' + new URL(u).pathname.slice(1) + 'index.html'));
+      const keep = files.filter(p => !/\/sw\.js$|\/\.|^dist\/(og\.jpg|robots\.txt|sitemap\.xml)$|^dist\/email\//.test(p) && !forSearch.has(p.split('\\').join('/'))).sort();  /* not needed offline: link previews, crawler files, email images, the topic and hub pages */
       const hash = createHash('sha1');
       for (const p of keep) hash.update(p).update(readFileSync(p));
       const list = keep.map(p => "/" + relative(dist, p).split("\\").join("/"));
@@ -27,21 +29,25 @@ function serviceWorker() {
   };
 }
 
-/* The dialect pages for search engines (tools/pages.js) and the privacy and account deletion pages (tools/legal.js):
+/* The dialect, topic and hub pages for search engines (tools/pages.js, tools/topics.js) and the privacy and account deletion pages (tools/legal.js):
    written into the build, and served on the dev server */
+const allPages = async () => [...await dialectPages(), ...await topicPages(), ...legalPages()];
 function pages() {
   return {
     name: 'hala-dialect-pages',
     async generateBundle() {
-      for (const [fileName, source] of [...await dialectPages(), ...legalPages()]) this.emitFile({ type: 'asset', fileName, source });
+      for (const [fileName, source] of await allPages()) this.emitFile({ type: 'asset', fileName, source });
+      /* the sitemap: the homepage, the hub, the dialect pages and the topic pages, so a new page is listed without editing it by hand */
+      const urls = ['https://learnkhaleeji.com/', ...TOPIC_URLS.slice(0, 1), ...PAGE_URLS, ...TOPIC_URLS.slice(1)];
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n` });
     },
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
-        const m = /^\/([a-z]+-arabic|privacy|delete-account)\/?(index\.html)?$/.exec((req.url || '').split('?')[0]);
+        const m = /^\/([a-z-]+)\/?(index\.html)?$/.exec((req.url || '').split('?')[0]);
         if (!m) return next();
-        if (!req.url.split('?')[0].endsWith('/') && !m[2]) { res.statusCode = 301; res.setHeader('Location', '/' + m[1] + '/'); return res.end(); }
-        const p = [...await dialectPages(), ...legalPages()].find(([f]) => f === m[1] + '/index.html');
+        const all = await allPages(), p = all.find(([f]) => f === m[1] + '/index.html');
         if (!p) return next();
+        if (!req.url.split('?')[0].endsWith('/') && !m[2]) { res.statusCode = 301; res.setHeader('Location', '/' + m[1] + '/'); return res.end(); }
         res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.end(p[1]);
       });
     },

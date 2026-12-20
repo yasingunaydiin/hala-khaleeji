@@ -25,7 +25,9 @@ const D = {
   om: {slug: 'omani-arabic', nm: 'Omani', land: 'Oman', in: 'in Oman', ar: 'اللهجة العمانية',
     intro: [`Omani Arabic changes from place to place more than any other Gulf dialect: the coast, the mountains and Dhofar in the south all sound different.`,
       `Hala follows the Arabic of northern Oman, around Muscat and the interior, with forms like مو؟ (mu?) for “what?”, باغي (baaghi) for “I want” and تو (taw) for “now”.`]},
-  sa: {slug: 'saudi-arabic', nm: 'Saudi', full: 'Saudi (Najdi)', land: 'Saudi Arabia', in: 'in central Saudi Arabia', ar: 'اللهجة النجدية',
+  /* searches say "najdi arabic" far more than "saudi arabic", so the title and heading lead with Najdi; the address stays /saudi-arabic/ */
+  sa: {slug: 'saudi-arabic', nm: 'Najdi', full: 'Saudi (Najdi)', head: 'Najdi Arabic', alt: '(Saudi Arabic)', land: 'Saudi Arabia', in: 'in central Saudi Arabia', ar: 'اللهجة النجدية',
+    desc: `Learn Najdi Arabic, the Saudi Arabic of Riyadh and central Saudi Arabia, for free: short lessons with recordings, from the alphabet to everyday conversation. Hear how Najdis say “how are you?”, “what?” and more.`,
     intro: [`Najdi Arabic is the Arabic of central Saudi Arabia: Riyadh, Al-Qassim and Ha’il. It is the accent most people mean by “Saudi”, heard in the capital and across Saudi TV.`,
       `Many Gulf families trace their roots to Najd, so it shares a lot with its neighbours, but it has its own signatures: وش؟ (wesh?) for “what?”, كيفك؟ (kaifak?) for “how are you?” and مرة (marra) for “very”.`]},
 };
@@ -54,7 +56,48 @@ const flagSvg = (C, d, cls = 'hl-flag') => `<svg class="${cls}" viewBox="0 0 30 
 const rug = (C, d) => `<div class="hl-rug"><div class="sadu"></div><div class="hl-tiles">${C.SCN[d].map(l => `<svg class="hl-lm" viewBox="30 -6 160 116" preserveAspectRatio="xMidYMax meet" style="background:${C.SCC[d]};color:${C.SCC[d]}" role="img" aria-label="${esc(l.t)}">${l.s}</svg>`).join('')}</div><div class="sadu"></div><div class="hl-fringe"></div></div>`;
 const feature = (flip, title, text, art) => `<section class="hl-ft${flip ? ' flip' : ''}"><div class="hl-tx"><h2>${title}</h2>${text}</div><div class="hl-art">${art}</div></section>`;
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
-const arIn = t => esc(t).replace(/([؀-ۿ][؀-ۿً-ْ\s؟]*[؀-ۿ؟])/g, '<bdi lang="ar" dir="rtl">$1</bdi>');
+/* Arabic inside English text, isolated so the line keeps its order (a single letter too: "3 is ع, 5 is خ") */
+const arIn = t => esc(t).replace(/([؀-ۿ](?:[؀-ۿً-ْ\s؟]*[؀-ۿ؟])?)/g, '<bdi lang="ar" dir="rtl">$1</bdi>');
+
+/* every page's frame: the head, the homepage's top bar and footer, and the tap-to-listen script. css: the page's own styles */
+const IG = `<a class="hl-ig" href="https://www.instagram.com/learnkhaleeji/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a>`;
+function shell(C, {title, desc, url, ogTitle, ld, body, css = ''}) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hala">
+<meta property="og:url" content="${url}">
+<meta property="og:title" content="${esc(ogTitle)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:image" content="${SITE}/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1d1512">
+<script>/* the theme chosen on this device (src/core/prefs.js), before anything draws */try{var t=localStorage.getItem('hala-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap">
+<script type="application/ld+json">${JSON.stringify(ld)}</script>
+<style>${C.css}
+${CSS}${css ? '\n' + css : ''}</style>
+</head>
+<body class="homev">
+<header class="top"><div class="bar"><a class="brand" href="/" aria-label="Hala, home"><img class="logo" src="/logo.png" alt="" width="42" height="42"><span>Hala<small>Khaleeji Arabic</small></span></a><div class="acct"><a class="abtn plain" href="/#signin">Sign in</a></div></div><div class="sadu"></div></header>
+<main id="v-home">
+${body}
+<footer class="hl-foot"><a href="/">Hala</a> · learn Gulf Arabic (Khaleeji) for free · <a href="/khaleeji-arabic/">What is Khaleeji Arabic?</a> · ${IG}</footer>
+</main>
+<script>document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(b)new Audio(b.dataset.a).play().catch(function(){})})</script>
+</body>
+</html>
+`;
+}
 
 function page(C, d) {
   const P = D[d], nm = P.nm, full = P.full || nm, url = `${SITE}/${P.slug}/`, go = `/?d=${d}#signup`;
@@ -73,46 +116,19 @@ function page(C, d) {
   const card = (ar, tr, en, o) => `<li class="pg-w"><div class="pg-wa">${spk(ar)}<span class="ar" lang="ar" dir="rtl">${esc(ar)}</span></div><small>${esc(tr)} · ${esc(cap(en))}</small>${o === undefined ? '' : `<p>${o ? `Elsewhere: ${o}` : 'The same across the Gulf'}</p>`}</li>`;
   const chat = ['how are you?', 'what?', 'I’m busy right now'].map(by).filter(Boolean);
   const bands = C.FLAT.slice(0, 7).map(s => `<i style="--pat:${C.pat(s)}"></i>`).join('');
-  const title = `Learn ${full} Arabic for free, with audio | Hala`;
-  const desc = `Learn ${nm} Arabic, the Gulf Arabic spoken ${P.in}, for free: short lessons with recordings, from the alphabet to everyday conversation. Hear how ${nm}s say “how are you?”, “what?” and more.`;
+  const head = P.head || `${full} Arabic`;
+  const title = `Learn ${head}${P.alt ? ' ' + P.alt : ''} for free, with audio | Hala`;
+  const desc = P.desc || `Learn ${nm} Arabic, the Gulf Arabic spoken ${P.in}, for free: short lessons with recordings, from the alphabet to everyday conversation. Hear how ${nm}s say “how are you?”, “what?” and more.`;
   const ld = {'@context': 'https://schema.org', '@graph': [
-    {'@type': 'Course', name: `Learn ${full} Arabic`, description: desc, url, inLanguage: 'en', teaches: `${full} Arabic (Gulf Arabic, Khaleeji)`, isAccessibleForFree: true,
+    {'@type': 'Course', name: `Learn ${head}`, description: desc, url, inLanguage: 'en', teaches: `${full} Arabic (Gulf Arabic, Khaleeji)`, isAccessibleForFree: true,
       provider: {'@type': 'Organization', name: 'Hala', url: SITE + '/'}, offers: {'@type': 'Offer', price: 0, priceCurrency: 'USD', category: 'Free'},
       hasCourseInstance: {'@type': 'CourseInstance', courseMode: 'Online', courseWorkload: 'PT5M'}},
-    {'@type': 'BreadcrumbList', itemListElement: [{'@type': 'ListItem', position: 1, name: 'Hala', item: SITE + '/'}, {'@type': 'ListItem', position: 2, name: `${full} Arabic`, item: url}]}]};
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>${esc(title)}</title>
-<meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${url}">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Hala">
-<meta property="og:url" content="${url}">
-<meta property="og:title" content="${esc(`Learn ${full} Arabic for free`)}">
-<meta property="og:description" content="${esc(desc)}">
-<meta property="og:image" content="${SITE}/og.jpg">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/icons/favicon-48.png" sizes="48x48" type="image/png">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-<meta name="theme-color" content="#1d1512">
-<script>/* the theme chosen on this device (src/core/prefs.js), before anything draws */try{var t=localStorage.getItem('hala-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap">
-<script type="application/ld+json">${JSON.stringify(ld)}</script>
-<style>${C.css}
-${CSS}</style>
-</head>
-<body class="homev">
-<header class="top"><div class="bar"><a class="brand" href="/" aria-label="Hala, home"><img class="logo" src="/logo.png" alt="" width="42" height="42"><span>Hala<small>Khaleeji Arabic</small></span></a><div class="acct"><a class="abtn plain" href="/#signin">Sign in</a></div></div><div class="sadu"></div></header>
-<main id="v-home">
-<section class="hl-hero">
+    {'@type': 'BreadcrumbList', itemListElement: [{'@type': 'ListItem', position: 1, name: 'Hala', item: SITE + '/'}, {'@type': 'ListItem', position: 2, name: head, item: url}]}]};
+  return shell(C, {title, desc, url, ogTitle: `Learn ${head} for free`, ld, body: `<section class="hl-hero">
   ${rug(C, d)}
   <div class="hl-intro">
     <p class="pg-kick">${flagSvg(C, d)}<span>${esc(full)} Arabic</span><span class="ar" lang="ar" dir="rtl">${P.ar}</span></p>
-    <h1>Learn ${esc(full)} Arabic</h1>
+    <h1>Learn ${esc(head)}</h1>
     <p class="hl-sub">Free, five-minute lessons in the Arabic people really speak ${esc(P.in)}, with a recording of every word.</p>
     <div class="hl-cta"><a class="btn" href="${go}">Start learning ${esc(nm)}</a><a class="btn ghost" href="/#signin">I already have an account</a></div>
   </div>
@@ -135,12 +151,7 @@ ${feature(true, 'Weave your way to fluency', `<p>Choose ${esc(full)} and every l
 ${feature(false, 'Six dialects, one app', `<p>${esc(nm)} is one of the six dialects of Gulf Arabic, also called Khaleeji or Khaliji. Want to understand the rest of the Gulf too? Switch dialect any time, and your progress in each one is kept.</p>`,
   `<ul class="pg-dl">${ORDER.filter(k => k !== d).map(k => `<li><a href="/${D[k].slug}/">${flagSvg(C, k, 'pg-fl')}<b>${esc(D[k].full || D[k].nm)}</b></a></li>`).join('')}</ul>`)}
 <section class="hl-end"><div class="sadu"></div><div class="hl-endin"><p class="ar" lang="ar" dir="rtl">يلا!</p><h2>Your first ${esc(nm)} lesson takes five minutes</h2><div class="hl-cta"><a class="btn" href="${go}">Start learning ${esc(nm)}</a></div></div></section>
-<footer class="hl-foot"><a href="/">Hala</a> · learn Gulf Arabic (Khaleeji) for free · <a class="hl-ig" href="https://www.instagram.com/learnkhaleeji/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a></footer>
-</main>
-<script>document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(b)new Audio(b.dataset.a).play().catch(function(){})})</script>
-</body>
-</html>
-`;
+`});
 }
 
 /* what the pages add to the homepage's styles */
@@ -154,6 +165,9 @@ const CSS = `a.btn,a.abtn{display:inline-flex;align-items:center;justify-content
 .pg-sec{max-width:1040px;margin:auto;padding:48px 20px}
 .pg-sec h2{font-size:clamp(32px,4.2vw,46px);line-height:1.1;color:var(--acc);margin:0 0 12px;letter-spacing:-.01em}
 .pg-lead{color:var(--mut);font-size:17px;max-width:620px;margin:0 0 26px}
+/* one gap where two blocks meet, not both blocks' padding added up */
+.pg-sec+.pg-sec,.hl-ft+.pg-sec{padding-top:0}.pg-sec+.hl-ft{padding-top:24px}
+.pg-sec h2+:not(.pg-lead){margin-top:22px}
 .pg-words{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .pg-w{background:var(--wool);border:2px solid var(--line);border-radius:18px 18px 18px 4px;padding:12px 16px 14px}
 .pg-w:nth-child(even){background:var(--card);border-radius:18px 18px 4px 18px}
@@ -178,4 +192,4 @@ async function dialectPages() {
 const PAGE_URLS = ORDER.map(d => `${SITE}/${D[d].slug}/`);
 const SLUGS = Object.fromEntries(ORDER.map(d => [d, D[d].slug]));
 
-export {dialectPages, PAGE_URLS, SLUGS};
+export {dialectPages, PAGE_URLS, SLUGS, SITE, ORDER, D, esc, clip, cap, arIn, flagSvg, rug, feature, shell, loadCourse};
