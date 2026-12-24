@@ -6,7 +6,7 @@ import '../styles/lesson.css';
 import '../styles/profile.css';
 import '../styles/home.css';
 import {FLAG,LM,LMS,SCC} from '../data/art.js';
-import {CATS,CAT_IDS} from '../data/cats.js';
+import {CATS,CAT_IDS,RUG_OF} from '../data/cats.js';
 import {DESIGNS,RUGS,setRug} from './catStyles.js';
 import {petCats} from '../ui/pet.js';
 import {FLAT} from '../data/units.js';
@@ -16,7 +16,7 @@ import {pat} from '../ui/patterns.js';
 const $=id=>document.getElementById(id);
 /* a cat in the design being looked at (catStyles.js) */
 const C=(id,p,o)=>DESIGNS.find(d=>d[0]===design)[3](id,p,o);
-let cat='kw',design='drawn',rugC='red',dark=matchMedia('(prefers-color-scheme: dark)').matches;
+let cat='kw',design='drawn',rugC=null,dark=matchMedia('(prefers-color-scheme: dark)').matches;
 
 /* home.js: the landmark tiles, the rug with Gattu napping on it, the six cats on their mats */
 const VBX={kw:40,bh:40,qa:30,ae:40,om:20,sa:32};
@@ -35,7 +35,7 @@ function draw(){
   $('bar').innerHTML=CAT_IDS.map(k=>`<button type="button" data-cat="${k}" aria-pressed="${k===cat}"><svg viewBox="0 0 30 20" width="20" height="13" aria-hidden="true">${FLAG[k]}</svg> ${CATS[k].nm}</button>`).join('')
     +`<button type="button" data-dark aria-pressed="${dark}">Dark mode</button>`;
   const dr=DESIGNS.find(d=>d[0]==='drawn')[3];
-  $('rugs').innerHTML=RUGS.map(([k,n])=>`<button type="button" class="rz${k===rugC?' on':''}" data-rug="${k}"><span>${dr(cat,'sit',k)}${dr(cat,'nap',k)}</span><b>${n}</b></button>`).join('');
+  $('rugs').innerHTML=RUGS.map(([k,n])=>`<button type="button" class="rz${k===rugC?' on':''}" data-rug="${k}"><span>${dr(cat,'sit',k)}${dr(cat,'nap',k)}</span><b>${n}</b><small>${CAT_IDS.filter(i=>RUG_OF[i]===k).map(i=>CATS[i].nm).join(', ')||'&nbsp;'}</small></button>`).join('');
   $('poses').innerHTML=['sit','happy','oops','sleep','lie','nap'].map(p=>`<figure>${C(cat,p)}<figcaption>${p}</figcaption></figure>`).join('');
   $('learn').innerHTML=`<div class="uw peeked"><span class="lpeek">${C(cat,'sit',{crop:'peek'})}</span><div class="rug"><div class="sadu"></div>${row(FLAT[0],'dn')}${row(FLAT[1],'cur')}${row(FLAT[2],'lk')}<div class="sadu"></div></div><div class="fringe"></div></div>`;
   $('feet').innerHTML=foot(1,'<b>Shaatir!</b>')+foot(0,'<b>Not quite</b>Correct answer: <span class="ar" style="font-size:22px">شلونك</span>');
@@ -47,7 +47,7 @@ function draw(){
   $('home').innerHTML=`<section class="hl-hero">${rug()}</section>${catsArt()}`;
 }
 document.addEventListener('click',e=>{
-  const r=e.target.closest('button[data-rug]');if(r){rugC=r.dataset.rug;setRug(rugC);draw();return}
+  const r=e.target.closest('button[data-rug]');if(r){rugC=rugC===r.dataset.rug?null:r.dataset.rug;setRug(rugC);draw();return}
   const b=e.target.closest('[data-cat]');if(b){cat=b.dataset.cat;draw();return}
   if(e.target.closest('[data-dark]')){dark=!dark;draw()}
 });

@@ -4,7 +4,7 @@
    Kuwait's cat is their orange cat and Bahrain's their calico as drawn; the others are the calico with its orange patch recoloured.
    Poses only change the face: sit (as drawn), happy (sparkles), oops (open eyes, a sweat drop), sleep (closed eyes),
    pet (happy, while being petted); lie, nap and purr are the same cat sitting on its rug, awake, asleep and petted.
-   Options: rug, one of RUGS or 'none'; crop 'peek', only its head and front paws, to peek over the edge of a rug.
+   Options: rug, one of RUGS or 'none' (each country has its own, RUG_OF); crop 'peek', only its head and front paws, to peek over the edge of a rug.
    ui/pet.js swaps a cat to pet or purr while it is petted. The preview page cats.html (dev server only) shows every place a cat appears. */
 import {CALICO,ORANGE} from './catDrawing.js';
 
@@ -40,8 +40,12 @@ const RUGS=[
 const PAWS=[19,31].map(x=>`<rect x="${x+1}" y="30" width="7" height="1" fill="#211d1c"/><rect x="${x}" y="31" width="9" height="4" fill="#211d1c"/><rect x="${x+1}" y="31" width="7" height="2" fill="#ebcfce"/><rect x="${x+1}" y="33" width="7" height="1" fill="#c4afae"/><rect x="${x+3}" y="32" width="1" height="2" fill="#211d1c"/><rect x="${x+5}" y="32" width="1" height="2" fill="#211d1c"/>`).join('');
 
 /* one cat as an SVG. label: what a screen reader says; leave it out where the cat only decorates */
-function catSvg(id,pose='sit',{cls='',label,rug='red',crop}={}){
-  const rk=crop?'none':rug,bare=rk==='none';   /* rug 'none': the cat alone, without its rug */
+/* each country's rug: Kuwait the Gulf's blue, Bahrain and Qatar their flags' red and maroon, the Emirates the black of its flag,
+   Oman undyed wool for frankincense (Luban), Saudi its flag's green */
+const RUG_OF={kw:'indigo',bh:'red',qa:'maroon',ae:'black',om:'sand',sa:'green'};
+
+function catSvg(id,pose='sit',{cls='',label,rug,crop}={}){
+  const rk=crop?'none':rug||RUG_OF[id]||'red',bare=rk==='none';   /* rug 'none': the cat alone, without its rug */
   const src=id==='kw'||!CATS[id]?ORANGE:CALICO,x=faceOf(pose);
   const g=src.rows.map(r=>r.split(''));
   const col=Object.assign({},src.colours,PATCH[id]||{},{W:'#ffffff',Y:'#e9a21b',L:'#7cc8f2'},(RUGS.find(x=>x[0]===rk)||RUGS[0])[2]);
@@ -64,4 +68,4 @@ function catSvg(id,pose='sit',{cls='',label,rug='red',crop}={}){
   return`<svg class="cat cat-${pose}${cls?' '+cls:''}" viewBox="${vb}" data-cat="${CATS[id]?id:'kw'}" data-pose="${pose}" data-rug="${rk}"${crop?` data-crop="${crop}"`:''} ${a}><g shape-rendering="crispEdges">${r}</g>${z}</svg>`;
 }
 
-export {CATS,CAT_IDS,RUGS,catSvg};
+export {CATS,CAT_IDS,RUGS,RUG_OF,catSvg};
