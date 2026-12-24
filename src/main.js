@@ -24,6 +24,8 @@ import {startMarks} from './ui/marks.js';
 import {showBanner} from './ui/cookies.js';
 import {startPWA} from './ui/install.js';
 import {startFestive} from './ui/festive.js';
+import {bootCat} from './ui/bootCat.js';
+import {myCatSvg} from './ui/cat.js';
 // these register their own click and key handlers when loaded
 import './ui/sheet.js';
 import './ui/learn.js';
@@ -36,6 +38,7 @@ import './account/authView.js';
 
 startFestive();
 setS(Object.assign(blank(), readLocal(KEY) || {}));
+bootCat(myCatSvg('sit',{tail:true,blink:true,meow:true,lick:true}));
 startMarks();
 render();
 startAuth();

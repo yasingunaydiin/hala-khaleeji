@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loading screen · Hala (dev)</title>
+<!-- The loading screen with its cat (dev server only): the same markup and styles as #boot in index.html.
+     Pick a cat to see each country's; the build only includes index.html. -->
+<style>
+.boot{display:flex;flex-direction:column;align-items:center;gap:18px;padding:24vh 16px 0}
+.boot[hidden]{display:none}
+.boot-w{display:flex;gap:12px}
+.boot-w i{width:16px;height:16px;border-radius:3px;background:var(--red,#b3261e);transform:rotate(45deg) scale(.55);opacity:.3;animation:bootd 1.2s ease-in-out infinite}
+.boot-w i:nth-child(2){background:var(--gold,#e9a21b);animation-delay:.12s}
+.boot-w i:nth-child(3){background:var(--teal,#0f6f78);animation-delay:.24s}
+.boot-w i:nth-child(4){background:var(--gold,#e9a21b);animation-delay:.36s}
+.boot-w i:nth-child(5){animation-delay:.48s}
+.boot-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@keyframes bootd{0%,70%,100%{transform:rotate(45deg) scale(.55);opacity:.3}35%{transform:rotate(45deg) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.boot-w i{animation-duration:2.4s}}
+</style>
+<style>
+  body{margin:0;min-height:100vh}
+  .bar{position:fixed;top:12px;left:0;right:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .bar button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:600;cursor:pointer}
+  .bar button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<div class="boot" id="boot" role="status"><span class="boot-w" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="boot-t">Loading</span></div>
+<script type="module" src="/src/dev/loading.js"></script>
+</body>
+</html>

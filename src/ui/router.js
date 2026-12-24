@@ -15,15 +15,18 @@ import {milestone} from './milestone.js';
 import {festive} from './festive.js';
 import {needsPage,renderDialPage} from './dialAsk.js';
 
+/* dev server only: /?home shows the homepage even when signed in, for the cat preview page (cats.html) */
+const FORCE_HOME=import.meta.env.DEV&&new URLSearchParams(location.search).has('home');
+
 function route(){
   /* an invite link: keep the code, sign up or in if needed, then add the friend on the profile */
   if(location.hash.startsWith('#join=')){takeJoin(location.hash.slice(6));history.replaceState(null,'',auth&&!ME?'#signup':'#profile')}
   /* until Firebase knows who a returning learner is (or, on a device without their progress, until it arrives), show only the loading diamonds (#boot in index.html) */
-  const wait=!!auth&&!authReady&&!ME&&wasIn()||isHolding();
+  const wait=!FORCE_HOME&&(!!auth&&!authReady&&!ME&&wasIn()||isHolding());
   $('#boot').hidden=!wait;
   festive(false);   /* the special-day card: only the homepage and Learn turn it back on, below */
   if(wait){$('#v-dial').hidden=true;$('#v-home').hidden=$('#v-auth').hidden=$('#v-learn').hidden=$('#v-letters').hidden=$('#v-words').hidden=$('#v-topics').hidden=$('#bd').hidden=$('#v-profile').hidden=true;return}
-  const na=needAuth(),home=na&&location.hash!=='#signin'&&location.hash!=='#signup',a=na&&!home;
+  const na=needAuth()||FORCE_HOME,home=na&&location.hash!=='#signin'&&location.hash!=='#signup',a=na&&!home;
   if(!na&&/^#sign(in|up)$/.test(location.hash))history.replaceState(null,'',pending()&&ME?'#profile':'#learn');
   document.body.classList.toggle('authv',a);
   document.body.classList.toggle('homev',home);

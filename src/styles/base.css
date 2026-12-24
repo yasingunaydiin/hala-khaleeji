@@ -43,3 +43,25 @@ main{max-width:680px;margin:auto;padding:28px 16px 80px}
 svg.cat.petting,svg.cat.petted{animation:none}
 @media (prefers-reduced-motion:reduce){.pet-heart{animation:petfade 1.1s ease-out forwards}}
 @keyframes petfade{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+/* the loading screen's cat (ui/bootCat.js): sits still on its rug above the diamonds, swishing its tail
+   and blinking now and then; "Loading…" and a tip below */
+.boot-cat{position:relative;width:120px;height:120px;margin-bottom:-10px}
+.boot-cat svg{width:100%;height:100%;display:block}
+.boot-cat .cat-tail{animation:bctail 3s ease-in-out infinite}
+.boot-cat .cat-blink{opacity:0;animation:bcblink 4.5s steps(1) infinite}
+/* a 10s round: it meows (the mouth opens and a speech bubble pops up), then licks its paw, the tongue flicking */
+.boot-cat .cat-meow{opacity:0;animation:bcmouth 10s steps(1) 1.5s infinite}
+.boot-cat .cat-lick{opacity:0;animation:bclick 10s steps(1) 1.5s infinite}
+.boot-cat .cat-tongue{animation:bctongue .4s steps(1) infinite}
+.bc-meow{position:absolute;left:78%;top:-4px;background:var(--card,#fff);color:var(--ink);border:2px solid var(--line);border-radius:12px 12px 12px 3px;padding:2px 9px;font-size:15px;font-weight:700;white-space:nowrap;opacity:0;transform-origin:0 100%;animation:bcbubble 10s ease-out 1.5s infinite}
+.boot.has-cat .boot-t{position:static;width:auto;height:auto;overflow:visible;clip-path:none;font-weight:700;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.boot.has-cat .boot-t::after{content:"…"}
+.boot-tip{max-width:340px;margin:-6px 0 0;text-align:center;color:var(--mut);font-size:16px;line-height:1.5}
+.boot-tip [lang=ar]{font-size:1.15em}
+@keyframes bctail{0%,100%{transform:rotate(0)}30%{transform:rotate(-12deg)}55%{transform:rotate(4deg)}75%{transform:rotate(-5deg)}}
+@keyframes bcblink{0%{opacity:0}88%{opacity:1}92%{opacity:0}}
+@keyframes bcmouth{0%{opacity:1}5%{opacity:0}9%{opacity:1}13%,100%{opacity:0}}
+@keyframes bclick{0%{opacity:0}40%{opacity:1}62%{opacity:0}}
+@keyframes bctongue{0%{opacity:1}50%{opacity:0}}
+@keyframes bcbubble{0%{opacity:0;transform:scale(.5)}4%{opacity:1;transform:scale(1.08)}7%{transform:scale(1)}20%{opacity:1}25%,100%{opacity:0;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.boot-cat .cat-tail{animation:none}.bc-meow{transform:none}}

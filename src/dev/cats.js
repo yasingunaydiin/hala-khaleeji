@@ -18,12 +18,6 @@ const $=id=>document.getElementById(id);
 const C=(id,p,o)=>DESIGNS.find(d=>d[0]===design)[3](id,p,o);
 let cat='kw',design='drawn',rugC=null,dark=matchMedia('(prefers-color-scheme: dark)').matches;
 
-/* home.js: the landmark tiles, the rug with Gattu napping on it, the six cats on their mats */
-const VBX={kw:40,bh:40,qa:30,ae:40,om:20,sa:32};
-const tile=c=>`<svg class="hl-lm" viewBox="${VBX[c]} -6 160 116" preserveAspectRatio="xMidYMax meet" style="background:${SCC[c]};color:${SCC[c]}">${LM[c]}</svg>`;
-const rug=()=>`<div class="hl-rug"><span class="hl-rcat">${C('kw','nap')}</span><div class="sadu"></div><div class="hl-tiles">${CAT_IDS.map(tile).join('')}</div><div class="sadu"></div><div class="hl-fringe"></div></div>`;
-const catsArt=()=>`<div class="hl-cats">${CAT_IDS.map((c,i)=>`<figure class="hl-cat"><div class="hl-mat" style="--pat:${pat(FLAT[i*2])}">${C(c,'sit')}</div><figcaption><b>${CATS[c].nm} <span class="ar" lang="ar">${CATS[c].ar}</span></b><small>${LMS[c][0]}</small></figcaption></figure>`).join('')}</div>`;
-
 /* learn.js: three bands, the middle one woven next */
 const row=(s,st)=>`<button class="rw${st==='dn'?' dn':''}${st==='cur'?' cur':st==='lk'?' lk':''}" style="--pat:${pat(s)}"><span class="sw">${st==='lk'?IC.lock:''}</span><span class="rt"><b>${s.n}</b><small>Band</small></span><span class="re">${st==='dn'?[1,2,3].map(()=>IC.dia(1,'#e9a21b')).join(''):st==='cur'?'<em>Weave next</em>':''}</span></button>`;
 const foot=(ok,note)=>`<div class="foot ${ok?'ok':'bad'}"><div class="fin"><div class="fb"><span class="fcat">${C(cat,ok?'happy':'oops')}</span>${note}</div><button class="btn" type="button">Continue</button></div></div>`;
@@ -44,7 +38,6 @@ function draw(){
   <div class="box"><div class="qw end"><p class="qp">Not quite yet</p><p class="qs">Unit test</p><div class="ecat">${C(cat,'oops')}</div><div class="score"><b>61%</b><small>11 of 18 right · 80% to pass</small></div></div></div>
   <div class="box"><div class="qw end out"><p class="qp">Out of lives</p><div class="ecat">${C(cat,'oops')}</div><p class="qs">No problem. Every mistake teaches you something.</p></div></div>`;
   $('prof').innerHTML=[1,0].map(on=>`<section class="psec pcat"><h2>Your cat</h2><div class="pcatin">${C(cat,on?'sit':'sleep')}<p><b>${c.nm} <span class="ar" lang="ar">${c.ar}</span></b>${c.about[0].toUpperCase()+c.about.slice(1)}. ${on?'Keeps you company while you learn.':'Asleep until your next lesson.'}</p></div></section>`).join('<br>');
-  $('home').innerHTML=`<section class="hl-hero">${rug()}</section>${catsArt()}`;
 }
 document.addEventListener('click',e=>{
   const r=e.target.closest('button[data-rug]');if(r){rugC=rugC===r.dataset.rug?null:r.dataset.rug;setRug(rugC);draw();return}
@@ -53,3 +46,47 @@ document.addEventListener('click',e=>{
 });
 draw();
 petCats((id,p,el)=>C(id,p,{rug:el.dataset.rug,crop:el.dataset.crop}));
+
+/* the real homepage (the app at /?home, dev server only), with the places a cat could go marked by number */
+const SPOTS=`
+.num{position:absolute;z-index:5;width:24px;height:24px;border-radius:50%;background:#b3261e;color:#fff;font:700 14px/24px sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+.c svg{width:100%;height:100%;display:block}
+.c1{width:30px;height:23px;display:inline-block}
+.hl-strip li:first-child a{position:relative}
+.hl-loom{position:relative}
+.c2{position:absolute;z-index:2;top:-50px;right:18%;width:62px;height:54px}
+.c3row{display:flex;align-items:flex-end;gap:8px;max-width:100%}
+.c3row .hl-bub{max-width:none}
+.c3row.l{justify-self:start}.c3row.r{justify-self:end}
+.c3{flex:none;width:44px;height:33px}
+.hl-st:first-child{position:relative}
+.c4{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:38px;height:51px}
+.hl-end{position:relative}
+.c5{position:absolute;top:-33px;left:50%;transform:translateX(-50%);display:flex;gap:14px;z-index:1}
+.c5 .c{width:44px;height:33px}`;
+function spots(d){
+  const hv=d.getElementById('v-home');if(!hv||!hv.querySelector('.hl-strip')||hv.dataset.spots)return false;
+  hv.dataset.spots='1';
+  d.head.insertAdjacentHTML('beforeend',`<style>${SPOTS}</style>`);
+  const num=(el,n,css)=>{const b=d.createElement('span');b.className='num';b.textContent=n;b.style.cssText=css;el.appendChild(b)};
+  const head=(id,cls)=>`<span class="c ${cls}">${C(id,'sit',{crop:'head'})}</span>`;
+  /* 1: each country's cat beside its flag in the strip */
+  hv.querySelectorAll('.hl-strip li a').forEach((a,i)=>{const id=CAT_IDS[i];if(id)a.querySelector('.hl-flag').insertAdjacentHTML('afterend',head(id,'c1'))});
+  num(hv.querySelector('.hl-strip li:first-child a'),1,'left:-30px;top:-2px');
+  /* 2: a cat peeking over the top of the loom, paws on the edge */
+  const loom=hv.querySelector('.hl-loom');loom.insertAdjacentHTML('afterbegin',`<span class="c c2">${C('kw','sit',{crop:'peek'})}</span>`);num(loom,2,'right:4%;top:-48px');
+  /* 3: two cats talking in the chat */
+  hv.querySelectorAll('.hl-bub').forEach(b=>{const r=b.classList.contains('r'),w=d.createElement('div');w.className='c3row '+(r?'r':'l');b.replaceWith(w);w.appendChild(b);
+    w.insertAdjacentHTML(r?'beforeend':'afterbegin',head(r?'bh':'kw','c3'))});
+  const chat=hv.querySelector('.hl-chat');chat.style.position='relative';num(chat,3,'left:-30px;top:0');
+  /* 4: a cat sitting on the first step */
+  const st=hv.querySelector('.hl-st');st.insertAdjacentHTML('beforeend',`<span class="c c4">${C('kw','sit','none')}</span>`);num(st,4,'left:calc(100% + 2px);top:-40px');
+  /* 5: all six peeking over the final section */
+  const end=hv.querySelector('.hl-end');end.insertAdjacentHTML('afterbegin',`<div class="c5">${CAT_IDS.map(id=>head(id,'')).join('')}</div>`);num(end,5,'left:calc(50% + 200px);top:-30px');
+  return true;
+}
+{
+  const f=$('homef');
+  const tick=()=>{try{const d=f.contentDocument;if(d&&spots(d)){setTimeout(()=>{f.style.height=d.documentElement.scrollHeight+'px'},300);return}}catch{}setTimeout(tick,300)};
+  f.addEventListener('load',tick);
+}

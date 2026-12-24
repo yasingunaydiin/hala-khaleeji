@@ -26,8 +26,10 @@ const CHAT=[
 ];
 const MARKS=[['بَ','ba','fatha'],['بُ','bu','damma'],['بِ','bi','kasra']];
 
-/* the rug of six landmarks, also shown beside the sign-in form; Gattu naps on top of it */
-const rug=()=>`<div class="hl-rug"><span class="hl-rcat">${catSvg('kw','nap')}</span><div class="sadu"></div><div class="hl-tiles">${GULF.map(tile).join('')}</div><div class="sadu"></div><div class="hl-fringe"></div></div>`;
+/* the rug of six landmarks, also shown beside the sign-in form. Three cats play hide-and-seek behind it, each pulling itself up over an edge, paws first:
+   the right side, the top on the left, the left side */
+const seek=(id,spot)=>`<span class="hl-seek ${spot}">${catSvg(id,'sit',{crop:'peek'})}</span>`;
+const rug=()=>`<div class="hl-rugw">${seek('bh','sk-r')}${seek('qa','sk-t')}${seek('ae','sk-l')}<div class="hl-rug"><div class="sadu"></div><div class="hl-tiles">${GULF.map(tile).join('')}</div><div class="sadu"></div><div class="hl-fringe"></div></div></div>`;
 function renderAuthArt(){const a=$('#au-art');if(a&&!a.firstChild)a.innerHTML=rug()}
 
 /* the six cats, each sitting on a little rug of its own */
