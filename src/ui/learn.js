@@ -11,6 +11,7 @@ import {askNew,takeSug} from './dialAsk.js';
 import {dueKeys,looseKeys} from '../core/review.js';
 import {today} from '../core/util.js';
 import {SCC} from '../data/art.js';
+import {myCatSvg} from './cat.js';
 import {lmOf} from '../data/scenes.js';
 import {LBY} from '../data/letters.js';
 import {FLAT,UNITS} from '../data/units.js';
@@ -68,7 +69,9 @@ function renderPath(){
       const ju=jumpUnits(u),span=ju[0].lv!==u.lv?`all of ${ju[0].lv}`:ju.length>1?`units ${ju[0].li+1} to ${ju[ju.length-1].li+1}`:`unit ${ju[0].li+1}`;
       h+=`<button class="jump" type="button" data-jump="${u.key}">${JUMP_IC}<span><b>Jump here?</b><small>Already know ${span}? Pass a test to start at unit ${ui+1}.</small></span></button>`;
     }
-    h+=`<div class="uw"><div class="rug"><div class="sadu"></div><div class="ub" style="--c:${u.c}"><h2>${u.t}</h2><span class="uar" lang="ar">${u.ar}</span><p>${lv} · Unit ${ui+1} · ${dn} of ${u.st.length} bands woven</p><details><summary>Tips for this unit</summary><p>${u.tip}</p></details></div><div class="sadu"></div>`;
+    /* the learner's cat peeks over the top of the rug holding the band they weave next, paws on the edge */
+    const here=u.st.some(s=>FLAT.indexOf(s)===ci)||(nx&&nx.test===u);
+    h+=`<div class="uw${here?' peeked':''}">${here?`<span class="lpeek">${myCatSvg('sit',{crop:'peek'})}</span>`:''}<div class="rug"><div class="sadu"></div><div class="ub" style="--c:${u.c}"><h2>${u.t}</h2><span class="uar" lang="ar">${u.ar}</span><p>${lv} · Unit ${ui+1} · ${dn} of ${u.st.length} bands woven</p><details><summary>Tips for this unit</summary><p>${u.tip}</p></details></div><div class="sadu"></div>`;
     u.st.forEach(s=>{
       const i=FLAT.indexOf(s),lk=!unlocked(i),d=isDone(s),cur=i===ci;
       h+=`<button class="rw${lk?' lk':d?' dn':''}${cur?' cur':''}" data-stage="${i}" style="--pat:${pat(s)}" aria-label="${s.n}${lk?', locked':d?', done':''}"><span class="sw">${lk?IC.lock:''}</span><span class="rt"><b>${s.n}</b><small>${meta(s)}</small></span><span class="re">${d?stars(dias(s)):cur?'<em>Weave next</em>':''}</span></button>`;

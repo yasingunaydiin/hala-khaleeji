@@ -4,6 +4,7 @@ import {track} from '../core/analytics.js';
 import {say,spk} from '../core/audio.js';
 import {$} from '../core/dom.js';
 import {FLAG,LM,LMS,SCC} from '../data/art.js';
+import {CATS,catSvg} from '../data/cats.js';
 import {LEVELS} from '../data/levels.js';
 import {FLAT} from '../data/units.js';
 import {cookieLink} from './cookies.js';
@@ -25,9 +26,12 @@ const CHAT=[
 ];
 const MARKS=[['بَ','ba','fatha'],['بُ','bu','damma'],['بِ','bi','kasra']];
 
-/* the rug of six landmarks, also shown beside the sign-in form */
-const rug=()=>`<div class="hl-rug"><div class="sadu"></div><div class="hl-tiles">${GULF.map(tile).join('')}</div><div class="sadu"></div><div class="hl-fringe"></div></div>`;
+/* the rug of six landmarks, also shown beside the sign-in form; Gattu naps on top of it */
+const rug=()=>`<div class="hl-rug"><span class="hl-rcat">${catSvg('kw','nap')}</span><div class="sadu"></div><div class="hl-tiles">${GULF.map(tile).join('')}</div><div class="sadu"></div><div class="hl-fringe"></div></div>`;
 function renderAuthArt(){const a=$('#au-art');if(a&&!a.firstChild)a.innerHTML=rug()}
+
+/* the six cats, each sitting on a little rug of its own */
+const catsArt=()=>`<div class="hl-cats">${GULF.map((c,i)=>`<figure class="hl-cat"><div class="hl-mat" style="--pat:${pat(FLAT[i*2])}">${catSvg(c,'sit')}</div><figcaption><b>${CATS[c].nm} <span class="ar" lang="ar">${CATS[c].ar}</span></b><small>${LMS[c][0]}</small></figcaption></figure>`).join('')}</div>`;
 
 const cta=(where)=>`<div class="hl-cta"><button class="btn" type="button" data-home="start" data-where="${where}">Get started</button>${where==='hero'?'<button class="btn ghost" type="button" data-home="signin">I already have an account</button>':''}</div>`;
 
@@ -56,6 +60,8 @@ ${feature(2,'From your very first letter','Start with the 28 letters and the sha
   `<div class="hl-marks">${MARKS.map(([a,t,n])=>`<button type="button" class="hl-mk" data-say="${a}" aria-label="${n}: ${t}"><span class="ar" lang="ar">${a}</span><small>${t}</small><em>${n}</em></button>`).join('')}</div>`)}
 ${feature(3,'Your level, your pace',`Climb from A0 to C2 at your own speed. Every unit ends with a short test, and if you already know some Arabic, jump ahead to where you belong.`,
   `<div class="hl-steps" aria-hidden="true">${LEVELS.map((l,i)=>`<div class="hl-st${i?'':' on'}" style="--h:${28+i*(72/(lv-1))}%"><b>${l.id}</b></div>`).join('')}<span class="hl-here">You start here</span></div>`)}
+${feature(4,'Six countries, six cats',`Every country in the Gulf has its own dialect, and in Hala each one has its own cat. Pick a dialect and its cat keeps you company, cheering when you get it right and keeping you going when you don't.`,
+  catsArt())}
 <section class="hl-end"><div class="sadu"></div><div class="hl-endin"><p class="ar" lang="ar" dir="rtl">يلا!</p><h2>Your first lesson takes five minutes</h2>${cta('end')}</div></section>
 <footer class="hl-foot">© Hala · <a href="/khaleeji-arabic/">Khaleeji Arabic</a> · <a class="hl-ig" href="https://www.instagram.com/learnkhaleeji/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a> · <a href="/privacy/">Privacy</a>${cookieLink()}</footer>`;
 }

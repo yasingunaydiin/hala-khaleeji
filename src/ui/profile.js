@@ -21,6 +21,8 @@ import {SAVMAX,bandsIn,stars,curLevel,goalOf,hdrStage,isDone,lvUnits,learned,str
 import {CANMIX,mixOn,muted,setMix,setMuted,setSfx,setTheme,sfxOn,theme} from '../core/prefs.js';
 import {S,save} from '../core/store.js';
 import {FLAG,SCC} from '../data/art.js';
+import {CATS} from '../data/cats.js';
+import {myCat,myCatSvg} from './cat.js';
 import {lmOf} from '../data/scenes.js';
 import {LEVELS} from '../data/levels.js';
 import {RK} from '../data/reports.js';
@@ -165,6 +167,7 @@ function renderProfile(){
     <div class="lms">${unitsWithLm.map(({u,ui})=>{const d=u.st.every(isDone),lm=lmOf(u,S.dial),cn=DIALECTS[S.dial]||DIALECTS.kw;return `<div class="lmt${d?' dn':''}" style="--sc:${SCC[S.dial]||SCC.kw}"><div class="art">${lmArt(lm.s)}</div><p><b>${lm.t}</b>${d?cn.land:`Finish unit ${ui+1}`}</p></div>`}).join('')}</div>
   </section>
   </div><div class="pside">
+  ${(c=>`<section class="psec pcat"><h2>Your cat</h2><div class="pcatin">${myCatSvg(streakNow()?'sit':'sleep')}<p><b>${c.nm} <span class="ar" lang="ar">${c.ar}</span></b>${c.about[0].toUpperCase()+c.about.slice(1)}. ${streakNow()?'Keeps you company while you learn.':'Asleep until your next lesson.'}</p></div></section>`)(CATS[myCat()])}
   <section class="psec" id="p-circle" aria-live="polite"></section>
   </div></div>
   <div class="pset" id="pp-set" role="tabpanel" aria-labelledby="pt-set"${ptab==='set'?'':' hidden'}>

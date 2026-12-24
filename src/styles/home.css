@@ -87,3 +87,15 @@ main#v-home{max-width:none;padding:0}
   .hl-flag{width:30px;height:20px}
 }
 @media (prefers-reduced-motion:reduce){.hl-lm,.hl-bands i.hl-next{animation:none}}
+/* the six Gulf cats (data/cats.js) */
+.hl-rcat{position:absolute;top:-58px;right:22px;width:112px;height:72px;z-index:2;pointer-events:none}
+.hl-rcat svg{pointer-events:auto;width:100%;height:100%;display:block}
+.hl-mat{position:relative;height:104px;margin-bottom:6px;isolation:isolate}
+.hl-mat::before{content:"";position:absolute;z-index:0;left:0;right:0;bottom:10px;height:24px;background:var(--pat) 0 0/24px 24px;border-inline:5px solid var(--edge)}
+.hl-mat::after{content:"";position:absolute;z-index:0;left:5px;right:5px;bottom:0;height:10px;background:repeating-linear-gradient(90deg,var(--warp) 0 2px,transparent 2px 7px)}
+.hl-mat svg{position:absolute;z-index:1;left:50%;bottom:16px;width:84px;height:84px;margin:0;transform:translateX(-50%)}
+.hl-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 18px;max-width:380px}
+.hl-cat{margin:0;text-align:center}
+.hl-cat b{display:block;font-size:15px;font-weight:600}
+.hl-cat b .ar{font-size:15px;color:var(--mut);margin-inline-start:2px}
+.hl-cat small{color:var(--mut);font-size:13px}

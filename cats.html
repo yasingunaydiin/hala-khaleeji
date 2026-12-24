@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hala · the Gulf cats</title>
+<!-- A dev-only gallery: every cat, every pose, and every place a cat appears in Hala. Open /cats.html on the dev server.
+     The build only includes index.html, so this page never reaches the live site. -->
+<style>
+  .cv main{max-width:760px}
+  .cv h1{margin:0 0 4px}
+  .cv h2{margin:44px 0 4px;font-size:20px}
+  .cv .note{color:var(--mut);margin:0 0 16px;font-size:14px}
+  .cv .bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+  .cv .bar button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-weight:600}
+  .cv .bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .cv .poses{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+  .cv .poses figure{margin:0;text-align:center;color:var(--mut);font-size:13px}
+  .cv .poses svg{height:110px;display:block}
+  .cv .box{border:1px dashed var(--line);border-radius:10px;padding:18px;position:relative}
+  .cv .box .foot{border-radius:8px}
+  .cv .stack>*+*{margin-top:14px}
+  .cv .grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .cv .bar>.grp+.grp{margin-left:auto}
+  .cv .bar b{font-size:13px;color:var(--mut)}
+  .cv .dzs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .cv .dz{display:block;text-align:start;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:12px}
+  .cv .dz.on{border-color:var(--red)}
+  .cv .rzs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+  .cv .rz{display:block;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px;text-align:center;font:inherit;color:inherit;cursor:pointer}
+  .cv .rz.on{border-color:var(--red)}
+  .cv .rz span{display:flex;justify-content:center;gap:4px}
+  .cv .rz svg{height:86px;width:auto}
+  .cv .rz b{display:block;margin-top:4px}
+  .cv .dz b{display:block;font-size:17px}
+  .cv .dz small{display:block;color:var(--mut);font-size:13px;min-height:36px}
+  .cv .dz span{display:flex;align-items:flex-end;gap:4px;margin-top:8px}
+  .cv .dz span svg{height:64px;width:auto}
+  .cv .dz .six svg{height:40px}
+  @media(max-width:620px){.cv .dzs{grid-template-columns:1fr}}
+  .cv .hl-hero{min-height:0;padding:70px 0 20px;grid-template-columns:1fr}
+</style>
+</head>
+<body class="cv">
+<main>
+  <h1>The Gulf cats</h1>
+  <p class="note">Every cat, every pose, and every place a cat appears in Hala. Dev server only. Easter egg: stroke any cat with the pointer (or rub it with a finger) to pet it.</p>
+  <div class="bar"><span id="bar" class="grp"></span></div>
+
+  <h2>Rug colours</h2>
+  <p class="note">Your drawing on each rug. Tap one to use it everywhere below.</p>
+  <div class="rzs" id="rugs"></div>
+
+  <h2>Poses</h2>
+  <p class="note">Sitting: sit, happy, oops, sleep. Lying on a rug: lie, nap.</p>
+  <div class="poses" id="poses"></div>
+
+  <h2>Learn page</h2>
+  <p class="note">Your cat peeks over the top of the rug holding the band you weave next, its paws on the edge.</p>
+  <div class="box"><div id="learn"></div></div>
+
+  <h2>Lesson: after an answer</h2>
+  <div class="stack" id="feet"></div>
+
+  <h2>Lesson: stage complete</h2>
+  <p class="note">The cat sits on the band you just wove.</p>
+  <div class="box" id="end"></div>
+
+  <h2>Unit test passed, not passed, out of lives</h2>
+  <div class="stack" id="tests"></div>
+
+  <h2>Profile</h2>
+  <div class="box" id="prof"></div>
+
+  <h2>Homepage (signed out)</h2>
+  <p class="note">Visitors haven't picked a dialect, so Gattu naps on the rug, and all six cats are introduced.</p>
+  <div class="box" id="home"></div>
+</main>
+<script type="module" src="/src/dev/cats.js"></script>
+</body>
+</html>

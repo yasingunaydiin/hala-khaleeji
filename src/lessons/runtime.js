@@ -19,6 +19,7 @@ import {vowelQs} from './vowelDrill.js';
 import {lmBar} from '../ui/cards.js';
 import {confetti} from '../ui/confetti.js';
 import {IC} from '../ui/icons.js';
+import {myCatSvg} from '../ui/cat.js';
 import {cpat,pat} from '../ui/patterns.js';
 import {unitSheet} from '../ui/profile.js';
 import {msaLine} from '../data/msa.js';
@@ -112,7 +113,8 @@ function finishReview(){
 /* what the streak savers did, for end screens */
 const skNote=sk=>sk.saved?`<p class="qs skn">${IC.fire} ${sk.saved>1?`${sk.saved} streak savers`:'A streak saver'} kept your streak going.</p>`:sk.earned?`<p class="qs skn">${IC.fire} Seven days in a row! You earned a streak saver.</p>`:'';
 function closeLesson(){const un=L&&L.state==='end'&&L.unitNew;$('#lesson').hidden=true;document.body.classList.remove('lock');L=null;try{speechSynthesis.cancel()}catch(e){}render();if(un)unitSheet(un)}
-const setFoot=(cls,note,btn,dis)=>{foot.className='foot'+(cls?' '+cls:'');fb.innerHTML=note;go.textContent=btn;go.disabled=!!dis};
+/* after an answer is checked, the learner's cat reacts beside the note */
+const setFoot=(cls,note,btn,dis)=>{foot.className='foot'+(cls?' '+cls:'');fb.innerHTML=(cls&&L&&L.state==='next'?`<span class="fcat">${myCatSvg(cls==='ok'?'happy':'oops')}</span>`:'')+note;go.textContent=btn;go.disabled=!!dis};
 function top(){
   $('#pbar').style.width=(L.n/L.qs.length*100)+'%';
   if(L.test){$('#hearts').innerHTML=`<span class="qn">${Math.min(L.n+1,L.qs.length)} / ${L.qs.length}</span>`;$('#hearts').setAttribute('aria-label',`Question ${L.n+1} of ${L.qs.length}`);return}
@@ -177,7 +179,7 @@ function finish(){
   save();
   $('#pbar').style.width='100%';
   const tot=L.ok+L.mist;
-  lb.innerHTML=`<div class="qw end anim"><p class="qp">${L.pr?'Practice done':'Stage complete'}</p><p class="qs">${L.pr?'You went over':'A new band for your rug'}: ${st.n}</p>${L.drill?'':`<div class="woven" style="--pat:${pat(st)}"></div>`}<div class="bigstars">${[1,2,3].map(i=>IC.dia(i<=earned,'#e9a21b')).join('')}</div>
+  lb.innerHTML=`<div class="qw end anim"><p class="qp">${L.pr?'Practice done':'Stage complete'}</p><p class="qs">${L.pr?'You went over':'A new band for your rug'}: ${st.n}</p><div class="ecat${L.drill?'':' onrug'}">${myCatSvg('happy')}</div>${L.drill?'':`<div class="woven" style="--pat:${pat(st)}"></div>`}<div class="bigstars">${[1,2,3].map(i=>IC.dia(i<=earned,'#e9a21b')).join('')}</div>
   ${L.drill?`<div class="lvb"><p><b>${dNm(L.drill)}${lmOf(L.drill)>=LMAX?' mastered':''}</b><span>Level ${lmOf(L.drill)} of ${LMAX}</span></p>${lmBar(lmOf(L.drill),'lg',lvUp)}</div>`:''}<div class="tiles"><div><b data-up="${gain}" data-pre="+">+${gain}</b><small>XP earned</small></div><div><b data-up="${tot?Math.round(L.ok/tot*100):100}" data-post="%">${tot?Math.round(L.ok/tot*100):100}%</b><small>Accuracy</small></div><div><b>${S.streak}</b><small>Day streak</small></div></div>
   <p class="qs">${L.drill?(lvUp===LMAX-1?'You have mastered this letter. Mabrook!':lvUp<0?'Already mastered. Practise any time to keep it sharp.':`Next time is level ${lmOf(L.drill)+1}: ${LVL[lmOf(L.drill)].nm.toLowerCase()}. It will be a little harder.`):earned<3?'Practise this band again any time to earn all three diamonds.':'Perfect run. Yalla, on to the next stage.'}</p></div>`;
   lb.querySelector('.qw').insertAdjacentHTML('beforeend',skNote(sk));
@@ -208,7 +210,7 @@ function finishTest(){
     :before?'You passed again. Nice and sharp.'
     :newLv?`Level ${nextU.lv}, ${LVBY[nextU.lv].nm}, is now open. Mabrook!`
     :nextU?`Unit ${nextU.li+1}, ${nextU.t}, is now open.`:'You have passed every unit test. Mabrook!';
-  lb.innerHTML=`<div class="qw end"><p class="qp">${pass?'Test passed':'Not quite yet'}</p><p class="qs">${L.st.n}</p>
+  lb.innerHTML=`<div class="qw end"><p class="qp">${pass?'Test passed':'Not quite yet'}</p><p class="qs">${L.st.n}</p><div class="ecat">${myCatSvg(pass?'happy':'oops')}</div>
   <div class="score${pass?' ok':''}"><b>${pct}%</b><small>${L.ok} of ${L.qs.length} right · ${PASS}% to pass</small></div>
   <div class="tiles"><div><b>+${gain}</b><small>XP earned</small></div><div><b>${L.ok}/${L.qs.length}</b><small>Correct</small></div><div><b>${S.streak}</b><small>Day streak</small></div></div>
   <p class="qs">${msg}</p></div>`;
@@ -218,7 +220,7 @@ function finishTest(){
 }
 function fail(){
   track('level_end',Object.assign(lvl(L.st),{success:false,mistakes:L.mist,practice:L.pr}));
-  lb.innerHTML=`<div class="qw end anim out"><p class="qp">Out of lives</p><div class="bigstars">${[0,1,2,3,4].map(()=>`<span class="life">${IC.dia(0)}${IC.dia(1)}</span>`).join('')}</div><p class="qs">No problem. Every mistake teaches you something. Try the stage again; you keep nothing you have not finished.</p></div>`;
+  lb.innerHTML=`<div class="qw end anim out"><p class="qp">Out of lives</p><div class="ecat">${myCatSvg('oops')}</div><div class="bigstars">${[0,1,2,3,4].map(()=>`<span class="life">${IC.dia(0)}${IC.dia(1)}</span>`).join('')}</div><p class="qs">No problem. Every mistake teaches you something. Try the stage again; you keep nothing you have not finished.</p></div>`;
   livesOut();
   L.state='fail';setFoot('bad','<b>Mafi mushkila</b>No problem, try again.','Try again');
 }

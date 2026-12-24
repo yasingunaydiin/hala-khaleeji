@@ -156,3 +156,9 @@ body.dialv .tabs,body.dialv .stats{display:none}
 .loose.inst.test .btn{background:var(--red);color:#fff;border-color:var(--red)}
 .loose.inst.test .btn.ghost{background:transparent;color:#f6efe3;border-color:#4a3a30}
 .loose.inst a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+/* the learner's cat peeks over the top of the rug holding their next band, its paws on the edge */
+.uw{position:relative}
+.uw.peeked{margin-top:58px}
+.lpeek{position:absolute;right:56px;top:-59px;width:75px;height:66px;z-index:2;pointer-events:none}
+.lpeek svg{width:100%;height:100%;display:block;pointer-events:auto}
+@media(max-width:600px){.uw.peeked{margin-top:46px}.lpeek{right:24px;top:-45px;width:57px;height:50px}}

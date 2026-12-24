@@ -229,3 +229,9 @@
 
 /* the privacy and account deletion links at the bottom of Settings and Account */
 .plegal{grid-column:1/-1;text-align:center;color:var(--mut);font-size:13px;margin:28px 0 0}.plegal a{color:inherit}
+/* the learner's Gulf cat (ui/cat.js) */
+.pcatin{display:flex;align-items:center;gap:14px}
+.pcatin svg{flex:none;width:84px;height:84px}
+.pcatin p{margin:0;color:var(--mut);font-size:14px}
+.pcatin b{display:block;color:var(--ink);font-size:17px;font-weight:600}
+.pcatin b .ar{font-size:17px;color:var(--mut);margin-inline-start:2px}
