@@ -20,10 +20,16 @@ function serviceWorker() {
       const keep = files.filter(p => !/\/sw\.js$|\/\.|^dist\/(og\.jpg|robots\.txt|sitemap\.xml)$|^dist\/email\//.test(p) && !forSearch.has(p.split('\\').join('/'))).sort();  /* not needed offline: link previews, crawler files, email images, the topic and hub pages */
       const hash = createHash('sha1');
       for (const p of keep) hash.update(p).update(readFileSync(p));
-      const list = keep.map(p => "/" + relative(dist, p).split("\\").join("/"));
+      const list = [], audio = {};   /* recordings: {voice: {clip: start of its sha1}}, so a deploy only downloads clips that changed */
+      for (const p of keep) {
+        const f = '/' + relative(dist, p).split('\\').join('/'), m = /^\/audio\/([^/]+)\/([^/]+)\.m4a$/.exec(f);
+        if (m) (audio[m[1]] = audio[m[1]] || {})[m[2]] = createHash('sha1').update(readFileSync(p)).digest('hex').slice(0, 8);
+        else list.push(f);
+      }
       const sw = readFileSync('src/pwa/sw.js', 'utf8')
         .replace("'__VERSION__'", JSON.stringify(hash.digest('hex').slice(0, 12)))
-        .replace('__FILES__', JSON.stringify(list));
+        .replace('__FILES__', JSON.stringify(list))
+        .replace('__AUDIO__', JSON.stringify(audio));
       writeFileSync(join(dist, 'sw.js'), sw);
     },
   };

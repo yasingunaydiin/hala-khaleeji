@@ -23,7 +23,8 @@ const voiceFor=(t,c)=>{
 /* tell the service worker, so it keeps this voice's recordings for offline use */
 const tellSW=()=>{try{navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage({q:'voice',v:MINE})).catch(()=>{})}catch(e){}};
 let told=false;
-const setVoice=v=>{v=okVoice(v);if(v===MINE&&told)return;MINE=v;told=true;tellSW()};
+/* learning: false for visitors who haven't picked a dialect. Nothing is saved for them (about 11 MB each), clips just play from the site */
+const setVoice=(v,learning=true)=>{v=okVoice(v);if(v===MINE&&told&&learning)return;MINE=v;told=learning;if(learning)tellSW()};
 const myVoice=()=>MINE;
 
 const ttsSay=(t,my)=>{

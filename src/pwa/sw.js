@@ -1,42 +1,69 @@
-/* Hala's service worker: keeps the whole app and the recordings on the device, so it
-   works offline. The build (vite.config.js) fills in FILES and VERSION;
-   a new deploy changes VERSION, which downloads the new files and drops the old ones.
-   Recordings come in one folder per voice (audio/kw-m/...); only the learner's voice is kept,
-   with the country voices of their sex for words typical of a country. The page says which voice. */
+/* Hala's service worker: keeps the whole app and the learner's recordings on the device, so it
+   works offline. The build (vite.config.js) fills in FILES, CLIPS and VERSION;
+   a new deploy changes VERSION, which downloads the new app files and drops the old ones.
+   Recordings have a cache of their own that stays between deploys: each is saved under its address plus the
+   start of its sha1 (?h=...), so only new and re-recorded clips are downloaded. They are only downloaded once the page
+   says which voice a learner uses; visitors who haven't picked a dialect download none.
+   They come in one folder per voice (audio/kw-m/...); only the learner's voice is kept,
+   with the country voices of their sex for words typical of a country. */
 const VERSION='__VERSION__';
-const FILES=__FILES__;
-const CACHE='hala-'+VERSION,FONTS='hala-fonts',PREF='hala-voice';
-const AUDIO=FILES.filter(f=>f.startsWith('/audio/')),SHELL=FILES.filter(f=>!f.startsWith('/audio/'));
+const SHELL=__FILES__;
+const CLIPS=__AUDIO__;
+const CACHE='hala-'+VERSION,FONTS='hala-fonts',PREF='hala-voice',SOUND='hala-audio';
 const DEFAULT='kw-m';
+/* the address a recording is saved under, or '' if there is no such recording */
+const clipKey=p=>{const m=/^\/audio\/([^/]+)\/([^/]+)\.m4a$/.exec(p),h=m&&CLIPS[m[1]]&&CLIPS[m[1]][m[2]];return h?p+'?h='+h:''};
 
 /* the recordings one voice needs: its own folder, plus clips that only exist in other countries' folders of the same sex */
 function audioFor(v){
-  const sx=v.split('-')[1],own=new Set(AUDIO.filter(f=>f.split('/')[2]===v).map(f=>f.split('/')[3]));
-  return AUDIO.filter(f=>{const[,,d,id]=f.split('/');return d===v||(d.endsWith('-'+sx)&&!own.has(id))});
+  const sx=v.split('-')[1],out=[];
+  for(const d in CLIPS)if(d===v||d.endsWith('-'+sx))for(const id in CLIPS[d])if(d===v||!CLIPS[v][id])out.push(clipKey(`/audio/${d}/${id}.m4a`));
+  return out;
 }
-const getVoice=async()=>{try{const r=await (await caches.open(PREF)).match('/voice');const v=r&&await r.text();return v&&AUDIO.some(f=>f.split('/')[2]===v)?v:DEFAULT}catch(e){return DEFAULT}};
-/* download what is missing a few at a time (one that fails doesn't stop the rest), then drop other voices */
+/* the learner's voice, or '' while nobody on this device has picked a dialect */
+const getVoice=async()=>{try{const r=await (await caches.open(PREF)).match('/learner');const v=r?await r.text():'';return CLIPS[v]?v:''}catch(e){return''}};
+const saved=async c=>new Set((await c.keys()).map(k=>{const u=new URL(k.url);return u.pathname+u.search}));
+/* download what is missing a few at a time (one that fails doesn't stop the rest) */
 let LOADING=Promise.resolve();
 const loadVoice=v=>LOADING=LOADING.then(async()=>{
-  const c=await caches.open(CACHE),want=audioFor(v),keep=new Set(want);
-  const have=new Set((await c.keys()).map(k=>new URL(k.url).pathname));
-  const miss=want.filter(f=>!have.has(f));
+  const c=await caches.open(SOUND),have=await saved(c),miss=audioFor(v).filter(f=>!have.has(f));
   for(let i=0;i<miss.length;i+=24){if(await getVoice()!==v)return;await Promise.allSettled(miss.slice(i,i+24).map(f=>c.add(f)))}
-  for(const f of have)if(f.startsWith('/audio/')&&!keep.has(f))await c.delete(f);
-});
+}).catch(()=>{});
+/* drop other voices and old recordings. Not while a newer version is being installed: it may just have saved its own clips here */
+async function prune(){
+  const v=await getVoice(),r=self.registration;if(!v||r.installing||r.waiting)return;
+  const c=await caches.open(SOUND),keep=new Set(audioFor(v));
+  for(const f of await saved(c))if(!keep.has(f))await c.delete(f);
+}
+/* before December 2026 the recordings were saved with the app files, in a cache that each deploy replaced: move them over
+   instead of downloading them again, but only those that are still the current recording */
+async function moveOld(){
+  const c=await caches.open(SOUND),have=await saved(c);
+  for(const k of await caches.keys()){
+    if(!k.startsWith('hala-')||[CACHE,FONTS,PREF,SOUND].includes(k))continue;
+    const old=await caches.open(k),qs=(await old.keys()).filter(q=>{const f=clipKey(new URL(q.url).pathname);return f&&!have.has(f)});
+    for(let i=0;i<qs.length;i+=24)await Promise.allSettled(qs.slice(i,i+24).map(async q=>{
+      const res=await old.match(q),f=clipKey(new URL(q.url).pathname);
+      const sum=[...new Uint8Array(await crypto.subtle.digest('SHA-1',await res.clone().arrayBuffer()))].map(b=>b.toString(16).padStart(2,'0')).join('');
+      if(f.endsWith('?h='+sum.slice(0,8)))await c.put(f,res);
+    }));
+  }
+}
 
 self.addEventListener('install',e=>{
   e.waitUntil((async()=>{
     const c=await caches.open(CACHE);
     await c.addAll(SHELL);
-    await loadVoice(await getVoice());
+    await moveOld().catch(()=>{});
+    const v=await getVoice();if(v)await loadVoice(v);
     await self.skipWaiting();
   })());
 });
 self.addEventListener('activate',e=>{
   e.waitUntil((async()=>{
-    for(const k of await caches.keys())if(k.startsWith('hala-')&&k!==CACHE&&k!==FONTS&&k!==PREF)await caches.delete(k);
+    for(const k of await caches.keys())if(k.startsWith('hala-')&&![CACHE,FONTS,PREF,SOUND].includes(k))await caches.delete(k);
     await self.clients.claim();
+    await prune().catch(()=>{});
   })());
 });
 
@@ -69,7 +96,7 @@ self.addEventListener('fetch',e=>{
     return;
   }
   e.respondWith((async()=>{
-    const hit=await caches.match(u.pathname,{cacheName:CACHE});
+    const f=clipKey(u.pathname),hit=f?await caches.match(f,{cacheName:SOUND}):await caches.match(u.pathname,{cacheName:CACHE});
     if(hit)return req.headers.has('range')?ranged(req,hit):hit;
     return fetch(req);
   })());
@@ -79,11 +106,11 @@ self.addEventListener('fetch',e=>{
 self.addEventListener('message',e=>{
   const d=e.data||{};
   if(d.q==='voice'&&typeof d.v==='string'){
-    const v=AUDIO.some(f=>f.split('/')[2]===d.v)?d.v:DEFAULT;
-    e.waitUntil(caches.open(PREF).then(c=>c.put('/voice',new Response(v))).then(()=>loadVoice(v)));
+    const v=CLIPS[d.v]?d.v:DEFAULT;
+    e.waitUntil(caches.open(PREF).then(c=>c.put('/learner',new Response(v))).then(()=>loadVoice(v)).then(prune).catch(()=>{}));
     return;
   }
   if(d.q!=='status'||!e.ports[0])return;
-  Promise.all([getVoice(),caches.open(CACHE).then(c=>c.keys())]).then(([v,ks])=>{const have=new Set(ks.map(k=>new URL(k.url).pathname)),want=audioFor(v);
-    e.ports[0].postMessage({audio:want.filter(f=>have.has(f)).length,total:want.length,shell:SHELL.every(f=>have.has(f))})});
+  Promise.all([getVoice(),caches.open(CACHE).then(saved),caches.open(SOUND).then(saved)]).then(([v,app,snd])=>{const want=audioFor(v||DEFAULT);
+    e.ports[0].postMessage({audio:want.filter(f=>snd.has(f)).length,total:want.length,shell:SHELL.every(f=>app.has(f))})});
 });
