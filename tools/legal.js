@@ -1,4 +1,5 @@
-/* The privacy policy (/privacy/) and the account deletion page (/delete-account/): plain pages in the homepage's
+/* The privacy policy (/privacy/), the account deletion page (/delete-account/) and the Android test page (/android/,
+   linked from the social bios, with the two steps to become a tester): plain pages in the homepage's
    styles, which the Play Store links to. vite.config.js adds them to the build and serves them on the dev server.
    Keep them true to what the app does: firestore.rules lists everything that is saved in the cloud. */
 import {readFileSync} from 'node:fs';
@@ -84,6 +85,17 @@ const DELETE = `
 <p>More about what Hala saves: <a href="/privacy/">Privacy policy</a>.</p>
 `;
 
+const GROUP = 'https://groups.google.com/g/hala-android-testers';
+const OPTIN = 'https://play.google.com/apps/testing/com.learnkhaleeji.hala';
+const ANDROID = `
+<h1>Hala for Android</h1>
+<p>The Android app is ready to test on Google Play. Become one of the first testers in two steps. It's free, and your progress from the website comes with you.</p>
+<div class="lg-step"><b>1</b><div><h2>Join the testers' group</h2><p>Open the group and tap <i>Join group</i>, with the Google account you use on your phone.</p><a class="lg-btn ghost" href="${GROUP}" target="_blank" rel="noopener">Join the group</a></div></div>
+<div class="lg-step"><b>2</b><div><h2>Get the app</h2><p>Tap <i>Become a tester</i>, then <i>download it on Google Play</i> and install Hala.</p><a class="lg-btn" href="${OPTIN}" target="_blank" rel="noopener">Get the app</a></div></div>
+<p>Use the same Google account for both steps. Please keep the app for two weeks: Google needs testers to stay in before Hala can go out to everyone.</p>
+<p>Something not working? Write to <a href="mailto:${MAIL}">${MAIL}</a>. On iPhone? Learn on <a href="/">learnkhaleeji.com</a> for now; the iPhone app comes later.</p>
+`;
+
 const CSS = `
 .lg{max-width:720px;margin:0 auto;padding:40px 20px 30px;line-height:1.6}
 .lg h1{font-size:clamp(32px,4.2vw,44px);line-height:1.1;color:var(--acc);margin:0 0 8px;letter-spacing:-.01em}
@@ -92,7 +104,12 @@ const CSS = `
 .lg ul,.lg ol{padding-inline-start:22px}.lg li{margin:4px 0}
 .lg a{color:var(--acc)}
 .lg-date{color:var(--mut)!important;font-size:14px!important;margin:0 0 20px}
-.hl-foot a{color:inherit}`;
+.hl-foot a{color:inherit}
+.lg-step{display:flex;gap:16px;align-items:flex-start;margin:26px 0;padding:20px;border:1px solid var(--line);border-radius:16px}
+.lg-step>b{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--gold);color:#1d1512;font-size:22px}
+.lg-step h2{margin:6px 0 4px}
+.lg-btn{display:inline-block;margin-top:8px;padding:12px 22px;border-radius:12px;background:var(--red);color:#fff!important;font-weight:700;text-decoration:none;border:2px solid var(--red)}
+.lg-btn.ghost{background:transparent;color:var(--ink)!important;border-color:var(--line)}`;
 
 function page(css, path, title, desc, body) {
   return `<!DOCTYPE html>
@@ -127,6 +144,7 @@ function legalPages() {
   return [
     ['privacy/index.html', page(css, 'privacy', 'Privacy policy · Hala', 'What Hala saves about you, why, and how to remove it.', PRIVACY)],
     ['delete-account/index.html', page(css, 'delete-account', 'Delete your account · Hala', 'How to delete your Hala account and everything saved with it.', DELETE)],
+    ['android/index.html', page(css, 'android', 'Hala for Android · Test it on Google Play', 'Become a tester of the Hala Android app on Google Play in two steps.', ANDROID)],
   ];
 }
 
