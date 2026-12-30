@@ -153,6 +153,8 @@ body.dialv .tabs,body.dialv .stats{display:none}
 .loose.inst.test .lic{color:var(--gold)}
 .loose.inst.test b{font-size:18px;color:#fff}
 .loose.inst.test small{color:#d6c4aa}
+.loose.inst.test small b{font-size:inherit;color:#fff}
+@media(max-width:520px){.loose.inst.test .ibtn{flex-wrap:wrap}.loose.inst.test .ibtn [data-testlater]{flex-basis:100%}}
 .loose.inst.test .btn{background:var(--red);color:#fff;border-color:var(--red)}
 .loose.inst.test .btn.ghost{background:transparent;color:#f6efe3;border-color:#4a3a30}
 .loose.inst a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
