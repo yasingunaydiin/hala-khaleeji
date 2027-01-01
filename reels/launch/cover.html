@@ -1,0 +1,43 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=Rakkas&family=Noto+Naskh+Arabic:wght@700&display=swap">
+<style>
+/* Facebook cover, 1640x624. Same Bold Sadu look as reels/launch/post1.html.
+   Content stays in the middle ~1100px: phones crop the sides, desktop puts the profile picture bottom-left. */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1640px;height:624px;overflow:hidden}
+body{background:#f3e6cf;color:#2b1a12;font-family:"Readex Pro",sans-serif;position:relative}
+#art{position:absolute;inset:0}
+.wrap{position:absolute;top:64px;bottom:64px;left:290px;right:290px;display:flex;align-items:center;justify-content:center;gap:70px}
+.hero{font-family:"Rakkas",serif;font-size:290px;line-height:1;color:#a3201b;direction:rtl;margin-top:-30px}
+.txt{display:flex;flex-direction:column;align-items:flex-start}
+.ars{font-family:"Noto Naskh Arabic",serif;direction:rtl;font-size:44px;font-weight:700}
+h1{font-size:54px;font-weight:700;margin-top:2px}
+p{font-size:25px;color:#6b4a3a;margin-top:14px}
+.flags{font-size:23px;font-weight:600;margin-top:16px}
+.flags span{color:#a3201b}
+.url{font-size:38px;font-weight:700;color:#a3201b;margin-top:18px}
+</style></head><body>
+<svg id="art" width="1640" height="624" viewBox="0 0 1640 624"></svg>
+<div class="wrap">
+<div class="hero">هلا</div>
+<div class="txt">
+<div class="ars">تعلّم اللهجة الخليجية مجاناً</div>
+<h1>Learn Gulf Arabic, free</h1>
+<p>Short lessons with real Gulf voices, from the alphabet to everyday Khaleeji.</p>
+<div class="flags">Kuwait <span>·</span> Bahrain <span>·</span> Qatar <span>·</span> UAE <span>·</span> Oman <span>·</span> Saudi</div>
+<div class="url">learnkhaleeji.com</div>
+</div>
+</div>
+<script>
+// woven Sadu bands along top and bottom, same drawing as post1.html turned sideways
+const W=1640,H=624,bw=52,step=46,[a,b,c]=['#2b1a12','#a3201b','#f3e6cf'];
+let s='';
+for(const y0 of [0,H-bw]){
+  s+=`<rect x="0" y="${y0}" width="${W}" height="${bw}" fill="${a}"/>`;
+  const m=y0+bw/2,hh=(bw-14)/2;
+  for(let i=-1;i<W/step+2;i++){const cx=i*step+step/2;
+    s+=`<polygon points="${cx-step/2},${m} ${cx},${m-hh} ${cx+step/2},${m} ${cx},${m+hh}" fill="${b}"/>`;
+    s+=`<polygon points="${cx-step/5},${m} ${cx},${m-hh*.4} ${cx+step/5},${m} ${cx},${m+hh*.4}" fill="${c}"/>`;}
+}
+document.getElementById('art').innerHTML=s;
+</script></body></html>

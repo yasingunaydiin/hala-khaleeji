@@ -1,4 +1,4 @@
-"""Business-card versions of the Hala QR cards (../qr-card-*.html): 55 x 85 mm, portrait,
+"""Business-card versions of the Hala QR cards (../qr-cards/qr-card-*.html): 55 x 85 mm, portrait,
 rounded top corners and a straight, square bottom. Takes the colours, patterns, logo and QR code from the
 square cards, writes one HTML + PDF per design and an A4 sheet of 9 with cut lines.
 Run:  python3 make.py   (needs Google Chrome)"""
@@ -6,7 +6,7 @@ import re, subprocess, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent
 HERE = ROOT / 'classic'          # where the cards are written
-SRC = ROOT.parent / 'square-cards'   # the original 10 x 10 cm cards
+SRC = ROOT.parent / 'qr-cards'   # the original 10 x 10 cm cards
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 W, H = 55, 85          # card size in mm
 K = 5                  # radius of the two rounded top corners, in mm

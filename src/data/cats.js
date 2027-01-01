@@ -3,8 +3,8 @@
    The look is the learner-facing pixel cat the site's owner drew (catDrawing.js), pixel for pixel, sitting on a pixel sadu rug.
    Kuwait's cat is their orange cat and Bahrain's their calico as drawn; the others are the calico with its orange patch recoloured.
    Poses only change the face: sit (as drawn), happy (sparkles), oops (open eyes, a sweat drop), sleep (closed eyes),
-   pet (happy, while being petted), calm (eyes closed, content, awake); lie, nap and purr are the same cat sitting on its rug, awake, asleep and petted.
-   Options: rug, one of RUGS or 'none' (each country has its own, RUG_OF); crop 'peek', only its head and front paws, to peek over the edge of a rug; crop 'head', only its head.
+   pet (happy, while being petted); lie, nap and purr are the same cat sitting on its rug, awake, asleep and petted.
+   Options: rug, one of RUGS or 'none' (each country has its own, RUG_OF); crop 'peek', only its head and front paws, to peek over the edge of a rug.
    ui/pet.js swaps a cat to pet or purr while it is petted. The preview page cats.html (dev server only) shows every place a cat appears. */
 import {CALICO,ORANGE} from './catDrawing.js';
 
@@ -19,7 +19,7 @@ const CATS={
 const CAT_IDS=Object.keys(CATS);
 
 /* the face for a pose: lying cats look as they would sitting; a petted cat is happy */
-const faceOf=p=>p==='nap'||p==='calm'?'sleep':p==='lie'?'sit':p==='pet'||p==='purr'?'happy':p;
+const faceOf=p=>p==='nap'?'sleep':p==='lie'?'sit':p==='pet'||p==='purr'?'happy':p;
 const PATCH={qa:{O:'#a3a7b0',P:'#878b95',Q:'#6c7079'},ae:{O:'#4a3f3d',P:'#3a302e',Q:'#2b2321'},om:{O:'#efd3a0',P:'#d6b47c',Q:'#b38f5a'},sa:{O:'#d9a85e',P:'#b8873f',Q:'#8f6430'}};
 /* the face, in art pixels [x,y] */
 const EYE_L=[[20,22],[21,22],[20,23],[21,23],[22,23],[21,24],[22,24],[22,25]],EYE_R=[[32,26],[33,26],[34,26],[31,27],[32,27],[33,27],[34,27]];
@@ -103,8 +103,8 @@ function catSvg(id,pose='sit',{cls='',label,rug,crop,tail,blink,meow,lick}={}){
     const tg=new Set(TONGUE.map(([px,py])=>py*100+px));
     r+=`<g class="cat-lick">${paint(b,(px,py)=>ch.has(py*100+px)&&!tg.has(py*100+px))}<g class="cat-tongue">${paint(TONGUE.reduce((g,[px,py])=>{g[py][px]='N';return g},src.rows.map(row=>row.split(''))),(px,py)=>tg.has(py*100+px))}</g></g>`}
   if(crop==='peek')r+=PAWS;
-  const z=x==='sleep'&&crop!=='peek'&&pose!=='calm'?`<g fill="currentColor" font-family="Readex Pro,sans-serif" font-weight="700" opacity=".6"><text x="44" y="12" font-size="9">z</text><text x="51" y="5" font-size="6">z</text></g>`:'';
-  const vb=crop==='peek'?'15 -1 41 36':crop==='head'?'15 -1 41 31':bare?'15 -1 41 55':'0 0 66 66';
+  const z=x==='sleep'&&crop!=='peek'?`<g fill="currentColor" font-family="Readex Pro,sans-serif" font-weight="700" opacity=".6"><text x="44" y="12" font-size="9">z</text><text x="51" y="5" font-size="6">z</text></g>`:'';
+  const vb=crop==='peek'?'15 -1 41 36':bare?'15 -1 41 55':'0 0 66 66';
   const a=label?`role="img" aria-label="${label}"`:'aria-hidden="true"';
   return`<svg class="cat cat-${pose}${cls?' '+cls:''}" viewBox="${vb}" data-cat="${CATS[id]?id:'kw'}" data-pose="${pose}" data-rug="${rk}"${crop?` data-crop="${crop}"`:''} ${a}><g shape-rendering="crispEdges">${r}</g>${z}</svg>`;
 }
