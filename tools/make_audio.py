@@ -46,7 +46,9 @@ SPECIAL = {"خ": {"m": ("qa", "خا", "-55%"), "f": ("qa", "خَاء", "-40%"),
            # short-vowel syllables that came out too short: a long vowel, a little slower
            "بُ": {"m": (None, "بُو", "-30%"), "f": (None, "بُو", "-30%"),
                   "bh-f": ("om", "بُو", "-30%"), "qa-f": ("om", "بُو", "-30%")},   # the Bahraini and Qatari female voices clipped it: the Omani female's instead
-           "سِ": {"m": (None, "سِي", "-30%"), "f": (None, "سِي", "-30%")}}
+           "سِ": {"m": (None, "سِي", "-30%"), "f": (None, "سِي", "-30%")},
+           # انتي on its own: rushed, and unmarked it drifted to "anti"; the Omani female voice swallowed it
+           "انتي": {"m": (None, "إِنْتِي", "-35%"), "f": (None, "إِنْتِي", "-35%"), "om-f": ("kw", "إِنْتِي", "-35%")}}
 
 
 def special(text: str, voice: str):
@@ -69,8 +71,20 @@ def audio_id(text: str) -> str:
 SAY = {"بكم هذا؟": "بِكَم هَذا؟"}
 
 
+# The same for single words, wherever they come in a sentence (learners' reports, December 2026).
+# انت: the voices dropped the last vowel ("int"); انتي: marked so it can't become anti. كرك came out as "kark",
+# جيبوا as "jawbu". The voices skip the Gulf letter چ altogether (مچبوس was "mabboos"), so it is spelled تش, and
+# "you" to a woman after a consonant gets its short i (shlonich).
+WORDS = {"انت": "إِنْتَا", "وانت": "وِنْتَا", "انتي": "إِنْتِي", "كرك": "كَرَك", "الكرك": "الكَرَك", "جيبوا": "جِيبوا",
+         "شلونچ": "شلونِتش", "شحالچ": "شحالِتش", "وينچ": "وينِتش", "عندچ": "عندِتش", "يسلمچ": "يسلمِتش",
+         "شرايچ": "شرايِتش", "رايچ": "رايِتش", "باچر": "باتشِر", "چذي": "تشِذي"}
+
+
 def spoken(text: str) -> str:
-    return SAY.get(text) or NAMES.get(text.replace("ـ", ""), text)
+    if text in SAY:
+        return SAY[text]
+    text = NAMES.get(text.replace("ـ", ""), text)
+    return re.sub(r"[ء-يچ]+", lambda m: WORDS.get(m[0], m[0]), text).replace("چ", "تش")
 
 
 def env() -> tuple[str, str]:
