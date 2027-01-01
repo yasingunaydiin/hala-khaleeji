@@ -1,0 +1,9 @@
+# made by tools/export-app.js from src/data (npm run ios:content)
+content/
+# Swift build output
+HalaCore/.build/
+HalaCore/.swiftpm/
+*.xcodeproj/xcuserdata/
+DerivedData/
+# Firebase, made by fetch-firebase.sh
+Vendor/

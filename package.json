@@ -13,7 +13,9 @@
     "check": "node tools/collect.js && node tools/check-questions.js",
     "stats": "node tools/stats.js",
     "app:content": "node tools/export-app.js",
-    "app:sync-cases": "node tools/sync-cases.js"
+    "app:sync-cases": "node tools/sync-cases.js",
+    "ios:content": "node tools/export-app.js ios/content",
+    "ios:check": "npm run ios:content && cd ios/HalaCore && swift run HalaCheck"
   },
   "dependencies": {
     "firebase": "^10.14.1"

@@ -1,0 +1,107 @@
+# The Xcode project is made from this file: `cd ios && xcodegen` (npm run ios:project). Hala.xcodeproj is not kept in git.
+name: Hala
+options:
+  bundleIdPrefix: com.learnkhaleeji
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Hala:
+    type: application
+    platform: iOS
+    sources:
+      - path: Hala
+        excludes: ["GoogleService-Info.plist.example"]
+      - path: HalaCore/Sources/HalaCore
+        group: HalaCore
+      # the course (npm run ios:content) and the recordings, inside the app as folders
+      - path: content
+        type: folder
+        buildPhase: resources
+      - path: ../public/audio
+        type: folder
+        buildPhase: resources
+    # Firebase and Google sign-in, ready-built from Firebase's release (sh fetch-firebase.sh puts them in Vendor/xcf)
+    dependencies:
+      - framework: Vendor/xcf/AppAuth.xcframework
+        embed: true
+      - framework: Vendor/xcf/AppCheckCore.xcframework
+        embed: true
+      - framework: Vendor/xcf/FBLPromises.xcframework
+        embed: true
+      - framework: Vendor/xcf/FirebaseAppCheckInterop.xcframework
+        embed: true
+      - framework: Vendor/xcf/FirebaseAuth.xcframework
+        embed: true
+      - framework: Vendor/xcf/FirebaseAuthInterop.xcframework
+        embed: true
+      - framework: Vendor/xcf/FirebaseCore.xcframework
+        embed: true
+      - framework: Vendor/xcf/FirebaseCoreExtension.xcframework
+        embed: true
+      - framework: Vendor/xcf/FirebaseCoreInternal.xcframework
+        embed: true
+      - framework: Vendor/xcf/FirebaseFirestore.xcframework
+        embed: true
+      - framework: Vendor/xcf/FirebaseFirestoreInternal.xcframework
+        embed: true
+      - framework: Vendor/xcf/FirebaseInstallations.xcframework
+        embed: true
+      - framework: Vendor/xcf/FirebaseSharedSwift.xcframework
+        embed: true
+      - framework: Vendor/xcf/GTMAppAuth.xcframework
+        embed: true
+      - framework: Vendor/xcf/GTMSessionFetcher.xcframework
+        embed: true
+      - framework: Vendor/xcf/GoogleSignIn.xcframework
+        embed: true
+      - framework: Vendor/xcf/GoogleUtilities.xcframework
+        embed: true
+      - framework: Vendor/xcf/Promises.xcframework
+        embed: true
+      - framework: Vendor/xcf/RecaptchaInterop.xcframework
+        embed: true
+      - framework: Vendor/xcf/absl.xcframework
+        embed: true
+      - framework: Vendor/xcf/grpc.xcframework
+        embed: true
+      - framework: Vendor/xcf/grpcpp.xcframework
+        embed: true
+      - framework: Vendor/xcf/leveldb.xcframework
+        embed: true
+      - framework: Vendor/xcf/nanopb.xcframework
+        embed: true
+      - framework: Vendor/xcf/openssl_grpc.xcframework
+        embed: true
+    info:
+      path: Hala/Info.plist
+      properties:
+        CFBundleDisplayName: Hala
+        UILaunchScreen:
+          UIColorName: LaunchBg
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIAppFonts: [readex_pro.ttf, noto_naskh_arabic.ttf]
+        ITSAppUsesNonExemptEncryption: false
+        UIBackgroundModes: []
+        # Google sign-in comes back to the app through this address (REVERSED_CLIENT_ID in GoogleService-Info.plist)
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: ["$(GOOGLE_REVERSED_CLIENT_ID)"]
+    entitlements:
+      path: Hala/Hala.entitlements
+      properties:
+        com.apple.developer.applesignin: [Default]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.learnkhaleeji.hala
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        GOOGLE_REVERSED_CLIENT_ID: com.googleusercontent.apps.667470494345-0vpevkt997vi5vm7ekqk5l3lgh2si7td
+        CODE_SIGN_STYLE: Automatic
+        OTHER_LDFLAGS: ["-ObjC", "-lc++"]

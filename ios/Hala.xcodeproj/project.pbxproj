@@ -1,0 +1,711 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		03083AE2F61077B38DE594EA /* Promises.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E609D98D0C9038CE47F73D30 /* Promises.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		04D18D0D48EFC0B4453906D2 /* Merge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAC84D2E076CC837C1D1B6EA /* Merge.swift */; };
+		081815B69AFD4D3DB4A1C657 /* HintLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76C1312B54219A87CD8A0321 /* HintLine.swift */; };
+		0D01D8BC41EE45C4DFF83155 /* FirebaseAuth.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 609DB54539D5CD46601B55C3 /* FirebaseAuth.xcframework */; };
+		104CBFB6A3C8A537B710F80A /* LettersScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADF54A1F7DA031C741150300 /* LettersScreen.swift */; };
+		1448306E7F6C7DDBDF5693BB /* grpcpp.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6F33B26C816F51283A43436C /* grpcpp.xcframework */; };
+		18CC7B004FC4B553BA62F397 /* LessonRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15C61AF8FC507E8F58218439 /* LessonRun.swift */; };
+		18E5E848B66EE39564B1129F /* AppCheckCore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = C8104C6CDA5BB98877BF049A /* AppCheckCore.xcframework */; };
+		192E8B0236A756C6911CA6EA /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 266FF46B6B21529B5151EC19 /* Components.swift */; };
+		19A724D806695EA906C2F638 /* grpcpp.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 6F33B26C816F51283A43436C /* grpcpp.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		1D1034943928F529C3577EA9 /* nanopb.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 99CBDC576C020D6916F9162E /* nanopb.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		1F784A6D9C1A7BF14892FDB4 /* ProfileScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D00A48F59227DD40BD60B834 /* ProfileScreen.swift */; };
+		2217C2EA78B8B40CBA1706D9 /* AuthScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 447BA552D59C3C79E89C526E /* AuthScreen.swift */; };
+		2375B1C7BF36833A88F64006 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 0834AEE8AC7858C842933134 /* GoogleService-Info.plist */; };
+		25A0DB100FE38277A67388EE /* Festive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28103589E7271EE049F5E1DA /* Festive.swift */; };
+		29A4C2960A26779A1F4ACF61 /* FirebaseInstallations.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0986ADB404F95B9E2EFAABAB /* FirebaseInstallations.xcframework */; };
+		2C692F5812297A004EEF3F53 /* GTMAppAuth.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 24FD4E51C1BDAC73339C11F4 /* GTMAppAuth.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		2C9A5901F3ECC76059106308 /* Rules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EC68721DC311BEE9E82DC97 /* Rules.swift */; };
+		30C5C2D112FACA3BDAF0FD4A /* RecaptchaInterop.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 318F41FEB8E2F251D6F90A53 /* RecaptchaInterop.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		31DFA080F994F089B65B0262 /* noto_naskh_arabic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A23BAC078AF536E377E5746E /* noto_naskh_arabic.ttf */; };
+		31EACD829290E62944B70B51 /* HalaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8F1CE834F1491B774EB4326 /* HalaApp.swift */; };
+		321BF7BAAEA7204A38C855B3 /* GoogleUtilities.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5B77D2D69D8BB9A528444AF6 /* GoogleUtilities.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		3BC47FA2063E2FE367FECC5B /* Admin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 954701F5D1ADE4333443A4F4 /* Admin.swift */; };
+		3C84AB6CD19ECC19B7A42A0F /* Stats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E7F146C9FFDF182E77EB7B /* Stats.swift */; };
+		3DF849B87E66CE0A5B0F888D /* leveldb.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = FAE41554963A26C228ABC09B /* leveldb.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		3FAD35C375C7FC541BF2BEFE /* FirebaseCoreExtension.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 558D872F1100C07C1DF65BE6 /* FirebaseCoreExtension.xcframework */; };
+		4425BB404D11AA7C6E424DDB /* Drills.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BD5526E8E9D453DBCE179E7 /* Drills.swift */; };
+		485DC2DB225E0FFCA65EA999 /* Promises.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = E609D98D0C9038CE47F73D30 /* Promises.xcframework */; };
+		508F1B227A0B7A3C0790489C /* LessonScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5FA95D50FBF1F5EDC5067D0 /* LessonScreen.swift */; };
+		55094837BF562938219283DC /* Hala.swift in Sources */ = {isa = PBXBuildFile; fileRef = D51096C89EBE4BD0167A90EA /* Hala.swift */; };
+		57083D4C4D3954AC40FC9B18 /* FirebaseFirestoreInternal.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F314EC4B998B33C7E5492413 /* FirebaseFirestoreInternal.xcframework */; };
+		581F09B1EEEBF8F764BD11E9 /* GoogleSignIn.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 58B08B1483F4165E7D9A3FEF /* GoogleSignIn.xcframework */; };
+		584CF35336A88907A9A7AE14 /* Questions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A4D80D27E1797B07F1ECC20 /* Questions.swift */; };
+		5B552F2BD4E0BEA166E3DA27 /* absl.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 093F8D5A408DD4A02EA69B99 /* absl.xcframework */; };
+		5BA88E97AAA1865E0BE987A0 /* audio in Resources */ = {isa = PBXBuildFile; fileRef = 94F963FC1C38F180C184E73E /* audio */; };
+		628B9818FC1A6445EB538E68 /* AppAuth.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5FF4FFBCECB3EDF242FB9496 /* AppAuth.xcframework */; };
+		67BDABE7D98179F785273BDB /* FirebaseAuthInterop.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 95FF83EE1AEA4871283AE4C7 /* FirebaseAuthInterop.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		6DDFA454337A522920536C36 /* grpc.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 763FA8AD9F2A9376D8E848F6 /* grpc.xcframework */; };
+		758E6B1A6F5718CD06A09487 /* AppAuth.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5FF4FFBCECB3EDF242FB9496 /* AppAuth.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		7737F3B88027016F578432DA /* FirebaseCore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 800BFA8FEC0863AB2FD8C9A3 /* FirebaseCore.xcframework */; };
+		79CB65868F47DF42C9CC965F /* GTMSessionFetcher.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = BF3DD4B78DD3637BF4D72E23 /* GTMSessionFetcher.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		7DB782403B88BCF1C4DE2862 /* openssl_grpc.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2CE8286318864D6EEFA7822F /* openssl_grpc.xcframework */; };
+		7FDA643863BFA72121D98566 /* absl.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 093F8D5A408DD4A02EA69B99 /* absl.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		91ABB2D469218018B0D25FDD /* FirebaseAuthInterop.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 95FF83EE1AEA4871283AE4C7 /* FirebaseAuthInterop.xcframework */; };
+		91EB05152E657E206735F2B6 /* AdminTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58CBF133322201CE0CD03F21 /* AdminTab.swift */; };
+		983073002187733F3A108393 /* FirebaseAppCheckInterop.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F74A822F779B788D52379623 /* FirebaseAppCheckInterop.xcframework */; };
+		998A5F2C1803F10D75248CCD /* FirebaseFirestore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = FB88DA34E6A06380DF0D115D /* FirebaseFirestore.xcframework */; };
+		9AA97958190216DD647EFC37 /* FirebaseInstallations.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 0986ADB404F95B9E2EFAABAB /* FirebaseInstallations.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		9BAC97B084CEFD5E1F4C775A /* AppCheckCore.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = C8104C6CDA5BB98877BF049A /* AppCheckCore.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		9C79ABB05067B3AA2B96E864 /* FirebaseAppCheckInterop.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = F74A822F779B788D52379623 /* FirebaseAppCheckInterop.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		9EFC225573BD8CF022C23DCE /* FirebaseCore.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 800BFA8FEC0863AB2FD8C9A3 /* FirebaseCore.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		A9C3908C0A598504B9789385 /* content in Resources */ = {isa = PBXBuildFile; fileRef = 19AC8FA218E7DD33E3BBD2E8 /* content */; };
+		AA0A40CD89C380C23BF08872 /* nanopb.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 99CBDC576C020D6916F9162E /* nanopb.xcframework */; };
+		ACDD6B33ADAE6641CC902188 /* Course.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9982D2EF980D1B892731A774 /* Course.swift */; };
+		AF647476E4017EFE87EF3FD2 /* leveldb.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = FAE41554963A26C228ABC09B /* leveldb.xcframework */; };
+		B0051A56A3D614D7DF862121 /* Cards.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD0244894DFF05ABB6AC6DC1 /* Cards.swift */; };
+		B130CC8C90305BF7E02AF46D /* readex_pro.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 82243D48D5A0411F30EEC326 /* readex_pro.ttf */; };
+		B3D52BF081F56FDBCC340358 /* Hint.swift in Sources */ = {isa = PBXBuildFile; fileRef = F82C6783ABB65DC6A6FD60D8 /* Hint.swift */; };
+		B529C06A351A2A514AE5F6D0 /* FirebaseAuth.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 609DB54539D5CD46601B55C3 /* FirebaseAuth.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		B7EDA840977BBEC964CAF4B3 /* GTMSessionFetcher.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = BF3DD4B78DD3637BF4D72E23 /* GTMSessionFetcher.xcframework */; };
+		BA8C17B6EF51EF2B7D36F92F /* MainTabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 691A4F799BDDE83EC06FD9CC /* MainTabs.swift */; };
+		BB8841B4D9105E566808DB1C /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6231D127DEF7F69565A482A7 /* Store.swift */; };
+		BC2DAEC66B30E080F4D02611 /* GoogleSignIn.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 58B08B1483F4165E7D9A3FEF /* GoogleSignIn.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		BCA4404AFE649B13DD56CAE0 /* openssl_grpc.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 2CE8286318864D6EEFA7822F /* openssl_grpc.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		BD89EBED751EA07E76BFD764 /* GoogleUtilities.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5B77D2D69D8BB9A528444AF6 /* GoogleUtilities.xcframework */; };
+		BFA772A5791E1A6AB252CB0A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34045177AEBFB72EC1E6C6D3 /* Theme.swift */; };
+		C0E3885B54798AB4703D85E2 /* Root.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D353FF67FA64C35E6122222 /* Root.swift */; };
+		C3C8B6DB440D69351C6072B0 /* Account.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02F613D2AD75ABF64A2273EA /* Account.swift */; };
+		C96813876920EAD71154C6DF /* FirebaseFirestore.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = FB88DA34E6A06380DF0D115D /* FirebaseFirestore.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		C99C03A6D498930297F885E5 /* FirebaseCoreInternal.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = A538F6DE820F0C199DA04305 /* FirebaseCoreInternal.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		CB727801BA7E758C6AA75552 /* GTMAppAuth.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 24FD4E51C1BDAC73339C11F4 /* GTMAppAuth.xcframework */; };
+		CF327DF3586767D57A9418C9 /* FBLPromises.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 557159984ED2ECF1D4BEDF3C /* FBLPromises.xcframework */; };
+		D71EAF5061172800EAB59B08 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 171056D1FD59F3A12C2E9134 /* Assets.xcassets */; };
+		DAAD584567F520A78B3AB299 /* Cloud.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6687529379E0EAC0262143B /* Cloud.swift */; };
+		DDA94BB63BD2252A2E120459 /* Sound.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77466F4C0666337F6933753A /* Sound.swift */; };
+		DE86A430727DF64A03561DC5 /* FirebaseSharedSwift.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 97281E9FC9D1BD33E892E66B /* FirebaseSharedSwift.xcframework */; };
+		DFD5464595944350ABA64B5B /* FirebaseCoreInternal.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = A538F6DE820F0C199DA04305 /* FirebaseCoreInternal.xcframework */; };
+		E144BF20F75892234E7CA7F1 /* LearnScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = E43452E380C1F84BB0AAF481 /* LearnScreen.swift */; };
+		E39FFE782D9B02B906006923 /* FirebaseCoreExtension.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 558D872F1100C07C1DF65BE6 /* FirebaseCoreExtension.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E5AAF8FD030EDB5359A242AB /* FirebaseSharedSwift.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 97281E9FC9D1BD33E892E66B /* FirebaseSharedSwift.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E8272A1A1236760B8E83035E /* Js.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13C7F990D9DD3885FD048846 /* Js.swift */; };
+		E9872A5CAB1F3E4CF3572553 /* grpc.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 763FA8AD9F2A9376D8E848F6 /* grpc.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		ED95225569DC3892094B75A1 /* FBLPromises.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 557159984ED2ECF1D4BEDF3C /* FBLPromises.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		F4C67ADFE85BBA55103BEE33 /* JSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = 235BF800A33CB18FBFC645C8 /* JSON.swift */; };
+		F66429B849510C6F33965BB5 /* RecaptchaInterop.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 318F41FEB8E2F251D6F90A53 /* RecaptchaInterop.xcframework */; };
+		FB4FA34E1A8F742279A8C023 /* FirebaseFirestoreInternal.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = F314EC4B998B33C7E5492413 /* FirebaseFirestoreInternal.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		FFD51A81FA8F25E5A685E04F /* WordsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59EDF251DC17D73B75F56A7A /* WordsScreen.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		C04358DD3A5FFECB1818DF83 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				758E6B1A6F5718CD06A09487 /* AppAuth.xcframework in Embed Frameworks */,
+				9BAC97B084CEFD5E1F4C775A /* AppCheckCore.xcframework in Embed Frameworks */,
+				ED95225569DC3892094B75A1 /* FBLPromises.xcframework in Embed Frameworks */,
+				9C79ABB05067B3AA2B96E864 /* FirebaseAppCheckInterop.xcframework in Embed Frameworks */,
+				B529C06A351A2A514AE5F6D0 /* FirebaseAuth.xcframework in Embed Frameworks */,
+				67BDABE7D98179F785273BDB /* FirebaseAuthInterop.xcframework in Embed Frameworks */,
+				9EFC225573BD8CF022C23DCE /* FirebaseCore.xcframework in Embed Frameworks */,
+				E39FFE782D9B02B906006923 /* FirebaseCoreExtension.xcframework in Embed Frameworks */,
+				C99C03A6D498930297F885E5 /* FirebaseCoreInternal.xcframework in Embed Frameworks */,
+				C96813876920EAD71154C6DF /* FirebaseFirestore.xcframework in Embed Frameworks */,
+				FB4FA34E1A8F742279A8C023 /* FirebaseFirestoreInternal.xcframework in Embed Frameworks */,
+				9AA97958190216DD647EFC37 /* FirebaseInstallations.xcframework in Embed Frameworks */,
+				E5AAF8FD030EDB5359A242AB /* FirebaseSharedSwift.xcframework in Embed Frameworks */,
+				2C692F5812297A004EEF3F53 /* GTMAppAuth.xcframework in Embed Frameworks */,
+				79CB65868F47DF42C9CC965F /* GTMSessionFetcher.xcframework in Embed Frameworks */,
+				BC2DAEC66B30E080F4D02611 /* GoogleSignIn.xcframework in Embed Frameworks */,
+				321BF7BAAEA7204A38C855B3 /* GoogleUtilities.xcframework in Embed Frameworks */,
+				03083AE2F61077B38DE594EA /* Promises.xcframework in Embed Frameworks */,
+				30C5C2D112FACA3BDAF0FD4A /* RecaptchaInterop.xcframework in Embed Frameworks */,
+				7FDA643863BFA72121D98566 /* absl.xcframework in Embed Frameworks */,
+				E9872A5CAB1F3E4CF3572553 /* grpc.xcframework in Embed Frameworks */,
+				19A724D806695EA906C2F638 /* grpcpp.xcframework in Embed Frameworks */,
+				3DF849B87E66CE0A5B0F888D /* leveldb.xcframework in Embed Frameworks */,
+				1D1034943928F529C3577EA9 /* nanopb.xcframework in Embed Frameworks */,
+				BCA4404AFE649B13DD56CAE0 /* openssl_grpc.xcframework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		02F613D2AD75ABF64A2273EA /* Account.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Account.swift; sourceTree = "<group>"; };
+		03E7F146C9FFDF182E77EB7B /* Stats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stats.swift; sourceTree = "<group>"; };
+		0834AEE8AC7858C842933134 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		093F8D5A408DD4A02EA69B99 /* absl.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = absl.xcframework; path = Vendor/xcf/absl.xcframework; sourceTree = "<group>"; };
+		0986ADB404F95B9E2EFAABAB /* FirebaseInstallations.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = FirebaseInstallations.xcframework; path = Vendor/xcf/FirebaseInstallations.xcframework; sourceTree = "<group>"; };
+		13C7F990D9DD3885FD048846 /* Js.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Js.swift; sourceTree = "<group>"; };
+		15C61AF8FC507E8F58218439 /* LessonRun.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonRun.swift; sourceTree = "<group>"; };
+		171056D1FD59F3A12C2E9134 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		19AC8FA218E7DD33E3BBD2E8 /* content */ = {isa = PBXFileReference; lastKnownFileType = folder; path = content; sourceTree = SOURCE_ROOT; };
+		235BF800A33CB18FBFC645C8 /* JSON.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSON.swift; sourceTree = "<group>"; };
+		24FD4E51C1BDAC73339C11F4 /* GTMAppAuth.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = GTMAppAuth.xcframework; path = Vendor/xcf/GTMAppAuth.xcframework; sourceTree = "<group>"; };
+		266FF46B6B21529B5151EC19 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		28103589E7271EE049F5E1DA /* Festive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Festive.swift; sourceTree = "<group>"; };
+		2CE8286318864D6EEFA7822F /* openssl_grpc.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = openssl_grpc.xcframework; path = Vendor/xcf/openssl_grpc.xcframework; sourceTree = "<group>"; };
+		2D353FF67FA64C35E6122222 /* Root.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Root.swift; sourceTree = "<group>"; };
+		318F41FEB8E2F251D6F90A53 /* RecaptchaInterop.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = RecaptchaInterop.xcframework; path = Vendor/xcf/RecaptchaInterop.xcframework; sourceTree = "<group>"; };
+		34045177AEBFB72EC1E6C6D3 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		345B71F07764331F8DCA7416 /* Hala.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Hala.entitlements; sourceTree = "<group>"; };
+		447BA552D59C3C79E89C526E /* AuthScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthScreen.swift; sourceTree = "<group>"; };
+		4BD5526E8E9D453DBCE179E7 /* Drills.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Drills.swift; sourceTree = "<group>"; };
+		4EC68721DC311BEE9E82DC97 /* Rules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rules.swift; sourceTree = "<group>"; };
+		515CA698014866057C4D25D3 /* Hala.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Hala.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		557159984ED2ECF1D4BEDF3C /* FBLPromises.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = FBLPromises.xcframework; path = Vendor/xcf/FBLPromises.xcframework; sourceTree = "<group>"; };
+		558D872F1100C07C1DF65BE6 /* FirebaseCoreExtension.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = FirebaseCoreExtension.xcframework; path = Vendor/xcf/FirebaseCoreExtension.xcframework; sourceTree = "<group>"; };
+		58B08B1483F4165E7D9A3FEF /* GoogleSignIn.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = GoogleSignIn.xcframework; path = Vendor/xcf/GoogleSignIn.xcframework; sourceTree = "<group>"; };
+		58CBF133322201CE0CD03F21 /* AdminTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminTab.swift; sourceTree = "<group>"; };
+		59EDF251DC17D73B75F56A7A /* WordsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordsScreen.swift; sourceTree = "<group>"; };
+		5B77D2D69D8BB9A528444AF6 /* GoogleUtilities.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = GoogleUtilities.xcframework; path = Vendor/xcf/GoogleUtilities.xcframework; sourceTree = "<group>"; };
+		5FF4FFBCECB3EDF242FB9496 /* AppAuth.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = AppAuth.xcframework; path = Vendor/xcf/AppAuth.xcframework; sourceTree = "<group>"; };
+		609DB54539D5CD46601B55C3 /* FirebaseAuth.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = FirebaseAuth.xcframework; path = Vendor/xcf/FirebaseAuth.xcframework; sourceTree = "<group>"; };
+		6231D127DEF7F69565A482A7 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		691A4F799BDDE83EC06FD9CC /* MainTabs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabs.swift; sourceTree = "<group>"; };
+		6F33B26C816F51283A43436C /* grpcpp.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = grpcpp.xcframework; path = Vendor/xcf/grpcpp.xcframework; sourceTree = "<group>"; };
+		763FA8AD9F2A9376D8E848F6 /* grpc.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = grpc.xcframework; path = Vendor/xcf/grpc.xcframework; sourceTree = "<group>"; };
+		76C1312B54219A87CD8A0321 /* HintLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HintLine.swift; sourceTree = "<group>"; };
+		77466F4C0666337F6933753A /* Sound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sound.swift; sourceTree = "<group>"; };
+		800BFA8FEC0863AB2FD8C9A3 /* FirebaseCore.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = FirebaseCore.xcframework; path = Vendor/xcf/FirebaseCore.xcframework; sourceTree = "<group>"; };
+		82243D48D5A0411F30EEC326 /* readex_pro.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = readex_pro.ttf; sourceTree = "<group>"; };
+		89449DB481BA981437A4243A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		94F963FC1C38F180C184E73E /* audio */ = {isa = PBXFileReference; lastKnownFileType = folder; name = audio; path = ../public/audio; sourceTree = SOURCE_ROOT; };
+		954701F5D1ADE4333443A4F4 /* Admin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Admin.swift; sourceTree = "<group>"; };
+		95FF83EE1AEA4871283AE4C7 /* FirebaseAuthInterop.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = FirebaseAuthInterop.xcframework; path = Vendor/xcf/FirebaseAuthInterop.xcframework; sourceTree = "<group>"; };
+		97281E9FC9D1BD33E892E66B /* FirebaseSharedSwift.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = FirebaseSharedSwift.xcframework; path = Vendor/xcf/FirebaseSharedSwift.xcframework; sourceTree = "<group>"; };
+		9982D2EF980D1B892731A774 /* Course.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Course.swift; sourceTree = "<group>"; };
+		99CBDC576C020D6916F9162E /* nanopb.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = nanopb.xcframework; path = Vendor/xcf/nanopb.xcframework; sourceTree = "<group>"; };
+		9A4D80D27E1797B07F1ECC20 /* Questions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Questions.swift; sourceTree = "<group>"; };
+		A23BAC078AF536E377E5746E /* noto_naskh_arabic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = noto_naskh_arabic.ttf; sourceTree = "<group>"; };
+		A538F6DE820F0C199DA04305 /* FirebaseCoreInternal.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = FirebaseCoreInternal.xcframework; path = Vendor/xcf/FirebaseCoreInternal.xcframework; sourceTree = "<group>"; };
+		A6687529379E0EAC0262143B /* Cloud.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Cloud.swift; sourceTree = "<group>"; };
+		AAC84D2E076CC837C1D1B6EA /* Merge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Merge.swift; sourceTree = "<group>"; };
+		AD0244894DFF05ABB6AC6DC1 /* Cards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Cards.swift; sourceTree = "<group>"; };
+		ADF54A1F7DA031C741150300 /* LettersScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LettersScreen.swift; sourceTree = "<group>"; };
+		BF3DD4B78DD3637BF4D72E23 /* GTMSessionFetcher.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = GTMSessionFetcher.xcframework; path = Vendor/xcf/GTMSessionFetcher.xcframework; sourceTree = "<group>"; };
+		C5FA95D50FBF1F5EDC5067D0 /* LessonScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonScreen.swift; sourceTree = "<group>"; };
+		C8104C6CDA5BB98877BF049A /* AppCheckCore.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = AppCheckCore.xcframework; path = Vendor/xcf/AppCheckCore.xcframework; sourceTree = "<group>"; };
+		D00A48F59227DD40BD60B834 /* ProfileScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileScreen.swift; sourceTree = "<group>"; };
+		D51096C89EBE4BD0167A90EA /* Hala.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hala.swift; sourceTree = "<group>"; };
+		E43452E380C1F84BB0AAF481 /* LearnScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearnScreen.swift; sourceTree = "<group>"; };
+		E609D98D0C9038CE47F73D30 /* Promises.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = Promises.xcframework; path = Vendor/xcf/Promises.xcframework; sourceTree = "<group>"; };
+		F314EC4B998B33C7E5492413 /* FirebaseFirestoreInternal.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = FirebaseFirestoreInternal.xcframework; path = Vendor/xcf/FirebaseFirestoreInternal.xcframework; sourceTree = "<group>"; };
+		F74A822F779B788D52379623 /* FirebaseAppCheckInterop.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = FirebaseAppCheckInterop.xcframework; path = Vendor/xcf/FirebaseAppCheckInterop.xcframework; sourceTree = "<group>"; };
+		F82C6783ABB65DC6A6FD60D8 /* Hint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hint.swift; sourceTree = "<group>"; };
+		F8F1CE834F1491B774EB4326 /* HalaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HalaApp.swift; sourceTree = "<group>"; };
+		FAE41554963A26C228ABC09B /* leveldb.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = leveldb.xcframework; path = Vendor/xcf/leveldb.xcframework; sourceTree = "<group>"; };
+		FB88DA34E6A06380DF0D115D /* FirebaseFirestore.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = FirebaseFirestore.xcframework; path = Vendor/xcf/FirebaseFirestore.xcframework; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		37C2963E478932499632EA84 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				628B9818FC1A6445EB538E68 /* AppAuth.xcframework in Frameworks */,
+				18E5E848B66EE39564B1129F /* AppCheckCore.xcframework in Frameworks */,
+				CF327DF3586767D57A9418C9 /* FBLPromises.xcframework in Frameworks */,
+				983073002187733F3A108393 /* FirebaseAppCheckInterop.xcframework in Frameworks */,
+				0D01D8BC41EE45C4DFF83155 /* FirebaseAuth.xcframework in Frameworks */,
+				91ABB2D469218018B0D25FDD /* FirebaseAuthInterop.xcframework in Frameworks */,
+				7737F3B88027016F578432DA /* FirebaseCore.xcframework in Frameworks */,
+				3FAD35C375C7FC541BF2BEFE /* FirebaseCoreExtension.xcframework in Frameworks */,
+				DFD5464595944350ABA64B5B /* FirebaseCoreInternal.xcframework in Frameworks */,
+				998A5F2C1803F10D75248CCD /* FirebaseFirestore.xcframework in Frameworks */,
+				57083D4C4D3954AC40FC9B18 /* FirebaseFirestoreInternal.xcframework in Frameworks */,
+				29A4C2960A26779A1F4ACF61 /* FirebaseInstallations.xcframework in Frameworks */,
+				DE86A430727DF64A03561DC5 /* FirebaseSharedSwift.xcframework in Frameworks */,
+				CB727801BA7E758C6AA75552 /* GTMAppAuth.xcframework in Frameworks */,
+				B7EDA840977BBEC964CAF4B3 /* GTMSessionFetcher.xcframework in Frameworks */,
+				581F09B1EEEBF8F764BD11E9 /* GoogleSignIn.xcframework in Frameworks */,
+				BD89EBED751EA07E76BFD764 /* GoogleUtilities.xcframework in Frameworks */,
+				485DC2DB225E0FFCA65EA999 /* Promises.xcframework in Frameworks */,
+				F66429B849510C6F33965BB5 /* RecaptchaInterop.xcframework in Frameworks */,
+				5B552F2BD4E0BEA166E3DA27 /* absl.xcframework in Frameworks */,
+				6DDFA454337A522920536C36 /* grpc.xcframework in Frameworks */,
+				1448306E7F6C7DDBDF5693BB /* grpcpp.xcframework in Frameworks */,
+				AF647476E4017EFE87EF3FD2 /* leveldb.xcframework in Frameworks */,
+				AA0A40CD89C380C23BF08872 /* nanopb.xcframework in Frameworks */,
+				7DB782403B88BCF1C4DE2862 /* openssl_grpc.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		01C4F7BDFD71F5BD3209E32E /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				A23BAC078AF536E377E5746E /* noto_naskh_arabic.ttf */,
+				82243D48D5A0411F30EEC326 /* readex_pro.ttf */,
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
+		02C243D940338B08FE3306FB /* public */ = {
+			isa = PBXGroup;
+			children = (
+				94F963FC1C38F180C184E73E /* audio */,
+			);
+			path = public;
+			sourceTree = "<group>";
+		};
+		0900C26578D1110004D66753 /* Hala */ = {
+			isa = PBXGroup;
+			children = (
+				171056D1FD59F3A12C2E9134 /* Assets.xcassets */,
+				0834AEE8AC7858C842933134 /* GoogleService-Info.plist */,
+				345B71F07764331F8DCA7416 /* Hala.entitlements */,
+				89449DB481BA981437A4243A /* Info.plist */,
+				15F647119E1D387087DA585E /* App */,
+				01C4F7BDFD71F5BD3209E32E /* Fonts */,
+				BC1645517A484D0622D48B1A /* UI */,
+			);
+			path = Hala;
+			sourceTree = "<group>";
+		};
+		15F647119E1D387087DA585E /* App */ = {
+			isa = PBXGroup;
+			children = (
+				02F613D2AD75ABF64A2273EA /* Account.swift */,
+				954701F5D1ADE4333443A4F4 /* Admin.swift */,
+				A6687529379E0EAC0262143B /* Cloud.swift */,
+				D51096C89EBE4BD0167A90EA /* Hala.swift */,
+				F8F1CE834F1491B774EB4326 /* HalaApp.swift */,
+				77466F4C0666337F6933753A /* Sound.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		2C465A53179F2DB21556FF1C /* HalaCore */ = {
+			isa = PBXGroup;
+			children = (
+				9982D2EF980D1B892731A774 /* Course.swift */,
+				4BD5526E8E9D453DBCE179E7 /* Drills.swift */,
+				F82C6783ABB65DC6A6FD60D8 /* Hint.swift */,
+				13C7F990D9DD3885FD048846 /* Js.swift */,
+				235BF800A33CB18FBFC645C8 /* JSON.swift */,
+				15C61AF8FC507E8F58218439 /* LessonRun.swift */,
+				AAC84D2E076CC837C1D1B6EA /* Merge.swift */,
+				9A4D80D27E1797B07F1ECC20 /* Questions.swift */,
+				4EC68721DC311BEE9E82DC97 /* Rules.swift */,
+				03E7F146C9FFDF182E77EB7B /* Stats.swift */,
+				6231D127DEF7F69565A482A7 /* Store.swift */,
+			);
+			name = HalaCore;
+			path = Sources/HalaCore;
+			sourceTree = "<group>";
+		};
+		30D8C8417D40F37DE81B12AD /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				093F8D5A408DD4A02EA69B99 /* absl.xcframework */,
+				5FF4FFBCECB3EDF242FB9496 /* AppAuth.xcframework */,
+				C8104C6CDA5BB98877BF049A /* AppCheckCore.xcframework */,
+				557159984ED2ECF1D4BEDF3C /* FBLPromises.xcframework */,
+				F74A822F779B788D52379623 /* FirebaseAppCheckInterop.xcframework */,
+				609DB54539D5CD46601B55C3 /* FirebaseAuth.xcframework */,
+				95FF83EE1AEA4871283AE4C7 /* FirebaseAuthInterop.xcframework */,
+				800BFA8FEC0863AB2FD8C9A3 /* FirebaseCore.xcframework */,
+				558D872F1100C07C1DF65BE6 /* FirebaseCoreExtension.xcframework */,
+				A538F6DE820F0C199DA04305 /* FirebaseCoreInternal.xcframework */,
+				FB88DA34E6A06380DF0D115D /* FirebaseFirestore.xcframework */,
+				F314EC4B998B33C7E5492413 /* FirebaseFirestoreInternal.xcframework */,
+				0986ADB404F95B9E2EFAABAB /* FirebaseInstallations.xcframework */,
+				97281E9FC9D1BD33E892E66B /* FirebaseSharedSwift.xcframework */,
+				58B08B1483F4165E7D9A3FEF /* GoogleSignIn.xcframework */,
+				5B77D2D69D8BB9A528444AF6 /* GoogleUtilities.xcframework */,
+				763FA8AD9F2A9376D8E848F6 /* grpc.xcframework */,
+				6F33B26C816F51283A43436C /* grpcpp.xcframework */,
+				24FD4E51C1BDAC73339C11F4 /* GTMAppAuth.xcframework */,
+				BF3DD4B78DD3637BF4D72E23 /* GTMSessionFetcher.xcframework */,
+				FAE41554963A26C228ABC09B /* leveldb.xcframework */,
+				99CBDC576C020D6916F9162E /* nanopb.xcframework */,
+				2CE8286318864D6EEFA7822F /* openssl_grpc.xcframework */,
+				E609D98D0C9038CE47F73D30 /* Promises.xcframework */,
+				318F41FEB8E2F251D6F90A53 /* RecaptchaInterop.xcframework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		6ADB83994BD75AA92B94ADE5 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				515CA698014866057C4D25D3 /* Hala.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		76B9AF013635656C5DBC8841 /* khaleeji-arabic-ios */ = {
+			isa = PBXGroup;
+			children = (
+				02C243D940338B08FE3306FB /* public */,
+			);
+			name = "khaleeji-arabic-ios";
+			path = ..;
+			sourceTree = "<group>";
+		};
+		8D95D01A603F96AB2FA0AFDE = {
+			isa = PBXGroup;
+			children = (
+				19AC8FA218E7DD33E3BBD2E8 /* content */,
+				0900C26578D1110004D66753 /* Hala */,
+				C9B5335DE1B547C41BC5CD5D /* HalaCore */,
+				76B9AF013635656C5DBC8841 /* khaleeji-arabic-ios */,
+				30D8C8417D40F37DE81B12AD /* Frameworks */,
+				6ADB83994BD75AA92B94ADE5 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		BC1645517A484D0622D48B1A /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				58CBF133322201CE0CD03F21 /* AdminTab.swift */,
+				447BA552D59C3C79E89C526E /* AuthScreen.swift */,
+				AD0244894DFF05ABB6AC6DC1 /* Cards.swift */,
+				266FF46B6B21529B5151EC19 /* Components.swift */,
+				28103589E7271EE049F5E1DA /* Festive.swift */,
+				76C1312B54219A87CD8A0321 /* HintLine.swift */,
+				E43452E380C1F84BB0AAF481 /* LearnScreen.swift */,
+				C5FA95D50FBF1F5EDC5067D0 /* LessonScreen.swift */,
+				ADF54A1F7DA031C741150300 /* LettersScreen.swift */,
+				691A4F799BDDE83EC06FD9CC /* MainTabs.swift */,
+				D00A48F59227DD40BD60B834 /* ProfileScreen.swift */,
+				2D353FF67FA64C35E6122222 /* Root.swift */,
+				34045177AEBFB72EC1E6C6D3 /* Theme.swift */,
+				59EDF251DC17D73B75F56A7A /* WordsScreen.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		C9B5335DE1B547C41BC5CD5D /* HalaCore */ = {
+			isa = PBXGroup;
+			children = (
+				2C465A53179F2DB21556FF1C /* HalaCore */,
+			);
+			path = HalaCore;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AD4B33054D3A59DEFB3F6D13 /* Hala */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7665BF7747BF41082D68D05E /* Build configuration list for PBXNativeTarget "Hala" */;
+			buildPhases = (
+				8D7E372A49F1BE9F35788A93 /* Sources */,
+				28E58F13C528E265E9171A91 /* Resources */,
+				37C2963E478932499632EA84 /* Frameworks */,
+				C04358DD3A5FFECB1818DF83 /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Hala;
+			packageProductDependencies = (
+			);
+			productName = Hala;
+			productReference = 515CA698014866057C4D25D3 /* Hala.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		753558A4D1CA4FF535CD8A49 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					AD4B33054D3A59DEFB3F6D13 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 0069E9A96F0AC8E42BFBBAB9 /* Build configuration list for PBXProject "Hala" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 8D95D01A603F96AB2FA0AFDE;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 6ADB83994BD75AA92B94ADE5 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AD4B33054D3A59DEFB3F6D13 /* Hala */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		28E58F13C528E265E9171A91 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D71EAF5061172800EAB59B08 /* Assets.xcassets in Resources */,
+				2375B1C7BF36833A88F64006 /* GoogleService-Info.plist in Resources */,
+				5BA88E97AAA1865E0BE987A0 /* audio in Resources */,
+				A9C3908C0A598504B9789385 /* content in Resources */,
+				31DFA080F994F089B65B0262 /* noto_naskh_arabic.ttf in Resources */,
+				B130CC8C90305BF7E02AF46D /* readex_pro.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		8D7E372A49F1BE9F35788A93 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C3C8B6DB440D69351C6072B0 /* Account.swift in Sources */,
+				3BC47FA2063E2FE367FECC5B /* Admin.swift in Sources */,
+				91EB05152E657E206735F2B6 /* AdminTab.swift in Sources */,
+				2217C2EA78B8B40CBA1706D9 /* AuthScreen.swift in Sources */,
+				B0051A56A3D614D7DF862121 /* Cards.swift in Sources */,
+				DAAD584567F520A78B3AB299 /* Cloud.swift in Sources */,
+				192E8B0236A756C6911CA6EA /* Components.swift in Sources */,
+				ACDD6B33ADAE6641CC902188 /* Course.swift in Sources */,
+				4425BB404D11AA7C6E424DDB /* Drills.swift in Sources */,
+				25A0DB100FE38277A67388EE /* Festive.swift in Sources */,
+				55094837BF562938219283DC /* Hala.swift in Sources */,
+				31EACD829290E62944B70B51 /* HalaApp.swift in Sources */,
+				B3D52BF081F56FDBCC340358 /* Hint.swift in Sources */,
+				081815B69AFD4D3DB4A1C657 /* HintLine.swift in Sources */,
+				F4C67ADFE85BBA55103BEE33 /* JSON.swift in Sources */,
+				E8272A1A1236760B8E83035E /* Js.swift in Sources */,
+				E144BF20F75892234E7CA7F1 /* LearnScreen.swift in Sources */,
+				18CC7B004FC4B553BA62F397 /* LessonRun.swift in Sources */,
+				508F1B227A0B7A3C0790489C /* LessonScreen.swift in Sources */,
+				104CBFB6A3C8A537B710F80A /* LettersScreen.swift in Sources */,
+				BA8C17B6EF51EF2B7D36F92F /* MainTabs.swift in Sources */,
+				04D18D0D48EFC0B4453906D2 /* Merge.swift in Sources */,
+				1F784A6D9C1A7BF14892FDB4 /* ProfileScreen.swift in Sources */,
+				584CF35336A88907A9A7AE14 /* Questions.swift in Sources */,
+				C0E3885B54798AB4703D85E2 /* Root.swift in Sources */,
+				2C9A5901F3ECC76059106308 /* Rules.swift in Sources */,
+				DDA94BB63BD2252A2E120459 /* Sound.swift in Sources */,
+				3C84AB6CD19ECC19B7A42A0F /* Stats.swift in Sources */,
+				BB8841B4D9105E566808DB1C /* Store.swift in Sources */,
+				BFA772A5791E1A6AB252CB0A /* Theme.swift in Sources */,
+				FFD51A81FA8F25E5A685E04F /* WordsScreen.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		52492B2DD826CA4441B2E252 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Hala/Hala.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"Vendor/xcf\"",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				GOOGLE_REVERSED_CLIENT_ID = "com.googleusercontent.apps.667470494345-0vpevkt997vi5vm7ekqk5l3lgh2si7td";
+				INFOPLIST_FILE = Hala/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"-ObjC",
+					"-lc++",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.learnkhaleeji.hala;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		7A80FEC6D400375DC6F20296 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Hala/Hala.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"Vendor/xcf\"",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				GOOGLE_REVERSED_CLIENT_ID = "com.googleusercontent.apps.667470494345-0vpevkt997vi5vm7ekqk5l3lgh2si7td";
+				INFOPLIST_FILE = Hala/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"-ObjC",
+					"-lc++",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.learnkhaleeji.hala;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		95B99D152B42B7BB0E5D965E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		F8ECF75A2F35FF429A073C5E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0069E9A96F0AC8E42BFBBAB9 /* Build configuration list for PBXProject "Hala" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				95B99D152B42B7BB0E5D965E /* Debug */,
+				F8ECF75A2F35FF429A073C5E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7665BF7747BF41082D68D05E /* Build configuration list for PBXNativeTarget "Hala" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				52492B2DD826CA4441B2E252 /* Debug */,
+				7A80FEC6D400375DC6F20296 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 753558A4D1CA4FF535CD8A49 /* Project object */;
+}
